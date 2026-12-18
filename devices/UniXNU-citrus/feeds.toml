@@ -1,0 +1,6 @@
+[[source]]
+name = "sm6115"
+kind = "soc"
+git = "https://github.com/gta4lunix/UniXNU-sm6115-common"
+# Shared SM6115 profile; verify this pin remains reachable before fetch/build.
+commit = "4137c1c1fbe2b3693e5a61985fd01bbacc8fdabc"

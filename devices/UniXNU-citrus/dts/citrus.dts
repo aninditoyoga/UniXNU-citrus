@@ -1,0 +1,44 @@
+/dts-v1/;
+/include/ "sm6115.dtsi"
+
+/ {
+    model = "Xiaomi POCO M3";
+    compatible = "xiaomi,citrus", "qcom,sm6115";
+    #address-cells = <2>;
+    #size-cells = <2>;
+
+    /* Three Citrus RAM banks copied from Mu-Silicium citrus.dts at BASE. */
+    memory@40000000 {
+        device_type = "memory";
+        reg = <0 0x40000000 0 0x3dd00000>,
+              <0 0x80000000 0 0x40000000>,
+              <0 0xc0000000 0 0x80000000>;
+    };
+
+    reserved-memory {
+        #address-cells = <2>;
+        #size-cells = <2>;
+        ranges;
+
+        hyp_region@45700000 { compatible = "removed-dma-pool"; reg = <0 0x45700000 0 0x00600000>; no-map; };
+        xbl_aop_region@45e00000 { compatible = "removed-dma-pool"; reg = <0 0x45e00000 0 0x00140000>; no-map; };
+        sec_apps_region@45fff000 { compatible = "removed-dma-pool"; reg = <0 0x45fff000 0 0x00001000>; no-map; };
+        smem_region@46000000 { compatible = "removed-dma-pool"; reg = <0 0x46000000 0 0x00200000>; no-map; };
+        modem_region@4ab00000 { compatible = "removed-dma-pool"; reg = <0 0x4ab00000 0 0x06900000>; no-map; };
+        pil_video_region@51400000 { compatible = "removed-dma-pool"; reg = <0 0x51400000 0 0x00500000>; no-map; };
+        wlan_msa_region@51900000 { compatible = "removed-dma-pool"; reg = <0 0x51900000 0 0x00100000>; no-map; };
+        cdsp_regions@51a00000 { compatible = "removed-dma-pool"; reg = <0 0x51a00000 0 0x00a00000>; no-map; };
+        pil_adsp_region@53800000 { compatible = "removed-dma-pool"; reg = <0 0x53800000 0 0x02200000>; no-map; };
+        ipa_fw_region@55a00000 { compatible = "removed-dma-pool"; reg = <0 0x55a00000 0 0x00010000>; no-map; };
+        ipa_gsi_region@55a10000 { compatible = "removed-dma-pool"; reg = <0 0x55a10000 0 0x00005000>; no-map; };
+        gpu_region@55a15000 { compatible = "removed-dma-pool"; reg = <0 0x55a15000 0 0x00002000>; no-map; };
+        removed_region@60000000 { compatible = "removed-dma-pool"; reg = <0 0x60000000 0 0x03900000>; no-map; };
+        ramoops@64000000 { compatible = "ramoops"; reg = <0 0x64000000 0 0x00400000>; };
+
+        /* Display dump is inside the continuous splash reservation. */
+        cont_splash_region@5c000000 { reg = <0 0x5c000000 0 0x00f00000>; };
+        disp_rdump_region@5cf00000 { reg = <0 0x5cf00000 0 0x00100000>; };
+    };
+};
+
+/* TODO(citrus): source eMMC, panel, touch, WLAN, USB, battery and firmware wiring from the DTB. */

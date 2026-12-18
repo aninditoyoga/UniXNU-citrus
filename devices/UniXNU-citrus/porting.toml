@@ -1,0 +1,189 @@
+schema_version = 1
+
+[device]
+name = "citrus"
+soc = "SM6115"
+os_profile = "ipados-17.7.11-21H461"
+summary = "Initial POCO M3 (citrus) SM6115 bring-up, with three DDR banks and fixed carveouts sourced from Citrus DTB and Mu-Silicium platform files. UniXNU firmware integration and peripherals remain unverified."
+
+[[area]]
+id = "configuration"
+status = "planned"
+components = ["SoftwareAES"]
+paths = ["board.toml", "feeds.toml", "configs/**", ".gitmodules", ".github/**", ".gitignore"]
+inputs = ["POCO M3 citrus uses SM6115; review the pinned SM6115 common profile and HackiOS citrus board notes. Confirm OS ABI, security state and component compatibility before adding components."]
+configuration = ["Record board.toml fields, selected OS profile, verified DTS properties, and citrus_defconfig selections."]
+procedure = ["Follow the configuration stage in the porting guide and record the actual commands."]
+findings = ["Collect the first configuration observation, its cause when established, and the resulting implementation decision."]
+completion = ["All source pins resolve; every selected component and dependency has a record; status shows the intended overrides, security/Apple ID settings, and patch order."]
+limits = ["POCO M3 hardware, source pins and OS/component compatibility have not been verified."]
+next_action = ["Verify source pins and select UniXNU-compatible components for POCO M3 hardware."]
+evidence = []
+
+[[area]]
+id = "firmware"
+status = "planned"
+components = ["DarwinBoot"]
+paths = ["proprietary-files.txt", "scripts/extract-files.py", "scripts/stage-*", "firmware/**"]
+inputs = ["Pinned Mu-Silicium BASE e51cd877e31c8fbb322032dc4cb6715e83d25ad3 contains Platforms/Xiaomi/citrusPkg, citrus.dsc/fdf, and a board memory map. Identify the needed xbl-derived binaries and UniXNU integration changes."]
+configuration = ["board.toml selects citrusPkg/citrus.dsc and its SILICIUM_UEFI.fd output; verify required UniXNU/DarwinBoot and initrd filesystem modules in the DSC/FDF."]
+procedure = ["Follow the firmware and boot stage in the porting guide and record the actual commands."]
+findings = ["Collect the first firmware and boot observation, its cause when established, and the resulting implementation decision."]
+completion = ["Firmware image builds, enters UniXNU via DarwinBoot, publishes the framebuffer, and preserves the documented memory reservations."]
+limits = ["Citrus UEFI sources exist at the recorded Mu-Silicium BASE, but a UniXNU-integrated build and target-device handoff have not been verified."]
+next_action = ["Build citrusPkg at the pinned BASE, integrate UniXNU/DarwinBoot and filesystem drivers, then compare firmware memory handoff and boot image behavior on the device."]
+evidence = []
+
+[[area]]
+id = "cpu"
+status = "planned"
+components = ["ArmDTPlatform", "ArmCpu"]
+paths = ["package/CpuFreq*", "scripts/*armcpu*"]
+inputs = ["HackiOS citrus notes report 8 cores (MPIDR 0..3 and 0x100..0x103), GICv3 at 0x0f200000/0x0f300000, 19.2 MHz timer and PSCI SMC; confirm against citrus DTB."]
+configuration = ["Record the board DTS CPU nodes, ArmDTPlatform/ArmCpu wiring, and defconfig values."]
+procedure = ["Follow the CPU and interrupts stage in the porting guide and record the actual commands."]
+findings = ["Collect the first CPU and interrupts observation, its cause when established, and the resulting implementation decision."]
+completion = ["Every enabled CPU reaches its entry checkpoint and timer/IPI handling works on each enabled CPU."]
+limits = ["POCO M3 board-specific hardware inputs and implementation are pending verification."]
+next_action = ["Inventory the required CPU and interrupts inputs before implementation."]
+evidence = []
+
+[[area]]
+id = "memory"
+status = "planned"
+components = []
+paths = ["dts/**", "package/*Smmu*", "package/*Memory*", "scripts/*smmu*", "scripts/*memory*"]
+inputs = ["Use 4 KiB CPU pages (reported Cortex-A53/A73 ARMv8.0 cores have TGran16=0). The pinned Mu-Silicium citrus.dts supplies DRAM banks 0x40000000+0x3dd00000, 0x80000000+0x40000000, and 0xc0000000+0x80000000. Fixed carveouts are recorded in citrus.dts; verify firmware/runtime reservations against the built UEFI map."]
+configuration = ["Record [arch] page_size = 4096, CONFIG_XNU_ARM64_16K_PAGES=n and confirmed reserved regions in citrus.dts."]
+procedure = ["Follow the memory and DMA stage in the porting guide and record the actual commands."]
+findings = ["The Mu-Silicium Citrus DTS gives all three physical DRAM banks. The merged Android DTB itself leaves /memory.reg zeroed. Board DTS uses the Mu-Silicium source map and fixed carveouts from the merged DTB; dynamic carveouts still require runtime confirmation."]
+completion = ["All handoff regions are accounted for and each enabled DMA engine accesses its allocated range with the documented cache policy."]
+limits = ["POCO M3 board-specific hardware inputs and implementation are pending verification."]
+next_action = ["Compare the built UEFI memory map and XNU ADT against the cited map on hardware; confirm dynamic reservations and DMA/SMMU ownership."]
+evidence = []
+
+[[area]]
+id = "storage"
+status = "planned"
+components = []
+paths = ["drivers/*Ufs*", "scripts/*ufs*", "scripts/*storage*", "scripts/*userdata*", "scripts/*root*"]
+inputs = ["The HackiOS port runs from the phone's flash; identify citrus eMMC controller, GPT, userdata geometry and root implementation from DTB and partition table. The SM6115 common profile's disabled UFS nodes do not prove this board uses UFS."]
+configuration = ["Record verified eMMC DTS properties, GPT geometry and storage defconfig values."]
+procedure = ["Follow the storage and root stage in the porting guide and record the actual commands."]
+findings = ["Collect the first storage and root observation, its cause when established, and the resulting implementation decision."]
+completion = ["Host: register, clock, link and SMMU facts match the board inventory.", "Reads: SCSI capacity, GPT and known blocks are correct; OS/SystemOS windows stay within userdata.", "Root: the configured volume mounts and launchd starts. Persistence: writes survive reboot within the allocated Data region."]
+limits = ["POCO M3 board-specific hardware inputs and implementation are pending verification."]
+next_action = ["Inventory the required storage and root inputs before implementation."]
+evidence = []
+
+[[area]]
+id = "display"
+status = "planned"
+components = ["GopFramebuffer"]
+paths = ["package/*Display*", "package/*Framebuffer*", "package/*Backlight*", "package/AppleARMBacklight.cpp", "package/GeniI2c*", "scripts/*display*", "scripts/*gop*", "scripts/*framebuffer*"]
+inputs = ["HackiOS citrus profile reports GOP framebuffer base 0x5c000000; confirm handoff and geometry from UEFI. Identify panel timing and backlight from the citrus DTB."]
+configuration = ["Record the GopFramebuffer wiring, panel resolution/format properties, and optional QcomIris firmware staging."]
+procedure = ["Follow the display stage in the porting guide and record the actual commands."]
+findings = ["Collect the first display observation, its cause when established, and the resulting implementation decision."]
+completion = ["A known frame appears with correct geometry and colors, then userland presentation and backlight controls work."]
+limits = ["POCO M3 board-specific hardware inputs and implementation are pending verification."]
+next_action = ["Inventory the required display inputs before implementation."]
+evidence = []
+
+[[area]]
+id = "input"
+status = "planned"
+components = []
+paths = ["drivers/*Hid*", "drivers/*Touch*", "package/*Touch*", "package/*Button*", "scripts/*touch*", "scripts/*hid*"]
+inputs = ["HackiOS reports FocalTech FT8719/FT8720M touchscreen on citrus; confirm exact variant, bus, GPIO interrupt and buttons from device DTB."]
+configuration = ["Record the board.toml ADT button properties, touch firmware pin, and HID driver configuration."]
+procedure = ["Follow the input stage in the porting guide and record the actual commands."]
+findings = ["Collect the first input observation, its cause when established, and the resulting implementation decision."]
+completion = ["Touches map to the display, simultaneous contacts keep stable IDs, release events arrive, and buttons produce expected HID reports."]
+limits = ["POCO M3 board-specific hardware inputs and implementation are pending verification."]
+next_action = ["Inventory the required input hardware and firmware inputs before implementation."]
+evidence = []
+
+[[area]]
+id = "gpu"
+status = "planned"
+components = []
+paths = ["package/*Gpu*", "package/*Gmu*", "package/*Adreno*", "scripts/*adreno*", "scripts/*gpu*", "scripts/*metal*", "scripts/*air*"]
+inputs = ["HackiOS reports Adreno 610 on citrus and extracts GPU firmware from stock Android. No matching UniXNU Adreno 610 component is selected; power, GMU and firmware details remain to port."]
+configuration = ["Record a future Adreno 610 driver/component selection, power sequence, and firmware inputs before enabling GPU support."]
+procedure = ["Follow the GPU stage in the porting guide and record the actual commands."]
+findings = ["Collect the first GPU and NativeMetal observation, its cause when established, and the resulting implementation decision."]
+completion = ["A UniXNU Adreno 610 driver submits work through verified mappings and presents a known image without errors."]
+limits = ["POCO M3 board-specific hardware inputs and implementation are pending verification."]
+next_action = ["Inventory the required GPU, GMU, and firmware inputs before implementation."]
+evidence = []
+
+[[area]]
+id = "network"
+status = "planned"
+components = []
+paths = ["drivers/Ath12kWifi", "drivers/QcaBluetooth", "drivers/QcomSdx70Baseband", "package/*Wifi*", "package/MhiBoot*", "scripts/*wifi*", "scripts/*mhi*", "scripts/*bluetooth*"]
+inputs = ["HackiOS reports WCN3980 Wi-Fi via ath10k/SNOC and provides citrus DTB notes for modem/IPA resources. These custom drivers are not UniXNU components; Bluetooth and USB inputs need confirmation."]
+configuration = ["Record board.toml network component selections, PCIe/UART/modem DTS properties, and firmware manifests."]
+procedure = ["Follow the network stage in the porting guide and record the actual commands."]
+findings = ["Collect the first network observation, its cause when established, and the resulting implementation decision."]
+completion = ["Scanning, association, address configuration and sustained receive/transmit traffic pass with the selected firmware."]
+limits = ["POCO M3 board-specific hardware inputs and implementation are pending verification."]
+next_action = ["Inventory the required network and optional cellular modem inputs before implementation."]
+evidence = []
+
+[[area]]
+id = "audio"
+status = "planned"
+components = []
+paths = ["package/*Adsp*", "package/*Audio*", "package/*Gpr*", "package/QcomGlink*", "package/QcomMdt*", "package/QcomSmem*", "package/QcomSmp2p*", "scripts/*adsp*", "scripts/*audio*", "scripts/*gpr*", "hal/**"]
+inputs = ["HackiOS reports audio firmware and working speaker/main microphone; identify the Citrus ADSP and codec routes before implementing UniXNU audio support."]
+configuration = ["Record selected audio driver, prelink requirements and verified board PCM/DSP routing."]
+procedure = ["Follow the audio stage in the porting guide and record the actual commands."]
+findings = ["Collect the first audio observation, its cause when established, and the resulting implementation decision."]
+completion = ["Each declared route carries the selected audio format through playback or capture and handles start/stop cleanly."]
+limits = ["POCO M3 board-specific hardware inputs and implementation are pending verification."]
+next_action = ["Inventory the required audio DSP, codec, and routing inputs before implementation."]
+evidence = []
+
+[[area]]
+id = "power"
+status = "planned"
+components = []
+paths = ["package/*Battery*", "package/*Battmgr*", "package/*Power*", "package/*PlatformPower*", "package/QcomQmp*", "package/QcomRpmh*", "package/QcomScm.h", "scripts/*power*", "scripts/*battery*", "scripts/*pmgr*"]
+inputs = ["Identify the PMIC, RPMh rails, battery manager, thermal sensors, and sleep/reset controls for this board."]
+configuration = ["Record the board.toml fields, DTS properties and defconfig values used for power."]
+procedure = ["Follow the power stage in the porting guide and record the actual commands."]
+findings = ["Collect the first power observation, its cause when established, and the resulting implementation decision."]
+completion = ["Declared power controls and battery readings match observations; each claimed sleep/resume transition restores its dependent peripherals."]
+limits = ["POCO M3 board-specific hardware inputs and implementation are pending verification."]
+next_action = ["Inventory the required power inputs before implementation."]
+evidence = []
+
+[[area]]
+id = "packaging"
+status = "planned"
+components = ["XnuPrelink"]
+paths = ["scripts/package.sh", "scripts/*payload*", "scripts/*image*", "scripts/*flash*", "patches/**", "package/Kit.toml"]
+inputs = ["Identify the kernel prelink closure (XnuPrelink), runtime Data seed workflow, payload volume budget, and boot image limits for this board."]
+configuration = ["Record [package], [payload], [payload.runtime], and [bootimg] settings in board.toml and verify scripts/package.sh --dry-run."]
+procedure = ["Follow the image assembly stage in the porting guide and record the actual commands."]
+findings = ["Collect the first image assembly observation, its cause when established, and the resulting implementation decision."]
+completion = ["Kernel and prelink succeed, payload contains all declared inputs, and the boot image matches the bootloader format and size limit."]
+limits = ["POCO M3 board-specific hardware inputs and implementation are pending verification."]
+next_action = ["Inventory the required image assembly inputs before implementation."]
+evidence = []
+
+[[area]]
+id = "diagnostics"
+status = "planned"
+components = []
+paths = ["scripts/check-*", "scripts/probe-*", "scripts/audit-*", "scripts/read-*", "scripts/prepare-*", "scripts/data/**", "package/tests/**", "package/*Tests*", "package/*Diagnostic*", "package/*Probe*", "package/Boot*", "package/linux-log/**", "unixnu.lock"]
+inputs = ["Identify the diagnostics hardware, serial/log export path, and host/device verification scripts for this board."]
+configuration = ["Record the board.toml fields, DTS properties and defconfig values used for diagnostics."]
+procedure = ["Follow the diagnostics stage in the porting guide and record the actual commands."]
+findings = ["Collect the first diagnostics observation, its cause when established, and the resulting implementation decision."]
+completion = ["Each claimed milestone has a reproducible command, a matching source/image revision and an accessible result."]
+limits = ["POCO M3 board-specific hardware inputs and implementation are pending verification."]
+next_action = ["Inventory the required diagnostics inputs before implementation."]
+evidence = []

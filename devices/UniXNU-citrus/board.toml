@@ -1,0 +1,123 @@
+schema_version = 2
+
+[board]
+example = false
+name = "citrus"
+soc = "SM6115"
+soc_source = "sm6115"
+os_profile = "ipados-17.7.11-21H461"
+description = "Xiaomi POCO M3 (citrus), SM6115; hardware inputs pending verification"
+kit = "citrus"
+
+[arch]
+# Cortex-A53/A73 is ARMv8.0 with TGran16=0; use 4 KiB CPU pages.
+page_size = 4096
+
+[components]
+# Conservative initial component set; the HackiOS replacement drivers need
+# separate UniXNU component implementations before they can be selected here.
+include = [
+  "ArmDTPlatform",
+  "ArmCpu",
+  "SoftwareAES",
+  "XnuPrelink",
+  "DarwinBoot",
+  "GopFramebuffer",
+]
+
+[kernel]
+defconfig = "citrus_4k_defconfig"
+
+# The packaging script selects the defconfig of each OS profile from [package.defconfig].
+config_fragments = ["arch:configs/common.config", "os:configs/ipados.config"]
+patch_series = ["arch:patches/xnu/series", "soc:patches/xnu-12377/series", "os:patches/xnu/series", "device:patches/xnu/series"]
+
+[device_tree]
+source = "device:dts/citrus.dts"
+include_dirs = ["soc:dts"]
+
+[firmware]
+# Scripts that run before the firmware build, with UNIXNU_UEFI (the firmware checkout) and
+# UNIXNU_DEVICE (this repository) in the environment: fetch the official firmware archive, extract
+# the inputs, generate the package binaries, build the firmware device tree, check the memory map.
+# preflight = ["scripts/download-example-firmware.py", "scripts/extract-example-firmware.py --delete-archive", "scripts/check-example-firmware.py"]
+
+# The official fastboot archive the firmware inputs come from: downloaded with concurrent HTTP
+# ranges, streamed, only the named inputs retained, the archive itself deleted after extraction.
+# No extracted firmware lives in a repository.
+# ["firmware"."image"]
+# "url" = "https://cdn.example.com/vendor/device_images_1.0.0.tgz"
+# "sha256" = "0000000000000000000000000000000000000000000000000000000000000000"
+# "md5" = "00000000000000000000000000000000"
+# "bytes" = 0
+
+# Replace with this board's UEFI configuration and paths.
+config = "citrus"
+dsc = "Platforms/Xiaomi/citrusPkg/citrus.dsc"
+fd = "Build/citrusPkg/{target}_CLANGPDB/FV/SILICIUM_UEFI.fd"
+packages = ["{uefi}", "{tree}/package", "{tree}/drivers/DarwinBoot", "{edk2}"]
+preflight = ["kits/citrus/scripts/integrate-uefi.py"]
+
+[bootimg]
+# Citrus Android DTB required by BootShim/UEFI, retained from the sourced board tree.
+dtb = "kits/citrus/boot/citrus.dtb"
+
+[firmware.defines]
+DEVICE_MODEL = "citrus"
+
+[payload]
+volume = "CITRUS"
+size_mib = 192
+loader = "firmware"
+title = "UniXNU"
+kernel_args = ["-v", "serial=3", "cpus=3"]
+
+[payload.runtime]
+# Runtime image generation is disabled for initial kernel bring-up. Do not
+# reuse the template's iPadOS 27 userspace, Apple auth or GPU addon inputs.
+enabled = false
+
+[payload.adt]
+# Chip ID 32785 (0x8011) comes from the selected iPadOS 17.7.11 profile.
+# Supply the board's identity seed through --unique-chip-id or UNIXNU_UNIQUE_CHIP_ID.
+chip_id = "32785"
+unique_chip_id = "required"
+
+[package]
+# The UniXNU checkout, relative to this repository: scripts/package.sh reads it.
+unixnu = "../.."
+
+[package.defconfig]
+"ipados-17.7.11-21H461" = "citrus_4k_defconfig"
+# "macos-27.3-26C5035r" = "citrus_macos_defconfig"
+
+# Optional second OS profile (macOS 27.3 desktop): only the values that differ are merged over
+# the board, with remove listing dotted keys set by the default profile that do not apply here.
+# [os_overrides."macos-27.3-26C5035r".kernel]
+# defconfig = "citrus_macos_defconfig"
+# config_fragments = ["arch:configs/common.config", "os:configs/macos.config"]
+# [os_overrides."macos-27.3-26C5035r".payload]
+# size_mib = 256
+# [os_overrides."macos-27.3-26C5035r".payload.adt]
+# chip_id = "6050"
+# [os_overrides."macos-27.3-26C5035r".payload.runtime]
+# target = "macos27"
+# build = "26C5035r"
+# gpu_addon = true
+# gpu_backend = "native"
+# data_seed_tool = "scripts/make-macos-data-seed.py"
+# apple_auth_compat = true
+# [os_overrides."macos-27.3-26C5035r".components]
+# include = [
+#   "ArmDTPlatform",
+#   "ArmCpu",
+#   "SoftwareAES",
+#   "XnuPrelink",
+#   "DarwinBoot",
+#   "GopFramebuffer",
+#   "AppleKeyStoreState",
+#   "Adreno740",
+#   "NativeMetal",
+# ]
+# [os_overrides."macos-27.3-26C5035r"]
+# remove = ["payload.skip_setup_tool"]

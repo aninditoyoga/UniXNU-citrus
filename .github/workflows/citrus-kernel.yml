@@ -1,0 +1,55 @@
+name: Citrus kernel build
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: citrus-kernel-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  kernel:
+    runs-on: macos-26-intel
+    timeout-minutes: 360
+    steps:
+      - name: Check out UniXNU and Citrus board
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: recursive
+          persist-credentials: false
+
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: "3.13"
+
+      - name: Install build tools
+        run: brew install llvm lld mtools dtc cmake ninja pkgconf bison rustup zstd openssl@3 unifdef blacktop/tap/ipsw
+
+      - name: Report toolchain
+        run: |
+          sw_vers
+          uname -m
+          xcodebuild -version
+          clang --version | head -n 1
+          python3 --version
+          for tool in git make clang cmake ninja pkg-config bison dtc zstd ipsw xcodebuild; do
+            command -v "$tool" || exit 1
+          done
+
+      - name: Configure Citrus kernel
+        run: python3 unixnu defconfig citrus_4k_defconfig -D devices/UniXNU-citrus
+
+      - name: Build Citrus kernel
+        run: python3 unixnu build kernel -D devices/UniXNU-citrus
+
+      - name: Upload build logs
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: citrus-kernel-logs-${{ github.run_attempt }}
+          path: out/citrus/ipados-17.7.11-21H461/citrus_4k/logs/*.log
+          if-no-files-found: warn
+          retention-days: 7
