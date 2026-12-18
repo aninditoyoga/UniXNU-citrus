@@ -87,6 +87,7 @@ dtb = "kits/citrus/boot/citrus.dtb"
 
 [firmware.defines]
 DEVICE_MODEL = "citrus"
+ENABLE_SECUREBOOT = 0
 
 [payload]
 volume = "CITRUS"
