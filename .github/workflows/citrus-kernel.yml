@@ -26,7 +26,7 @@ jobs:
           python-version: "3.13"
 
       - name: Install build tools
-        run: brew install llvm lld mtools dtc cmake ninja pkgconf bison rustup zstd openssl@3 unifdef blacktop/tap/ipsw
+        run: brew install unifdef
 
       - name: Report toolchain
         run: |
@@ -35,7 +35,7 @@ jobs:
           xcodebuild -version
           clang --version | head -n 1
           python3 --version
-          for tool in git make clang cmake ninja pkg-config bison dtc zstd ipsw xcodebuild; do
+          for tool in git make clang cmake ninja unifdef xcodebuild; do
             command -v "$tool" || exit 1
           done
 
