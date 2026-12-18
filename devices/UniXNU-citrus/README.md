@@ -6,7 +6,7 @@ This is an initial POCO M3 (citrus) bring-up tree based on Qualcomm SM6115. Its 
 
 - Default OS profile: `ipados-17.7.11-21H461` (legacy arm64).
 - Page tables: 4 KiB CPU pages, matching reported ARMv8.0 Cortex-A53/A73 cores (`TGran16=0`).
-- Initial component list is limited to platform, loader and GOP support. Upstream HackiOS Adreno 610, WCN3980, audio and touch code needs separate UniXNU driver work.
+- Initial component list is limited to platform, CPU, and loader support. Display, upstream HackiOS Adreno 610, WCN3980, audio, and touch code still need Citrus-specific UniXNU integration.
 
 Read [hardware-source-notes.md](hardware-source-notes.md) for facts from the linked HackiOS citrus port. Its custom kernel drivers are not drop-in UniXNU components. Complete and verify DTS/firmware integration before building.
 
