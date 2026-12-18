@@ -22,17 +22,23 @@ evidence = []
 
 [[area]]
 id = "firmware"
-status = "planned"
+status = "host-verified"
 components = ["DarwinBoot"]
-paths = ["proprietary-files.txt", "scripts/extract-files.py", "scripts/stage-*", "firmware/**"]
-inputs = ["Pinned Mu-Silicium BASE e51cd877e31c8fbb322032dc4cb6715e83d25ad3 contains Platforms/Xiaomi/citrusPkg, citrus.dsc/fdf, and a board memory map. Identify the needed xbl-derived binaries and UniXNU integration changes."]
-configuration = ["board.toml selects citrusPkg/citrus.dsc and its SILICIUM_UEFI.fd output; verify required UniXNU/DarwinBoot and initrd filesystem modules in the DSC/FDF."]
-procedure = ["Follow the firmware and boot stage in the porting guide and record the actual commands."]
-findings = ["Collect the first firmware and boot observation, its cause when established, and the resulting implementation decision."]
+paths = ["board.toml", "package/scripts/integrate-uefi.py", "proprietary-files.txt", "scripts/extract-files.py", "scripts/stage-*", "firmware/**"]
+inputs = ["Mu-Silicium BASE e51cd877e31c8fbb322032dc4cb6715e83d25ad3 provides citrusPkg and its board memory map. The Citrus DSC/FDF need UniXNU, DarwinBoot, RAM-disk, DiskIoDxe and FAT modules. Vendor binary provenance and hardware handoff remain separate checks."]
+configuration = ["board.toml selects citrusPkg/citrus.dsc, SILICIUM_UEFI.fd (0x300000 bytes), Mu-Silicium package paths, and ENABLE_SECUREBOOT=0 for bring-up. The preflight integrates UniXNU/DarwinBoot and filesystem modules and maps HobLib, FdtLib and UniXNULib."]
+procedure = ["On macos-26-intel, run `python3 unixnu defconfig citrus_4k_defconfig -D devices/UniXNU-citrus`, then `python3 unixnu build firmware --uefi uefi-citrus -D devices/UniXNU-citrus`; the workflow checks the FD path and exact configured size."]
+findings = ["The Citrus UEFI image built successfully from the pinned Mu-Silicium source with UniXNU/DarwinBoot and initrd filesystem integration. EDK II metadata and compilation passed, and the build driver's output size check passed. This verifies hosted firmware compilation only; device handoff, framebuffer and memory reservations are not verified."]
 completion = ["Firmware image builds, enters UniXNU via DarwinBoot, publishes the framebuffer, and preserves the documented memory reservations."]
-limits = ["Citrus UEFI sources exist at the recorded Mu-Silicium BASE, but a UniXNU-integrated build and target-device handoff have not been verified."]
-next_action = ["Build citrusPkg at the pinned BASE, integrate UniXNU/DarwinBoot and filesystem drivers, then compare firmware memory handoff and boot image behavior on the device."]
-evidence = []
+limits = ["The UEFI build is host-verified only. The firmware binary is not retained in the public workflow artifact; POCO M3 bootloader remains locked, so target-device handoff, framebuffer and memory reservations have not been tested."]
+next_action = ["After an authorized bootloader unlock and suitable recovery path, package the built FD with the Citrus DTB and verify UEFI menu, DarwinBoot handoff, framebuffer and memory map on the device."]
+
+[[area.evidence]]
+kind = "host"
+reference = "https://github.com/aninditoyoga/UniXNU-citrus/actions/runs/50335069784"
+command = "python3 unixnu defconfig citrus_4k_defconfig -D devices/UniXNU-citrus && python3 unixnu build firmware --uefi uefi-citrus -D devices/UniXNU-citrus"
+revision = "2efe58b6d9797934dbc8ef4dfd950de070385706"
+result = "GitHub Actions run succeeded on macos-26-intel. The integrated Citrus SILICIUM_UEFI.fd was produced at the configured 0x300000-byte size; firmware-preflight.log and firmware.log are in artifact citrus-uefi-logs-1."
 
 [[area]]
 id = "cpu"
