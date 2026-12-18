@@ -1,0 +1,75 @@
+name: Citrus UEFI firmware build
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: citrus-uefi-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  firmware:
+    runs-on: macos-26-intel
+    timeout-minutes: 360
+    steps:
+      - name: Check out UniXNU and Citrus board
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: recursive
+          persist-credentials: false
+
+      - name: Check out pinned Citrus Mu-Silicium firmware
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: Project-Silicium/Mu-Silicium
+          ref: e51cd877e31c8fbb322032dc4cb6715e83d25ad3
+          path: uefi-citrus
+          submodules: recursive
+          persist-credentials: false
+
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: "3.13"
+
+      - name: Install LLVM 21 toolchain without building from source
+        run: |
+          curl --fail --location --silent --show-error \
+            https://github.com/mamba-org/micromamba-releases/releases/download/2.10.0-0/micromamba-osx-64 \
+            --output "$RUNNER_TEMP/micromamba"
+          echo "8421462a1ef1df9f7acd114f9e2a24c1332ce4f4e29f44465b4acb44e2755172  $RUNNER_TEMP/micromamba" | shasum -a 256 --check
+          chmod +x "$RUNNER_TEMP/micromamba"
+          "$RUNNER_TEMP/micromamba" create --yes --prefix "$RUNNER_TEMP/citrus-llvm" \
+            --channel conda-forge \
+            clang=21.1.8 lld=21.1.8 llvm-tools-21=21.1.8
+          echo "$RUNNER_TEMP/citrus-llvm/bin" >> "$GITHUB_PATH"
+          echo "CLANG_BIN=$RUNNER_TEMP/citrus-llvm/bin" >> "$GITHUB_ENV"
+
+      - name: Report firmware toolchain and source pins
+        run: |
+          sw_vers
+          uname -m
+          python3 --version
+          clang --version | head -n 1
+          for tool in clang lld-link llvm-lib llvm-rc; do
+            command -v "$tool" || exit 1
+          done
+          git -C uefi-citrus rev-parse HEAD
+          git -C uefi-citrus submodule status
+
+      - name: Configure Citrus firmware build
+        run: python3 unixnu defconfig citrus_4k_defconfig -D devices/UniXNU-citrus
+
+      - name: Build Citrus UEFI firmware
+        run: python3 unixnu build firmware --uefi uefi-citrus -D devices/UniXNU-citrus
+
+      - name: Upload firmware build logs
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: citrus-uefi-logs-${{ github.run_attempt }}
+          path: out/citrus/ipados-17.7.11-21H461/citrus_4k/logs/*.log
+          if-no-files-found: warn
+          retention-days: 7
