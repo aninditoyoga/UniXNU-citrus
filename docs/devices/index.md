@@ -103,7 +103,7 @@ Follow [Build and boot](/building), [porting steps](/porting/steps) and [log cap
 | [Dell Latitude 7455 \(Snapdragon X Elite X1E-80-100, Adreno X1-85\): native EL1 4 KiB macOS 27.3 bring-up via stock ARM64 UEFI](/devices/models/latitude-7455) | latitude-7455 | X1E-80-100 | 1 |
 | [Xiaomi Redmi Note 7 \(eMMC, 4 GB DRAM, 1080x2340 panel\)](/devices/models/lavender) | lavender | SDM660 | 1 |
 | [OnePlus 9R](/devices/models/lemonades) | lemonades | SM8250 | 1 |
-| [Xiaomi Pad 6 Pro](/devices/models/liuqin) | liuqin | SM8475 | 7 |
+| [Xiaomi Pad 6 Pro](/devices/models/liuqin) | liuqin | SM8475 | 8 |
 | [Redmi K30 Pro Zoom Edition](/devices/models/lmipro) | lmipro | SM8250 | 2 |
 | [Microsoft Lumia 950](/devices/models/lumia950) | lumia950 | MSM8992 | 4 |
 | [Xiaomi Civi 5 Pro](/devices/models/luming) | luming | SM8735 | 2 |
@@ -184,6 +184,7 @@ Follow [Build and boot](/building), [porting steps](/porting/steps) and [log cap
 | [Xiaomi 14 Pro 23116PN5BC](/devices/models/shennong) | shennong | SM8650 | 4 |
 | [Xiaomi Mi 8 SE](/devices/models/sirius) | sirius | SDM710 | 4 |
 | [Samsung Galaxy Tab S7+ Wi-Fi \(SM-T970, gts7xlwifi\), single-core platform bootstrap](/devices/models/sm-t970) | sm-t970 | SM8250 | 1 |
+| [Redmi K60 Pro \(socrates\) SM8550 bring-up](/devices/models/socrates) | socrates | SM8550 | 1 |
 | [REDMI K100 Pro Max \(songyuan, SM8850 Canoe\)](/devices/models/songyuan) | songyuan | SM8850 | 4 |
 | [Xiaomi 11 Ultra \(M2102K1C, SM8350/Lahaina, 12 GB RAM, 1440x3200\)](/devices/models/star) | star | SM8350 | 1 |
 | [Samsung Galaxy S9 \(starlte, SM-G960F, Exynos 9810\): HakiOS, iOS 16.5 on XNU; not built on the UniXNU tree](/devices/models/starlte) | starlte | Exynos 9810 | 1 |
@@ -214,6 +215,7 @@ Follow [Build and boot](/building), [porting steps](/porting/steps) and [log cap
 | [Lenovo Legion Y700 Wuji \(TB324ZC, qcom,canoe, SM8850, 12 GiB\)](/devices/models/wuji) | wuji | SM8850 | 1 |
 | [Samsung Galaxy S20 5G \(SM-G981B\): experimental iOS 27 port \(iPhone 14 Pro identity\)](/devices/models/x1s) | x1s | Exynos990 | 1 |
 | [OPPO Find X9](/devices/models/x9) | x9 | MT6993 | 1 |
+| [Xiaomi 15 Ultra native arm64e kernel bring-up](/devices/models/xuanyuan) | xuanyuan | SM8750 | 1 |
 | [Xiaomi Redmi Pad SE 11"](/devices/models/xun) | xun | SM6225 | 1 |
 | [Lenovo Yoga Slim 7x \(Snapdragon X Elite X1E-78-100, Adreno X1-85\): native EL1 4 KiB macOS 27.3 bring-up via stock ARM64 UEFI](/devices/models/yoga-slim7x) | yoga-slim7x | X1E-78-100 | 1 |
 | [Xiaomi Pad 6 Max 14](/devices/models/yudi) | yudi | SM8475 | 1 |

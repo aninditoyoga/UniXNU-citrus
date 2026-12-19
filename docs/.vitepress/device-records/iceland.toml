@@ -107,6 +107,7 @@ findings = [
   "2026-12-13: (adaptation) 256GB unit has no room for a 300 GiB partition; plan-B dual boot shrinks Android userdata to 135 GiB and creates 84 GiB unixnu (LBA 39833595..61853690), matching adapted/gpt-plan-B (primary+backup GPT CRC-verified).",
   "2026-12-13: board.toml [payload] dram_size=0x240000000 added (ADT build-time check of the 9 GiB high window) and [payload.runtime] gpu_addon=false set for the first-boot milestone (upstream NativeMetal has no A840 yet); the plan-B LBAs in board.toml were already covered by the 2026-12-13 adaptation entry.",
   "2026-12-13: build-iceland-source-storage.py dropped -Wno-unused-but-set-global (removed from the Xcode 26 clang; CI round 3 failed on -Wunknown-warning-option for IcelandUfs.cpp).",
+  "2026-12-13: IcelandSourceStorage.cpp defines the no-op sheng_sched_note_gpu_client_thread hook: the UniXNU Adreno740 kit (NativeAdrenoPublish runCore) calls sheng's AMP scheduler hook which iceland does not patch in (link fix, CI round 16).",
   "2026-12-02: Real-silicon verified on OPD2513 (full-6subsys-v15): IcelandUfs + IcelandSourceStorage mounted OS/SystemOS/App + persistent Data on sda16 and booted macOS 27.3 launchd/WindowServer cleanly.",
   "2026-12-05: Serialized UFS heartbeat flushes with iceland_ufs_io_lock, added iceland-ufs-part-read.patch for partition-backed firmware reads, and refactored build-iceland-source-storage.py to remove hardcoded workspace paths.",
 ]
@@ -132,6 +133,7 @@ findings = [
   "2026-12-02: Real-silicon verified on OPD2513 (full-6subsys-v15): 3392x2400 NativeLegacyDisplay + NativeGOPPresenter + WindowServer 8-bit BGRA presentation active with zero faults.",
   "2026-12-06: Implemented SM8850P DPU 13.0 zero-copy direct scanout (package/IcelandDpuDirect.cpp, dpu-direct=1) with Display SMMU context bank mapping and vsync-lock support, plus dual KTZ8869 I2C backlight control (package/power/IcelandBacklight.cpp).",
   "2026-12-13: build-iceland-legacy-display.py dropped -Wno-unused-but-set-global (Xcode 26 clang removed the option).",
+  "2026-12-13: package/legacy-display-26C5035r.json gained the _native_legacy_relbufinfo_notify_dispatch binding (0xfffffe000ac2e780) that sheng's ABI JSON has; the generated NativeLegacyDisplay referenced it and the link failed without it (CI round 16).",
 ]
 completion = ["A known frame appears with correct 3392x2400 geometry and colors, WindowServer presents smoothly via DPU direct scanout, and macOS brightness controls drive dual KTZ8869 backlights."]
 limits = ["Extended interactive DPU vsync-lock and 120 Hz frame-pacing verification logs pending archival."]

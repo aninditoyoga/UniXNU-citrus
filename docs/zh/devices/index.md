@@ -103,7 +103,7 @@
 | [Dell Latitude 7455 \(Snapdragon X Elite X1E-80-100, Adreno X1-85\): native EL1 4 KiB macOS 27.3 bring-up via stock ARM64 UEFI](/zh/devices/models/latitude-7455) | latitude-7455 | X1E-80-100 | 1 |
 | [Xiaomi Redmi Note 7 \(eMMC, 4 GB DRAM, 1080x2340 panel\)](/zh/devices/models/lavender) | lavender | SDM660 | 1 |
 | [一加 9R](/zh/devices/models/lemonades) | lemonades | SM8250 | 1 |
-| [小米平板 6 Pro](/zh/devices/models/liuqin) | liuqin | SM8475 | 7 |
+| [小米平板 6 Pro](/zh/devices/models/liuqin) | liuqin | SM8475 | 8 |
 | [Redmi K30 Pro 变焦版](/zh/devices/models/lmipro) | lmipro | SM8250 | 2 |
 | [Microsoft Lumia 950](/zh/devices/models/lumia950) | lumia950 | MSM8992 | 4 |
 | [小米 Civi 5 Pro](/zh/devices/models/luming) | luming | SM8735 | 2 |
@@ -184,6 +184,7 @@
 | [Xiaomi 14 Pro 23116PN5BC](/zh/devices/models/shennong) | shennong | SM8650 | 4 |
 | [小米 8 SE](/zh/devices/models/sirius) | sirius | SDM710 | 4 |
 | [Samsung Galaxy Tab S7+ Wi-Fi \(SM-T970, gts7xlwifi\), single-core platform bootstrap](/zh/devices/models/sm-t970) | sm-t970 | SM8250 | 1 |
+| [Redmi K60 Pro \(socrates\) SM8550 bring-up](/zh/devices/models/socrates) | socrates | SM8550 | 1 |
 | [REDMI K100 Pro Max \(songyuan, SM8850 Canoe\)](/zh/devices/models/songyuan) | songyuan | SM8850 | 4 |
 | [Xiaomi 11 Ultra \(M2102K1C, SM8350/Lahaina, 12 GB RAM, 1440x3200\)](/zh/devices/models/star) | star | SM8350 | 1 |
 | [Samsung Galaxy S9 \(starlte, SM-G960F, Exynos 9810\): HakiOS, iOS 16.5 on XNU; not built on the UniXNU tree](/zh/devices/models/starlte) | starlte | Exynos 9810 | 1 |
@@ -214,6 +215,7 @@
 | [Lenovo Legion Y700 Wuji \(TB324ZC, qcom,canoe, SM8850, 12 GiB\)](/zh/devices/models/wuji) | wuji | SM8850 | 1 |
 | [Samsung Galaxy S20 5G \(SM-G981B\): experimental iOS 27 port \(iPhone 14 Pro identity\)](/zh/devices/models/x1s) | x1s | Exynos990 | 1 |
 | [OPPO Find X9](/zh/devices/models/x9) | x9 | MT6993 | 1 |
+| [Xiaomi 15 Ultra native arm64e kernel bring-up](/zh/devices/models/xuanyuan) | xuanyuan | SM8750 | 1 |
 | [Xiaomi Redmi Pad SE 11"](/zh/devices/models/xun) | xun | SM6225 | 1 |
 | [Lenovo Yoga Slim 7x \(Snapdragon X Elite X1E-78-100, Adreno X1-85\): native EL1 4 KiB macOS 27.3 bring-up via stock ARM64 UEFI](/zh/devices/models/yoga-slim7x) | yoga-slim7x | X1E-78-100 | 1 |
 | [Xiaomi Pad 6 Max 14](/zh/devices/models/yudi) | yudi | SM8475 | 1 |
