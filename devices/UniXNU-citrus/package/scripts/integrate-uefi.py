@@ -29,6 +29,26 @@ def section(text, title):
     return match
 
 
+# The pinned Mu-Silicium shim writes FD_SIZE alone into the ARM64 image_size field, but the image
+# the bootloader receives is the shim plus the firmware volume, which is what unixnu bootimg
+# verifies (image_size == len(shim) + FD_SIZE). Keep requires_kernel_header and correct that one
+# field; the copy loop keeps using FD_SIZE, so the relocation itself is unchanged.
+IMAGE_SIZE_FIELD = re.compile(r"(?m)^(\s*)\.quad\s+FD_SIZE(\s*/\*\s*Image Size\s*\*/)\s*$")
+IMAGE_SIZE_FIXED = r"\1.quad FD_SIZE + (_Payload - _Head)\2"
+
+
+def fix_bootshim_image_size(uefi):
+    path = uefi / "BootShim/BootShim.S"
+    text = path.read_text(encoding="utf-8")
+    if "FD_SIZE + (_Payload - _Head)" in text:
+        return False
+    fixed, count = IMAGE_SIZE_FIELD.subn(IMAGE_SIZE_FIXED, text, count=1)
+    if count != 1:
+        raise RuntimeError(f"unexpected {path} layout: the Image Size field was not found")
+    path.write_text(fixed, encoding="utf-8", newline="\n")
+    return True
+
+
 def add_entries(text, title, entries, render):
     match = section(text, title)
     body = match.group(1)
@@ -48,6 +68,7 @@ def main():
     if not dsc.is_file() or not fdf.is_file():
         raise RuntimeError(f"Citrus DSC/FDF not found under {uefi}; expected Mu-Silicium BASE e51cd877")
     edk2 = Path(os.environ.get("UNIXNU_EDK2", uefi / "Mu_Basecore")).resolve()
+    shim_changed = fix_bootshim_image_size(uefi)
     for module in DSC_MODULES:
         if module.startswith("UniXNUPkg/"):
             source = tree / "package/UniXNUPkg" / module[len("UniXNUPkg/"):]
@@ -91,6 +112,9 @@ def main():
         insertion = include + "\n" + "".join(f"  INF {module}\n" for module in missing_fdf)
         fdf_text = fdf_text.replace(include, insertion, 1)
         fdf.write_text(fdf_text, encoding="utf-8", newline="\n")
+    if shim_changed:
+        print("BootShim.S image_size now records the shim plus the firmware volume "
+              "(FD_SIZE + (_Payload - _Head)).")
     print("Citrus UniXNU UEFI integration is present (UniXNU, DarwinBoot, initrd, DiskIoDxe, FAT, HobLib, FdtLib).")
 
 
