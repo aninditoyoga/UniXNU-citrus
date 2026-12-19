@@ -14,7 +14,7 @@ paths = ["board.toml", "feeds.toml", "configs/**", ".gitmodules", ".github/**", 
 inputs = ["POCO M3 citrus uses SM6115; review the pinned SM6115 common profile and HackiOS citrus board notes. Confirm OS ABI, security state and component compatibility before adding components."]
 configuration = ["Record board.toml fields, selected OS profile, verified DTS properties, and citrus_defconfig selections."]
 procedure = ["Follow the configuration stage in the porting guide and record the actual commands."]
-findings = ["Collect the first configuration observation, its cause when established, and the resulting implementation decision."]
+findings = ["Collect the first configuration observation, its cause when established, and the resulting implementation decision.", "The root ignore list files *.dtb under \"inputs, images and products that never belong in Git\", which also hid the sourced Citrus boot device tree that board.toml [bootimg] dtb names. devices/UniXNU-citrus/package/boot/*.dtb is now exempted, so the merged Android DTB is tracked with the SHA-256 the hardware source notes record instead of existing only on the machine that happened to extract it."]
 completion = ["All source pins resolve; every selected component and dependency has a record; status shows the intended overrides, security/Apple ID settings, and patch order."]
 limits = ["POCO M3 hardware, source pins and OS/component compatibility have not been verified."]
 next_action = ["Verify source pins and select UniXNU-compatible components for POCO M3 hardware."]
@@ -24,14 +24,14 @@ evidence = []
 id = "firmware"
 status = "host-verified"
 components = ["DarwinBoot"]
-paths = ["board.toml", "package/scripts/integrate-uefi.py", "proprietary-files.txt", "scripts/extract-files.py", "scripts/stage-*", "firmware/**"]
+paths = ["board.toml", "package/scripts/integrate-uefi.py", "package/boot/**", "proprietary-files.txt", "scripts/extract-files.py", "scripts/stage-*", "firmware/**"]
 inputs = ["Mu-Silicium BASE e51cd877e31c8fbb322032dc4cb6715e83d25ad3 provides citrusPkg and its board memory map. The Citrus DSC/FDF need UniXNU, DarwinBoot, RAM-disk, DiskIoDxe and FAT modules. Vendor binary provenance and hardware handoff remain separate checks."]
 configuration = ["board.toml selects citrusPkg/citrus.dsc, SILICIUM_UEFI.fd (0x300000 bytes), Mu-Silicium package paths, and ENABLE_SECUREBOOT=0 for bring-up. The preflight integrates UniXNU/DarwinBoot and filesystem modules and maps HobLib, FdtLib and UniXNULib."]
-procedure = ["On macos-26-intel, run `python3 unixnu defconfig citrus_4k_defconfig -D devices/UniXNU-citrus`, then `python3 unixnu build firmware --uefi uefi-citrus -D devices/UniXNU-citrus`; the workflow checks the FD path and exact configured size."]
-findings = ["The Citrus UEFI image built successfully from the pinned Mu-Silicium source with UniXNU/DarwinBoot and initrd filesystem integration. EDK II metadata and compilation passed, and the build driver's output size check passed. This verifies hosted firmware compilation only; device handoff, framebuffer and memory reservations are not verified."]
+procedure = ["On macos-26-intel, run `python3 unixnu defconfig citrus_4k_defconfig -D devices/UniXNU-citrus`, then `python3 unixnu build firmware --uefi uefi-citrus -D devices/UniXNU-citrus`; the workflow checks the FD path and exact configured size. The citrus-boot workflow follows with `python3 unixnu bootimg --uefi uefi-citrus --ramdisk none -D devices/UniXNU-citrus` and checks the Android magic plus the recorded image, firmware and device-tree hashes before uploading the artifact."]
+findings = ["The Citrus UEFI image built successfully from the pinned Mu-Silicium source with UniXNU/DarwinBoot and initrd filesystem integration. EDK II metadata and compilation passed, and the build driver's output size check passed. This verifies hosted firmware compilation only; device handoff, framebuffer and memory reservations are not verified.", "The firmware-only boot image now builds in CI: gzip of a 112-byte BootShim plus the 0x300000-byte firmware volume with the sourced Citrus device tree appended, Android header version 1 and an empty ramdisk. The pinned Mu-Silicium shim wrote FD_SIZE alone into the ARM64 image_size field, which unixnu bootimg rejects with \"the ARM64 image header does not describe the shim plus the firmware volume\"; the firmware preflight now writes FD_SIZE + (_Payload - _Head) there instead, the same correction the enchilada, marble and piano records applied to their firmware checkouts, with requires_kernel_header still true and the relocation copy loop still using FD_SIZE. The tree packed into the image is package/boot/citrus.dtb, which the root *.dtb ignore rule kept out of Git until now, so a clean checkout could not build the image at all."]
 completion = ["Firmware image builds, enters UniXNU via DarwinBoot, publishes the framebuffer, and preserves the documented memory reservations."]
-limits = ["The UEFI build is host-verified only. The firmware binary is not retained in the public workflow artifact; POCO M3 bootloader remains locked, so target-device handoff, framebuffer and memory reservations have not been tested."]
-next_action = ["After an authorized bootloader unlock and suitable recovery path, package the built FD with the Citrus DTB and verify UEFI menu, DarwinBoot handoff, framebuffer and memory map on the device."]
+limits = ["The boot image is host-verified only: it has never run on the POCO M3, so UEFI menu, DarwinBoot handoff, framebuffer and memory map remain untested. The empty ramdisk is unproven on this board (the apollo and enchilada records both needed a non-empty placeholder for a firmware-only image) and text_offset keeps the absolute FD_BASE, which the piano record shows an ABL can reject in favour of 0; both are the first suspects if fastboot boot returns to the bootloader. The image is published as a seven-day workflow artifact rather than retained in the repository, and payload, ADT and platform seed stay out of scope until the firmware-only boot is confirmed."]
+next_action = ["With the bootloader unlocked, run `fastboot boot boot.img` from artifact citrus-boot-1 of run 50474981116 on the POCO M3 and record the last stage reached (UEFI menu, DarwinBoot handoff, framebuffer, memory map); if the device returns to fastboot, retry with a one-byte placeholder ramdisk and text_offset 0, the two fixes the enchilada and piano records describe."]
 
 [[area.evidence]]
 kind = "host"
@@ -39,6 +39,13 @@ reference = "https://github.com/aninditoyoga/UniXNU-citrus/actions/runs/50335069
 command = "python3 unixnu defconfig citrus_4k_defconfig -D devices/UniXNU-citrus && python3 unixnu build firmware --uefi uefi-citrus -D devices/UniXNU-citrus"
 revision = "2efe58b6d9797934dbc8ef4dfd950de070385706"
 result = "GitHub Actions run succeeded on macos-26-intel. The integrated Citrus SILICIUM_UEFI.fd was produced at the configured 0x300000-byte size; firmware-preflight.log and firmware.log are in artifact citrus-uefi-logs-1."
+
+[[area.evidence]]
+kind = "host"
+reference = "https://github.com/aninditoyoga/UniXNU-citrus/actions/runs/50474981116"
+command = "python3 unixnu defconfig citrus_4k_defconfig -D devices/UniXNU-citrus && python3 unixnu build firmware --uefi uefi-citrus -D devices/UniXNU-citrus && python3 unixnu bootimg --uefi uefi-citrus --ramdisk none -D devices/UniXNU-citrus"
+revision = "5c1024b9fc62bc064304a93b38562b1c7084251f"
+result = "GitHub Actions run succeeded on macos-26-intel and published artifact citrus-boot-1: boot.img 1613824 bytes starting with the ANDROID! magic, plus boot.json and the build logs. boot.json records header_version 1, kernel_address 0x8000, tags_address 0x1e00000, ramdisk_bytes 0, shim_bytes 112, image_sha256 e78e70450dcbec2a00c047aacae893fb99a0d9096ec050eb6d9424c73d2f2460 (recomputed on the downloaded artifact and equal), fd_sha256 b4262a86fcb250d011ae7f44428cdc4e825ca54b22619e21d78204f9e9f98f27 and dtb_sha256 1d398674c382319b426b61df9f9fcd88e1fe8a865180f80ea038488c6ba7cde7, the sourced merged DTB the hardware source notes pin. The image carries BootShim, the firmware volume and the device tree only: no payload, no platform seed and no Apple-derived content, and hardware_tested is false."
 
 [[area]]
 id = "cpu"
