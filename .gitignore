@@ -47,6 +47,10 @@ __pycache__/
 *.fw
 *.pem
 *.key
+# The board device tree is a sourced input, not a build product: the merged Android DTB that
+# BootShim and the firmware need at boot, documented in devices/UniXNU-citrus/hardware-source-notes.md.
+# It cannot be regenerated from the board DTS, so it lives with the device package.
+!devices/**/package/boot/*.dtb
 .env
 local.toml
 unixnu.local.toml

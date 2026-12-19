@@ -2,7 +2,7 @@
 
 Source inspected: [aninditoyoga/hackios-xnu-citrus](https://github.com/aninditoyoga/hackios-xnu-citrus), branch `main`, commit `1c0b26c1819e627e385b24a11650f42c2ac3e5e5` (checked 2026-12-18). This is third-party HackiOS evidence. It helps discover board inputs; its XNU fork and drivers are not UniXNU-ready components.
 
-The repository's `citrus-assets/citrus.dtb` is retained as [`dts/citrus-reference.dtb`](dts/citrus-reference.dtb), SHA-256 `1d398674c382319b426b61df9f9fcd88e1fe8a865180f80ea038488c6ba7cde7`.
+The repository's `citrus-assets/citrus.dtb` from that commit is retained as [`package/boot/citrus.dtb`](package/boot/citrus.dtb), SHA-256 `1d398674c382319b426b61df9f9fcd88e1fe8a865180f80ea038488c6ba7cde7`; it is the device tree `board.toml` `[bootimg] dtb` hands to BootShim, and it cannot be regenerated from `dts/citrus.dts`, which carries only the sourced memory and carveout facts.
 
 The matching [Mu-Silicium Citrus package](https://github.com/Project-Silicium/Mu-Silicium/tree/e51cd877e31c8fbb322032dc4cb6715e83d25ad3/Platforms/Xiaomi/citrusPkg) exists at `BASE` commit `e51cd877e31c8fbb322032dc4cb6715e83d25ad3`. Its `Resources/DTBs/citrus.dts` provides the three DDR banks now used in `dts/citrus.dts`; its `MemoryMapLib.c` provides the firmware allocation map summarized below. This is stronger board-specific evidence than the merged Android DTB's zero-filled `/memory` property.
 
