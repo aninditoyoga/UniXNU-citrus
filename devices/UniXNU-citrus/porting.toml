@@ -14,7 +14,7 @@ paths = ["board.toml", "feeds.toml", "configs/**", ".gitmodules", ".github/**", 
 inputs = ["POCO M3 citrus uses SM6115; review the pinned SM6115 common profile and HackiOS citrus board notes. Confirm OS ABI, security state and component compatibility before adding components."]
 configuration = ["Record board.toml fields, selected OS profile, verified DTS properties, and citrus_defconfig selections."]
 procedure = ["Follow the configuration stage in the porting guide and record the actual commands."]
-findings = ["Collect the first configuration observation, its cause when established, and the resulting implementation decision.", "The root ignore list files *.dtb under \"inputs, images and products that never belong in Git\", which also hid the sourced Citrus boot device tree that board.toml [bootimg] dtb names. devices/UniXNU-citrus/package/boot/*.dtb is now exempted, so the merged Android DTB is tracked with the SHA-256 the hardware source notes record instead of existing only on the machine that happened to extract it."]
+findings = ["Collect the first configuration observation, its cause when established, and the resulting implementation decision.", "The root ignore list files *.dtb under \"inputs, images and products that never belong in Git\", which also hid the sourced Citrus boot device tree that board.toml [bootimg] dtb names. devices/UniXNU-citrus/package/boot/*.dtb is now exempted, so the merged Android DTB is tracked with the SHA-256 the hardware source notes record instead of existing only on the machine that happened to extract it.", ".github/workflows/citrus-package.yml builds the package step in CI on macos-26-intel with the same pinned micromamba LLVM 21 toolchain as the firmware and boot image workflows, so the EDK II build of package/ no longer depends on a developer machine."]
 completion = ["All source pins resolve; every selected component and dependency has a record; status shows the intended overrides, security/Apple ID settings, and patch order."]
 limits = ["POCO M3 hardware, source pins and OS/component compatibility have not been verified."]
 next_action = ["Verify source pins and select UniXNU-compatible components for POCO M3 hardware."]
@@ -46,6 +46,13 @@ reference = "https://github.com/aninditoyoga/UniXNU-citrus/actions/runs/50474981
 command = "python3 unixnu defconfig citrus_4k_defconfig -D devices/UniXNU-citrus && python3 unixnu build firmware --uefi uefi-citrus -D devices/UniXNU-citrus && python3 unixnu bootimg --uefi uefi-citrus --ramdisk none -D devices/UniXNU-citrus"
 revision = "5c1024b9fc62bc064304a93b38562b1c7084251f"
 result = "GitHub Actions run succeeded on macos-26-intel and published artifact citrus-boot-1: boot.img 1613824 bytes starting with the ANDROID! magic, plus boot.json and the build logs. boot.json records header_version 1, kernel_address 0x8000, tags_address 0x1e00000, ramdisk_bytes 0, shim_bytes 112, image_sha256 e78e70450dcbec2a00c047aacae893fb99a0d9096ec050eb6d9424c73d2f2460 (recomputed on the downloaded artifact and equal), fd_sha256 b4262a86fcb250d011ae7f44428cdc4e825ca54b22619e21d78204f9e9f98f27 and dtb_sha256 1d398674c382319b426b61df9f9fcd88e1fe8a865180f80ea038488c6ba7cde7, the sourced merged DTB the hardware source notes pin. The image carries BootShim, the firmware volume and the device tree only: no payload, no platform seed and no Apple-derived content, and hardware_tested is false."
+
+[[area.evidence]]
+kind = "host"
+reference = "https://github.com/aninditoyoga/UniXNU-citrus/actions/runs/50479711415"
+command = "python3 unixnu defconfig citrus_4k_defconfig -D devices/UniXNU-citrus && python3 unixnu build package -D devices/UniXNU-citrus"
+revision = "acfcafdf4b24cabc8fe043412cdb7fcfa73e8cc1"
+result = "GitHub Actions run succeeded on macos-26-intel and published artifact citrus-package-1 (7 days). The three modules the citrusPkg DSC integrates compile outside the firmware build as well: UniXNU.efi 108544 bytes (sha256 4054731082769460b45bb2418526e77f2869915bb65b4b0ad224068e87df0525), UniXNUDxe.efi 14336 bytes (41e4ad6c2fb8d8ae9acc459e9939bf5d9d1e73770f818b0ef6aa82261aeb957e) and UniXNURamDiskDxe.efi 16896 bytes (f8b19fec0f7da1682b7b6994adf5050ba81442025cb9fbeef551aabf3028c9c8), built by EDK II CLANGPDB against the feeds.toml edk2 pin microsoft/mu_basecore release/202608 cfb93724a06ff86ff5ba971413368a7809ee42a5 with the pinned LLVM 21 toolchain. The SHA-256 values printed by the workflow's check step equal a recomputation on the downloaded artifact. This is hosted compilation only; no firmware volume or boot image was produced by this run."
 
 [[area]]
 id = "cpu"
@@ -181,11 +188,17 @@ paths = ["scripts/package.sh", "scripts/*payload*", "scripts/*image*", "scripts/
 inputs = ["Identify the kernel prelink closure (XnuPrelink), runtime Data seed workflow, payload volume budget, and boot image limits for this board."]
 configuration = ["Record [package], [payload], [payload.runtime], and [bootimg] settings in board.toml and verify scripts/package.sh --dry-run."]
 procedure = ["Follow the image assembly stage in the porting guide and record the actual commands."]
-findings = ["Collect the first image assembly observation, its cause when established, and the resulting implementation decision."]
+findings = ["Collect the first image assembly observation, its cause when established, and the resulting implementation decision.", "The package step runs unattended in CI: `unixnu build package` resolves the pinned edk2 and its submodules from feeds.toml and package/build.sh completes an EDK II CLANGPDB build in about 70 seconds on macos-26-intel, producing all six .efi outputs at out/citrus/ipados-17.7.11-21H461/citrus_4k/package/Build/Out/AARCH64-DEBUG, so the package stage no longer depends on a developer machine. The remaining assembly inputs - kernel prelink closure, payload volume and boot image - are still unbuilt, so the area stays planned."]
 completion = ["Kernel and prelink succeed, payload contains all declared inputs, and the boot image matches the bootloader format and size limit."]
 limits = ["POCO M3 board-specific hardware inputs and implementation are pending verification."]
 next_action = ["Inventory the required image assembly inputs before implementation."]
-evidence = []
+
+[[area.evidence]]
+kind = "host"
+reference = "https://github.com/aninditoyoga/UniXNU-citrus/actions/runs/50479711415"
+command = "python3 unixnu defconfig citrus_4k_defconfig -D devices/UniXNU-citrus && python3 unixnu build package -D devices/UniXNU-citrus"
+revision = "acfcafdf4b24cabc8fe043412cdb7fcfa73e8cc1"
+result = "GitHub Actions run succeeded on macos-26-intel and published artifact citrus-package-1: out/citrus/ipados-17.7.11-21H461/citrus_4k/package/Build/Out/AARCH64-DEBUG holds UniXNU.efi (108544 bytes), UniXNUDxe.efi (14336), UniXNURamDiskDxe.efi (16896), HelloPayload.efi (19968), SampleDriver.efi (9216) and XnuTest.efi (14336), each non-empty, with the SHA-256 values the check step printed equal to a recomputation on the downloaded files. package.log shows the EDK II CLANGPDB build finishing in 1m10s against the pinned mu_basecore release/202608 (cfb93724a06ff86ff5ba971413368a7809ee42a5), and the artifact also carries package.log. The run covers the package step only: kernel, prelink and payload were not built."
 
 [[area]]
 id = "diagnostics"
