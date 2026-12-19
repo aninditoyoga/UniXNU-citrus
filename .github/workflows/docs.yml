@@ -45,6 +45,10 @@ jobs:
         working-directory: docs
       - run: npm run build
         working-directory: docs
+        env:
+          # Same heap limit as the sync workflow: the rendered device records take VitePress past the
+          # default V8 heap and the build aborts with exit code 134.
+          NODE_OPTIONS: --max-old-space-size=6144
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
