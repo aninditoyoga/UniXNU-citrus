@@ -6,7 +6,7 @@
 
 Xiaomi 13 Pro \(nuwa, SM8550\) Format 2 port maintained on a-track-ios18 for iOS 18.6.2 \(22G100, iPhone14,3 D64AP\), with iOS 27.0.1 \(24A446, iPhone17,2 D94AP\) retained through OS overrides and its historical source tag. Historical per-area hardware evidence remains scoped to its recorded OS and revision; it does not verify the current 22G100 zero-stub candidate.
 
-Source record: [porting.toml](https://github.com/pubglite55/UniXNU-nuwa/blob/dedeec3b700d365d1bd2efb1eb0a437d6168bf41/porting.toml), `dedeec3b700d365d1bd2efb1eb0a437d6168bf41`.
+Source record: [porting.toml](https://github.com/pubglite55/UniXNU-nuwa/blob/93e8950af044d87a9dc3f04546a79631e471a79d/porting.toml), `93e8950af044d87a9dc3f04546a79631e471a79d`.
 
 This page is generated from the device record.
 
@@ -46,6 +46,7 @@ This page is generated from the device record.
 
 ### Development findings {#configuration-findings}
 
+- 2026-12-19 Extended-range shader blend patch \(host-verified only; CI and device pending\): added unixnu-patches/0011-nuwa-ios18-extended-range-blend.patch on top of 0010 to compute blended BGR10\_XR/BGRA10\_XR/RGB10A8\_2P\_XR10 outputs in the metal2vulkan fragment shader over a synthesized framebuffer fetch \(link disables hardware blend/ColorAttachmentBlend usage\); cargo check passed for metal2vulkan and metal2vulkan-runtime.
 - 2026-12-19 Blank persistent Data store auto-init \(host-verified; CI and device verification pending\): added patches/ramblock/0001-auto-init-blank-persistent-store.patch and applied it to UniXNU/drivers/RamBlock in package.yml. A freshly flashed unixnu partition has a blank SHNGDATA window \(header 1\); with data-persist=2 and no data-reset=1 boot arg, PersistOverlay::open returned Kept \(state 7\) and NativeRamBlock refuses every write on &gt;2 GiB Data seeds with kIOReturnNotReady, flooding disk2 errors until backboardd aborts on Metal pipeline creation. The patch initialises only a clean header-1 window on the first write-mode boot \(Fresh state 3, then Resumed state 2\); damaged \(2\) and other-seed \(3\) headers remain Kept.
 - 2026-12-19 Dual-system cust+unixnu layout \(host-verified only; CI and device pending\): board.toml moves \[userdata\] to first\_lba=31946752 last\_lba=61850618 \(114.074 GiB unixnu root partition\), sets \[payload.runtime\].data\_gib and the iOS 27 override to 100, and package.yml switches the Data seed cache prefix to v2 \(first build needs init\_data=true\), builds cust.img and the unixnu SHNGROOT v2 root image with sparse pieces split across two artifacts, and stops publishing payload.img. Added patches/shengufs/nuwa-unixnu-root-partition.patch and scripts/build-cust-image.py and scripts/build-unixnu-root-image.py.
 - 2026-12-19 Display zero-swap root cause and launchd env revert \(host-verified only; CI/device pending\): 22G100 QuartzCore initializes byte 0x1ed7c1739 as MGGetSInt32Answer\(ChipID\)==0xfe00; device ChipID=0x8110 \(lockdown-info.json 33040\) keeps it 0, so the 0x18476ea7c tbnz is never taken and 0009 is a no-op. The 2b6a816 com.apple.backboardd launchd env forced CA\_DISPLAY\_EDR\_HEADROOM=1 before QuartzCore init\_debug \(float option 20 at 0x1ed7c5910; bool 146 CA\_ALLOW\_EDR\_MIRRORING at 0x1ed7c5aaa\), bypassing the headroom&gt;1 &amp;&amp; peak&gt;8 early RGhA return at 0x18476e9e0 and steering 22G100 to an unsupported extended-range surface \(Pb3a8Xm\_TedrA2Xhfn / edr\_scale\_lph\), so NativeLegacyDisplay::validateSwap rejected all swaps. Removed the backboardd launchd env block, keeping the 0010 translator crash-loop fix and the Metal plugin runtime setenv timing used by earlier working builds.
@@ -103,10 +104,10 @@ This page is generated from the device record.
 
 ### Evidence {#configuration-evidence}
 
-- `source`: [Format 2 board defaults to ios-18.6.2-22G100 and retains explicit ios-27.0.1-24A446 overrides](https://github.com/pubglite55/UniXNU-nuwa/blob/dedeec3b700d365d1bd2efb1eb0a437d6168bf41/board.toml)
-- `source`: [Pinned SM8550 SoC feed](https://github.com/pubglite55/UniXNU-nuwa/blob/dedeec3b700d365d1bd2efb1eb0a437d6168bf41/feeds.toml)
-- `source`: [iOS 27.0.1 \(24A446, iPhone17,2 D94AP\) OS profile definition](https://github.com/pubglite55/UniXNU-nuwa/blob/dedeec3b700d365d1bd2efb1eb0a437d6168bf41/unixnu-patches/0001-ios-27.0.1-24A446-iphone17-2.patch)
-- `host`: [2026-12-05: all commands passed with Python 3.14.8 on Windows against isolated UniXNU 137740473de6ce9026484f69eb3c5d1703cf77ee plus all five unixnu-patches, after correcting this record header. Explicit profiles resolve to arm64e, nuwa\_ios27/102 ordered patches and nuwa\_ios18/106 ordered patches; 13 structured areas checked. Host-only configuration validation, not a kernel build or device test; logs retained in workspace work/UniXNU-validate-5ac4cc8/validation-logs.](https://github.com/pubglite55/UniXNU-nuwa/blob/dedeec3b700d365d1bd2efb1eb0a437d6168bf41/board.toml)
+- `source`: [Format 2 board defaults to ios-18.6.2-22G100 and retains explicit ios-27.0.1-24A446 overrides](https://github.com/pubglite55/UniXNU-nuwa/blob/93e8950af044d87a9dc3f04546a79631e471a79d/board.toml)
+- `source`: [Pinned SM8550 SoC feed](https://github.com/pubglite55/UniXNU-nuwa/blob/93e8950af044d87a9dc3f04546a79631e471a79d/feeds.toml)
+- `source`: [iOS 27.0.1 \(24A446, iPhone17,2 D94AP\) OS profile definition](https://github.com/pubglite55/UniXNU-nuwa/blob/93e8950af044d87a9dc3f04546a79631e471a79d/unixnu-patches/0001-ios-27.0.1-24A446-iphone17-2.patch)
+- `host`: [2026-12-05: all commands passed with Python 3.14.8 on Windows against isolated UniXNU 137740473de6ce9026484f69eb3c5d1703cf77ee plus all five unixnu-patches, after correcting this record header. Explicit profiles resolve to arm64e, nuwa\_ios27/102 ordered patches and nuwa\_ios18/106 ordered patches; 13 structured areas checked. Host-only configuration validation, not a kernel build or device test; logs retained in workspace work/UniXNU-validate-5ac4cc8/validation-logs.](https://github.com/pubglite55/UniXNU-nuwa/blob/93e8950af044d87a9dc3f04546a79631e471a79d/board.toml)
   Command: <code>python -B unixnu defconfig nuwa_ios27_defconfig -D ../UniXNU-nuwa --os ios-27.0.1-24A446; python -B unixnu status --json -D ../UniXNU-nuwa --os ios-27.0.1-24A446; python -B unixnu defconfig nuwa_ios18_defconfig -D ../UniXNU-nuwa --os ios-18.6.2-22G100; python -B unixnu status --json -D ../UniXNU-nuwa --os ios-18.6.2-22G100; python -B scripts/porting-record.py check --device ../UniXNU-nuwa</code>. Revision: `5ac4cc89a8346bc958163b8292cbc8df729f4c76`.
 
 ## Firmware and boot {#firmware}
@@ -148,7 +149,7 @@ Components: `DarwinBoot`.
 
 ### Evidence {#firmware-evidence}
 
-- `source`: [Stages and validates uefi-nuwa stock ABL DTB for bootimg](https://github.com/pubglite55/UniXNU-nuwa/blob/dedeec3b700d365d1bd2efb1eb0a437d6168bf41/scripts/prepare-nuwa-firmware-dtb.py)
+- `source`: [Stages and validates uefi-nuwa stock ABL DTB for bootimg](https://github.com/pubglite55/UniXNU-nuwa/blob/93e8950af044d87a9dc3f04546a79631e471a79d/scripts/prepare-nuwa-firmware-dtb.py)
 
 ## CPU and interrupts {#cpu}
 
@@ -335,7 +336,7 @@ Components: `GopFramebuffer`.
 
 - `device`: [Rendered iOS 27.0.1 Lock Screen at 1440x3200 via CPU GOP path \(7621 validated/retired swaps, 0 failures\)](https://github.com/pubglite55/UniXNU-nuwa/actions/runs/46107285654)
   Command: <code>Boot cea9aa7 with data-reset=1 and inspect SHLOG001 slot 142 on 3705933</code>. Revision: `cea9aa76d2b45778899328924c2f83a5857910c8`.
-- `device`: [Confirmed black screen caused by validateSwap r=3 \(REJ2 rect0=0,0,1125,2436 rect1=0,0,1440,3200, rej=34249\) and iPad17,3 QuartzCore offsets \(6e2b\)](https://github.com/pubglite55/UniXNU-nuwa/blob/dedeec3b700d365d1bd2efb1eb0a437d6168bf41/board.toml)
+- `device`: [Confirmed black screen caused by validateSwap r=3 \(REJ2 rect0=0,0,1125,2436 rect1=0,0,1440,3200, rej=34249\) and iPad17,3 QuartzCore offsets \(6e2b\)](https://github.com/pubglite55/UniXNU-nuwa/blob/93e8950af044d87a9dc3f04546a79631e471a79d/board.toml)
   Command: <code>Boot 953aaf6 + payload-coherent.img on 3705933 and decode SHLOG001 slot 164</code>. Revision: `953aaf685d63509feea2b0283c71a7763ae7c2bd`.
 
 ## Input {#input}
@@ -387,7 +388,7 @@ Components: `GopFramebuffer`.
 
 - `device`: [ButtonProbe verified: st=3 irq=11 rep=11 apid=560/583 err=0 spur=0](https://github.com/pubglite55/UniXNU-nuwa/actions/runs/46107285654)
   Command: <code>Press hardware keys during cea9aa7 Lock Screen boot and inspect SHLOG001 [ext] B row</code>. Revision: `cea9aa76d2b45778899328924c2f83a5857910c8`.
-- `source`: [Implemented ST FTM5 SPI4 touch driver for Format 2 NativeHidInput](https://github.com/pubglite55/UniXNU-nuwa/blob/dedeec3b700d365d1bd2efb1eb0a437d6168bf41/package/NuwaFtm5Touch.cpp)
+- `source`: [Implemented ST FTM5 SPI4 touch driver for Format 2 NativeHidInput](https://github.com/pubglite55/UniXNU-nuwa/blob/93e8950af044d87a9dc3f04546a79631e471a79d/package/NuwaFtm5Touch.cpp)
 - `device`: [ST FTM5 touch unlocked iOS 27.0.1 Lock Screen and interacted with desktop icons](https://github.com/pubglite55/UniXNU-nuwa/actions/runs/46116260120)
   Command: <code>Boot ff754ba on 3705933 and swipe up from iOS 27.0.1 Lock Screen to Home Screen</code>. Revision: `ff754baa5e7c63b9a7d8e472438248c29230e5b5`.
 
@@ -411,6 +412,7 @@ Components: `Adreno740`, `AdrenoMetal`, `AdrenoFirmware`, `AdrenoPM4`, `ArmSmmu4
 
 ### Development findings {#gpu-findings}
 
+- 2026-12-19 Blended extended-range Metal pipelines \(host-verified; CI and device verification pending\): second-round SHLOG/backboardd .ips on 3705933 showed Metal failed to build render pipeline Pw30rBsovXm\_TaltA2Xhf\_Isrc \(BGR10\_XR + Bsov blend\) with Unsupported\(Format\) at lower/stage\_io/extended\_color.rs; unixnu-patches/0011-nuwa-ios18-extended-range-blend.patch adds ExtendedRangeBlend/ExtendedRangeColor::blend, computes supported Metal blend factors/ops in the fragment shader over a synthesized framebuffer fetch \(raw tile value -&gt; extended\_range::tile\_value -&gt; blend -&gt; extended\_color::encode\), disables hardware blend and ColorAttachmentBlend usage in link for shader-blended extended-range attachments, and updates cache codec. cargo +nightly-2026-11-03 check -p metal2vulkan --lib and -p metal2vulkan-runtime --lib passed; 0011 git apply --check passes after 0003/0008/0010.
 - 2026-12-16 Extended-range framebuffer fetch and 22G100 framebuffer branch fixes \(host-verified only; CI and device verification pending\): unixnu-patches/0010-nuwa-ios18-extended-range-fetch.patch enables non-bfloat extended-range framebuffer fetch under identity domains via raw uint pushed texture reads and replace-blend handling in metal2vulkan \(cargo check + 45 compile/color\_writes + 49 extended\_range unit tests passed on 87a869f\); patches/adrenometal/0009-framebuffer-branch-22g100.patch accepts 22G100 0x37000848 in patchFramebufferBranch \(git apply --check passed\).
 - 2026-12-16 Camera Metal fixes \(uncommitted; CI and device verification pending\): AdrenoMetal patches 0005/0006/0007/0008 add CoreImage NBFunction returnType metadata, CameraUI Mach-O metallib empty-archive fallback, ImageIO HDR Metal rejection, and direct Shared newBufferWithBytes memcpy for sandboxed Metal clients; XNU zzzz-sheng-ipados27-bringup.patch adds self-task mach\_vm\_\* kobject-filter grants. Verified full AdrenoMetal series applies cleanly on bfb49d4e.
 - 2026-12-16 QcomIris VPU30 wiring implemented in source \(uncommitted; host video\_platform test passed\): build-nuwa-legacy-display-27.py builds QcomIris + Sm8550VideoCc/Sm8550AppsSmmu + VideoProbe/VideoToolboxProbe/IrisMedia/VtHost/VtParavirt for 22G100, guards NuwaStage1Stubs.cpp video symbols with NUWA\_VIDEO, and stages vpu30\_4v.mbn through stage-video-firmware.py \(SHA-256 verified, 2,306,664 bytes, prefix firmware/qcom/sm8550/sheng\). AdspProbe.cpp/VideoProbe.cpp now use volatile aligned copies for Device-GRE firmware windows under the 8 GiB high-DRAM layout. CI build and device VideoToolbox verification pending.
@@ -441,8 +443,9 @@ Components: `Adreno740`, `AdrenoMetal`, `AdrenoFirmware`, `AdrenoPM4`, `ArmSmmu4
 
 ### Evidence {#gpu-evidence}
 
-- `source`: [Verified 168-slot D94AP IOAcceleratorES base class ABI \(instance\_bytes=136, metadata overrides \[0, 1, 7\] only\)](https://github.com/pubglite55/UniXNU-nuwa/blob/dedeec3b700d365d1bd2efb1eb0a437d6168bf41/scripts/data/ioaccelerator-base-abi-24A446.json)
-- `device`: [Adreno 740 + Turnip + metal2vulkan executed 35661 GPU jobs at 475 MHz \(36% busy, IO-coherence on, W0 R P4 e0\)](https://github.com/pubglite55/UniXNU-nuwa/blob/dedeec3b700d365d1bd2efb1eb0a437d6168bf41/board.toml)
+- `source`: [Shader-side blend for BGR10\_XR/BGRA10\_XR/RGB10A8\_2P\_XR10 attachments \(synthesized fetch read, factor/op evaluation, raw encode; link disables ColorAttachmentBlend usage\); cargo check passed for metal2vulkan and metal2vulkan-runtime.](https://github.com/pubglite55/UniXNU-nuwa/blob/93e8950af044d87a9dc3f04546a79631e471a79d/unixnu-patches/0011-nuwa-ios18-extended-range-blend.patch)
+- `source`: [Verified 168-slot D94AP IOAcceleratorES base class ABI \(instance\_bytes=136, metadata overrides \[0, 1, 7\] only\)](https://github.com/pubglite55/UniXNU-nuwa/blob/93e8950af044d87a9dc3f04546a79631e471a79d/scripts/data/ioaccelerator-base-abi-24A446.json)
+- `device`: [Adreno 740 + Turnip + metal2vulkan executed 35661 GPU jobs at 475 MHz \(36% busy, IO-coherence on, W0 R P4 e0\)](https://github.com/pubglite55/UniXNU-nuwa/blob/93e8950af044d87a9dc3f04546a79631e471a79d/board.toml)
   Command: <code>Boot 953aaf6 + payload-coherent.img with gpu-owned-coherent=1 vsync=120 vsync-fixed=1 no-lc=1 on 3705933 and inspect SHLOG001 slot 164</code>. Revision: `953aaf685d63509feea2b0283c71a7763ae7c2bd`.
 
 ## Network {#network}
@@ -497,14 +500,14 @@ Components: `Ath12kWifi`, `QcaBluetooth`.
 
 ### Evidence {#network-evidence}
 
-- `source`: [Duplicate power-ON guard, auth metadata retention, interrupted-join completion, and nonpending failure suppression; hardware verification pending](https://github.com/pubglite55/UniXNU-nuwa/blob/dedeec3b700d365d1bd2efb1eb0a437d6168bf41/package/WifiNet.cpp)
-- `source`: [Fixed-offset fixtures exercise 592/656/900, WPA2 key formats, optional BSSID, invalid fields and masked logging.](https://github.com/pubglite55/UniXNU-nuwa/blob/dedeec3b700d365d1bd2efb1eb0a437d6168bf41/scripts/check-wifi-association.py)
-- `source`: [52 dispatcher cases passed in C++17 and gnu++2b on Windows with GCC 16.2 without sanitizers. Covers both buffer paths, 32-bit auth, event 9 and type 21 success and bad-key results with a substituted station.](https://github.com/pubglite55/UniXNU-nuwa/blob/dedeec3b700d365d1bd2efb1eb0a437d6168bf41/scripts/check-wifi-request-dispatch.py)
+- `source`: [Duplicate power-ON guard, auth metadata retention, interrupted-join completion, and nonpending failure suppression; hardware verification pending](https://github.com/pubglite55/UniXNU-nuwa/blob/93e8950af044d87a9dc3f04546a79631e471a79d/package/WifiNet.cpp)
+- `source`: [Fixed-offset fixtures exercise 592/656/900, WPA2 key formats, optional BSSID, invalid fields and masked logging.](https://github.com/pubglite55/UniXNU-nuwa/blob/93e8950af044d87a9dc3f04546a79631e471a79d/scripts/check-wifi-association.py)
+- `source`: [52 dispatcher cases passed in C++17 and gnu++2b on Windows with GCC 16.2 without sanitizers. Covers both buffer paths, 32-bit auth, event 9 and type 21 success and bad-key results with a substituted station.](https://github.com/pubglite55/UniXNU-nuwa/blob/93e8950af044d87a9dc3f04546a79631e471a79d/scripts/check-wifi-request-dispatch.py)
 - `host`: [Controller and packed QCA firmware checks passed on macOS. No device session.](https://github.com/pubglite55/UniXNU-nuwa/actions/runs/49266916291)
   Command: <code>python3 scripts/check-nuwa-bluetooth.py --work-dir $RUNNER_TEMP/nuwa-bt --unixnu ../UniXNU/out/nuwa/ios-18.6.2-22G100/nuwa_ios18/tree --runtime ../UniXNU/out/nuwa/ios-18.6.2-22G100/nuwa_ios18/runtime</code>. Revision: `9816ccb34878a028b4f113d79919aff866222689`.
-- `source`: [The 22G100 probe stops the UART before attaching a dedicated 32 KiB DMA window. C++17 and gnu++2b host tests exercise controller startup, power release, mapping conflicts, timeouts and retries. CI also checks the final addon against the firmware manifest. The stock 22G100 services remain unmodified.](https://github.com/pubglite55/UniXNU-nuwa/blob/dedeec3b700d365d1bd2efb1eb0a437d6168bf41/scripts/check-nuwa-bluetooth.py)
-- `source`: [SM8550 UART14 clock rates, DFS handoff, bounded clock/TLB timeout, isolated QUP DMA tables, and ASID allocation passed with GCC 16.2 C11 -Werror alongside HCI trace ring and WCN shared-power C++17/gnu++2b host checks; hardware verification pending.](https://github.com/pubglite55/UniXNU-nuwa/blob/dedeec3b700d365d1bd2efb1eb0a437d6168bf41/package/tests/bluetooth_platform.c)
-- `source`: [Verified pinned hmtbtfw20.tlv and hmtnv20.bin SHA-256 and firmware\_tools report.json contract; hardware verification pending.](https://github.com/pubglite55/UniXNU-nuwa/blob/dedeec3b700d365d1bd2efb1eb0a437d6168bf41/scripts/stage-bluetooth-firmware.py)
+- `source`: [The 22G100 probe stops the UART before attaching a dedicated 32 KiB DMA window. C++17 and gnu++2b host tests exercise controller startup, power release, mapping conflicts, timeouts and retries. CI also checks the final addon against the firmware manifest. The stock 22G100 services remain unmodified.](https://github.com/pubglite55/UniXNU-nuwa/blob/93e8950af044d87a9dc3f04546a79631e471a79d/scripts/check-nuwa-bluetooth.py)
+- `source`: [SM8550 UART14 clock rates, DFS handoff, bounded clock/TLB timeout, isolated QUP DMA tables, and ASID allocation passed with GCC 16.2 C11 -Werror alongside HCI trace ring and WCN shared-power C++17/gnu++2b host checks; hardware verification pending.](https://github.com/pubglite55/UniXNU-nuwa/blob/93e8950af044d87a9dc3f04546a79631e471a79d/package/tests/bluetooth_platform.c)
+- `source`: [Verified pinned hmtbtfw20.tlv and hmtnv20.bin SHA-256 and firmware\_tools report.json contract; hardware verification pending.](https://github.com/pubglite55/UniXNU-nuwa/blob/93e8950af044d87a9dc3f04546a79631e471a79d/scripts/stage-bluetooth-firmware.py)
 
 ## Audio {#audio}
 
@@ -559,14 +562,14 @@ Components: `Ath12kWifi`, `QcaBluetooth`.
 
 ### Evidence {#audio-evidence}
 
-- `device`: [2026-12-15 user confirmed balanced stereo speakers normal and 2800 mV haptics strength good on 3705933](https://github.com/pubglite55/UniXNU-nuwa/blob/dedeec3b700d365d1bd2efb1eb0a437d6168bf41/package/NuwaHapticsCore.h)
+- `device`: [2026-12-15 user confirmed balanced stereo speakers normal and 2800 mV haptics strength good on 3705933](https://github.com/pubglite55/UniXNU-nuwa/blob/93e8950af044d87a9dc3f04546a79631e471a79d/package/NuwaHapticsCore.h)
   Command: <code>Dual-slot flash local hot-patch local-fix-haptics-2800mv (1241e0c + APFS 1B + CS35L41 slot swap + /product/haptics ADT + PM8550B 2800mV VMAX matching 586c204) on 3705933 and verify stereo speakers + haptics</code>. Revision: `586c2046010d8b2dc6148c128c38be0175813332`.
 - `device`: [2026-12-14 user hardware test confirmed audio output is normal on 3705933](https://github.com/pubglite55/UniXNU-nuwa/actions/runs/49220661189)
   Command: <code>Dual-slot flash 4ec6f68 packaged from CI 49220661189 to 3705933 and verify speaker audio playback</code>. Revision: `4ec6f684b7b9b1d0ee25bbefb0e7d8c003ea7873`.
-- `source`: [Runs HAL output and routing helpers with synthetic PCM and substitutes for OS callbacks. Exercises both new SHLOG row formats.](https://github.com/pubglite55/UniXNU-nuwa/blob/dedeec3b700d365d1bd2efb1eb0a437d6168bf41/scripts/check-audio-mix.py)
-- `source`: [Exercises production playback and input ownership under overlapping opens, stops and closes in both C++ standards.](https://github.com/pubglite55/UniXNU-nuwa/blob/dedeec3b700d365d1bd2efb1eb0a437d6168bf41/scripts/check-nuwa-audio-pd.py)
-- `source`: [nuwa 16 mA reset candidate and failure-only GENI/TLMM snapshots; no device verification](https://github.com/pubglite55/UniXNU-nuwa/blob/dedeec3b700d365d1bd2efb1eb0a437d6168bf41/package/AudioProbe.cpp)
-- `source`: [Read-only snapshot regression cases using the real GENI failure state machine](https://github.com/pubglite55/UniXNU-nuwa/blob/dedeec3b700d365d1bd2efb1eb0a437d6168bf41/package/AudioI2cDiagTests.c)
+- `source`: [Runs HAL output and routing helpers with synthetic PCM and substitutes for OS callbacks. Exercises both new SHLOG row formats.](https://github.com/pubglite55/UniXNU-nuwa/blob/93e8950af044d87a9dc3f04546a79631e471a79d/scripts/check-audio-mix.py)
+- `source`: [Exercises production playback and input ownership under overlapping opens, stops and closes in both C++ standards.](https://github.com/pubglite55/UniXNU-nuwa/blob/93e8950af044d87a9dc3f04546a79631e471a79d/scripts/check-nuwa-audio-pd.py)
+- `source`: [nuwa 16 mA reset candidate and failure-only GENI/TLMM snapshots; no device verification](https://github.com/pubglite55/UniXNU-nuwa/blob/93e8950af044d87a9dc3f04546a79631e471a79d/package/AudioProbe.cpp)
+- `source`: [Read-only snapshot regression cases using the real GENI failure state machine](https://github.com/pubglite55/UniXNU-nuwa/blob/93e8950af044d87a9dc3f04546a79631e471a79d/package/AudioI2cDiagTests.c)
 
 ## Power {#power}
 
@@ -612,7 +615,7 @@ Components: `Ath12kWifi`, `QcaBluetooth`.
 
 ### Evidence {#power-evidence}
 
-- `device`: [SPMI SDAM48 reboot cell ok=1 and watchdog armed=1 inherited=1 verified](https://github.com/pubglite55/UniXNU-nuwa/blob/dedeec3b700d365d1bd2efb1eb0a437d6168bf41/package/BootResetCore.h)
+- `device`: [SPMI SDAM48 reboot cell ok=1 and watchdog armed=1 inherited=1 verified](https://github.com/pubglite55/UniXNU-nuwa/blob/93e8950af044d87a9dc3f04546a79631e471a79d/package/BootResetCore.h)
   Command: <code>Inspect SHLOG001 [reset] row on 3705933 after cea9aa7 boot</code>. Revision: `cea9aa76d2b45778899328924c2f83a5857910c8`.
 - `device`: [Phase 1 CPUFreq + TSENS thermal + ST FTM5 touch booted cleanly to iOS 27.0.1 desktop](https://github.com/pubglite55/UniXNU-nuwa/actions/runs/46116260120)
   Command: <code>Flash and boot ff754ba with cpufreq=4 thermal=1 thermal-ms=100 on 3705933</code>. Revision: `ff754baa5e7c63b9a7d8e472438248c29230e5b5`.
@@ -684,7 +687,7 @@ Components: `XnuPrelink`, `AppleKeyStoreState`.
 
 ### Evidence {#packaging-evidence}
 
-- `source`: [Legacy display + KeyStore + HID + button + FTM5 touch + CPUFreq + Thermal + GpuPowerProbe archive recipe for D94AP](https://github.com/pubglite55/UniXNU-nuwa/blob/dedeec3b700d365d1bd2efb1eb0a437d6168bf41/scripts/build-nuwa-legacy-display-27.py)
+- `source`: [Legacy display + KeyStore + HID + button + FTM5 touch + CPUFreq + Thermal + GpuPowerProbe archive recipe for D94AP](https://github.com/pubglite55/UniXNU-nuwa/blob/93e8950af044d87a9dc3f04546a79631e471a79d/scripts/build-nuwa-legacy-display-27.py)
 - `device`: [Phase 1 boot.img + payload.img resumed SHNGDATA and unlocked iOS 27.0.1 via touch](https://github.com/pubglite55/UniXNU-nuwa/actions/runs/46116260120)
   Command: <code>Flash package.yml run 46116260120 boot.img + payload.img to 3705933 and boot iOS 27.0.1</code>. Revision: `ff754baa5e7c63b9a7d8e472438248c29230e5b5`.
 
@@ -738,7 +741,7 @@ Components: `XnuPrelink`, `AppleKeyStoreState`.
 
 ### Evidence {#diagnostics-evidence}
 
-- `device`: [SHLOG001 v5 captured 143 slots + 128 KiB msgbuf with zero write errors](https://github.com/pubglite55/UniXNU-nuwa/blob/dedeec3b700d365d1bd2efb1eb0a437d6168bf41/configs/nuwa_ios27_defconfig)
+- `device`: [SHLOG001 v5 captured 143 slots + 128 KiB msgbuf with zero write errors](https://github.com/pubglite55/UniXNU-nuwa/blob/93e8950af044d87a9dc3f04546a79631e471a79d/configs/nuwa_ios27_defconfig)
   Command: <code>Dump final 8192 blocks of userdata in TWRP after booting cea9aa7 with log-display=1 log-sys=1 log-input=1</code>. Revision: `cea9aa76d2b45778899328924c2f83a5857910c8`.
 
 </div>

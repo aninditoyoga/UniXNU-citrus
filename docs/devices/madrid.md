@@ -6,14 +6,14 @@
 
 iOS 27.0.1 适配。Madrid Art v2 真机只读核对内存、Android 引导交接与双屏。未验证替代固件启动。
 
-Source record: [porting.toml](https://github.com/Logic-Studio/UniXNU-madrid/blob/96700107745c40a0baf34dd0cdd4b5d84e0f6eb6/porting.toml), `96700107745c40a0baf34dd0cdd4b5d84e0f6eb6`.
+Source record: [porting.toml](https://github.com/Logic-Studio/UniXNU-madrid/blob/a72965be70d179b571b9e577a1d11eb3989ed540/porting.toml), `a72965be70d179b571b9e577a1d11eb3989ed540`.
 
 This page is generated from the device record.
 
 | Area | Status |
 | --- | --- |
 | [Configuration](#configuration) | `host-verified` |
-| [Firmware and boot](#firmware) | `planned` |
+| [Firmware and boot](#firmware) | `host-verified` |
 | [CPU and interrupts](#cpu) | `planned` |
 | [Memory and DMA](#memory) | `planned` |
 | [Storage and root](#storage) | `planned` |
@@ -30,7 +30,7 @@ This page is generated from the device record.
 
 `host-verified`
 
-Components: `ArmDTPlatform`, `ArmCpu`.
+Components: `ArmDTPlatform`, `ArmCpu`, `DarwinBoot`.
 
 ### Hardware and dependencies {#configuration-inputs}
 
@@ -38,7 +38,7 @@ Components: `ArmDTPlatform`, `ArmCpu`.
 
 ### Configuration {#configuration-configuration}
 
-- Format 2，madrid\_ios27\_defconfig 与 madrid\_ios27\_4k\_defconfig，保留 example 保护
+- Format 2，madrid\_ios27\_defconfig 与 madrid\_ios27\_4k\_defconfig，主机构建使用上游 v4 内嵌载荷格式
 
 ### Procedure {#configuration-procedure}
 
@@ -46,7 +46,7 @@ Components: `ArmDTPlatform`, `ArmCpu`.
 
 ### Development findings {#configuration-findings}
 
-- 五份 DTB 通过，16K 和 4K 两组配置均核对 93 个补丁的顺序和摘要。模拟 ADT 为 D93AP，只有首核、GIC 和 timer
+- 增加 DarwinBoot 固件组件。CI 跟踪上游 main。基线五份 DTB 通过，16K 和 4K 两组配置均核对 93 个补丁的顺序和摘要。模拟 ADT 为 D93AP，只有首核、GIC 和 timer
 
 ### Completion criteria {#configuration-completion}
 
@@ -58,19 +58,21 @@ Components: `ArmDTPlatform`, `ArmCpu`.
 
 ### Next action {#configuration-next_action}
 
-- 按 docs/roadmap.md 开展 DarwinBoot 合成交接验证
+- 对照 24A446 目标 XNU 验证 boot\_args 布局，开始补丁应用与内核编译
 - 并行核实固件内存图与 CPU 特性
 
 ### Evidence {#configuration-evidence}
 
-- `host`: [在隔离副本中用 UniXNU 0f59c67 和 Madrid 本地 iOS profile 解析到 93 条补丁路径。早期试验未应用补丁。](https://github.com/Logic-Studio/UniXNU-madrid/blob/96700107745c40a0baf34dd0cdd4b5d84e0f6eb6/docs/roadmap.md)
+- `host`: [在隔离副本中用 UniXNU 0f59c67 和 Madrid 本地 iOS profile 解析到 93 条补丁路径。早期试验未应用补丁。](https://github.com/Logic-Studio/UniXNU-madrid/blob/a72965be70d179b571b9e577a1d11eb3989ed540/docs/roadmap.md)
   Command: <code>python3 -c "import sys,tempfile,pathlib; sys.path.insert(0,'tools'); import check_board as b; b.UPSTREAM='0f59c6709de4cab67de1e0dc5e69942ebda2d3d5'; t=tempfile.TemporaryDirectory(); p=pathlib.Path; b.resolve(p(t.name),p('../out/upstream-0f59c67').resolve(),p('../UniXNU-sm8975-common').resolve())" </code>. Revision: `8819a879cafe04186fc8dd342baa2bff69c878ff`.
-- `host`: [双配置、93 条有序补丁摘要、DTB 和临时 ADT 验证通过，缺少 RAM 的真实树拒绝 ADT 生成](https://github.com/Logic-Studio/UniXNU-madrid/blob/96700107745c40a0baf34dd0cdd4b5d84e0f6eb6/tools/check_board.py)
+- `host`: [双配置、93 条有序补丁摘要、DTB 和临时 ADT 验证通过，缺少 RAM 的真实树拒绝 ADT 生成](https://github.com/Logic-Studio/UniXNU-madrid/blob/a72965be70d179b571b9e577a1d11eb3989ed540/tools/check_board.py)
   Command: <code>python3 tools/check_board.py --soc ../UniXNU-sm8975-common --upstream ../unixnu-upstream</code>. Revision: `ccf33ec3aef8858c63e894fc33b666eb5ab76661`.
 
 ## Firmware and boot {#firmware}
 
-`planned`
+`host-verified`
+
+Components: `DarwinBoot`.
 
 ### Hardware and dependencies {#firmware-inputs}
 
@@ -79,6 +81,7 @@ Components: `ArmDTPlatform`, `ArmCpu`.
 ### Configuration {#firmware-configuration}
 
 - 原厂 ELF 仅作离线输入
+- QEMU 使用原版 DarwinBoot、合成 Mach-O 和独立虚拟内存图
 
 ### Procedure {#firmware-procedure}
 
@@ -87,6 +90,7 @@ Components: `ArmDTPlatform`, `ArmCpu`.
 
 ### Development findings {#firmware-findings}
 
+- QEMU 中两种载荷均经 DarwinBoot 到达 EL1 合成入口
 - Android 交接的 initrd 由运行树与 iomem 共同确认，FDT 物理地址和 EFI 内存图仍未知
 
 ### Completion criteria {#firmware-completion}
@@ -103,8 +107,10 @@ Components: `ArmDTPlatform`, `ArmCpu`.
 
 ### Evidence {#firmware-evidence}
 
-- `source`: [两版各 23 份辅助 FDT，按索引哈希匹配](https://github.com/Logic-Studio/UniXNU-madrid/blob/96700107745c40a0baf34dd0cdd4b5d84e0f6eb6/evidence/firmware.json)
-- `device`: [Android 交接的 initrd 由运行树与 iomem 共同确认，FDT 物理地址和 EFI 内存图仍未知](https://github.com/Logic-Studio/UniXNU-madrid/blob/96700107745c40a0baf34dd0cdd4b5d84e0f6eb6/evidence/runtime.json)
+- `host`: [QEMU virt 经 /chosen 和 v4 BootShim 交接均通过，PC 0x42000000，x0 0x42004000。未执行 XNU。](https://github.com/Logic-Studio/uefi-madrid/actions/runs/50478755361)
+  Command: <code>cd ../uefi-madrid &amp;&amp; python3 tools/handoff.py</code>. Revision: `1e87c05ca55da0feea87c8dc1f50339b04d07193`.
+- `source`: [两版各 23 份辅助 FDT，按索引哈希匹配](https://github.com/Logic-Studio/UniXNU-madrid/blob/a72965be70d179b571b9e577a1d11eb3989ed540/evidence/firmware.json)
+- `device`: [Android 交接的 initrd 由运行树与 iomem 共同确认，FDT 物理地址和 EFI 内存图仍未知](https://github.com/Logic-Studio/UniXNU-madrid/blob/a72965be70d179b571b9e577a1d11eb3989ed540/evidence/runtime.json)
   Command: <code>python3 -B tools/runtime.py --collect</code>. Revision: `3234670ad8a35edcff2d84c5388984cddc35f989`.
 
 ## CPU and interrupts {#cpu}
@@ -142,8 +148,8 @@ Components: `ArmDTPlatform`, `ArmCpu`.
 
 ### Evidence {#cpu-evidence}
 
-- `source`: [8 个节点且 timer 为 19.2 MHz，GIC 中断为三个单元](https://github.com/Logic-Studio/UniXNU-madrid/blob/96700107745c40a0baf34dd0cdd4b5d84e0f6eb6/evidence/hardware.json)
-- `device`: [8 核在线，MIDR 分为 3、3、2 三组，4 KiB 页，运行树 timer 19.2 MHz](https://github.com/Logic-Studio/UniXNU-madrid/blob/96700107745c40a0baf34dd0cdd4b5d84e0f6eb6/evidence/runtime.json)
+- `source`: [8 个节点且 timer 为 19.2 MHz，GIC 中断为三个单元](https://github.com/Logic-Studio/UniXNU-madrid/blob/a72965be70d179b571b9e577a1d11eb3989ed540/evidence/hardware.json)
+- `device`: [8 核在线，MIDR 分为 3、3、2 三组，4 KiB 页，运行树 timer 19.2 MHz](https://github.com/Logic-Studio/UniXNU-madrid/blob/a72965be70d179b571b9e577a1d11eb3989ed540/evidence/runtime.json)
   Command: <code>python3 -B tools/runtime.py --collect</code>. Revision: `3234670ad8a35edcff2d84c5388984cddc35f989`.
 
 ## Memory and DMA {#memory}
@@ -181,8 +187,8 @@ Components: `ArmDTPlatform`, `ArmCpu`.
 
 ### Evidence {#memory-evidence}
 
-- `source`: [静态区没有重叠，另有 12 个动态区及 1 个其他节点](https://github.com/Logic-Studio/UniXNU-madrid/blob/96700107745c40a0baf34dd0cdd4b5d84e0f6eb6/evidence/memory-map.json)
-- `device`: [运行树主内存 22 对记录对应 20 段 System RAM，14 个 CMA 池共 530 MiB](https://github.com/Logic-Studio/UniXNU-madrid/blob/96700107745c40a0baf34dd0cdd4b5d84e0f6eb6/evidence/runtime.json)
+- `source`: [静态区没有重叠，另有 12 个动态区及 1 个其他节点](https://github.com/Logic-Studio/UniXNU-madrid/blob/a72965be70d179b571b9e577a1d11eb3989ed540/evidence/memory-map.json)
+- `device`: [运行树主内存 22 对记录对应 20 段 System RAM，14 个 CMA 池共 530 MiB](https://github.com/Logic-Studio/UniXNU-madrid/blob/a72965be70d179b571b9e577a1d11eb3989ed540/evidence/runtime.json)
   Command: <code>python3 -B tools/runtime.py --collect</code>. Revision: `6181540eca6c462b00406f0cec5f4288514527e0`.
 
 ## Storage and root {#storage}
@@ -219,7 +225,7 @@ Components: `ArmDTPlatform`, `ArmCpu`.
 
 ### Evidence {#storage-evidence}
 
-- `source`: [apps SMMU 在 0x2e00000，SID 为 0x60](https://github.com/Logic-Studio/UniXNU-madrid/blob/96700107745c40a0baf34dd0cdd4b5d84e0f6eb6/evidence/hardware.json)
+- `source`: [apps SMMU 在 0x2e00000，SID 为 0x60](https://github.com/Logic-Studio/UniXNU-madrid/blob/a72965be70d179b571b9e577a1d11eb3989ed540/evidence/hardware.json)
 
 ## Display {#display}
 
@@ -256,8 +262,8 @@ Components: `ArmDTPlatform`, `ArmCpu`.
 
 ### Evidence {#display-evidence}
 
-- `source`: [正屏 1208×2624，背屏 596×976](https://github.com/Logic-Studio/UniXNU-madrid/blob/96700107745c40a0baf34dd0cdd4b5d84e0f6eb6/evidence/hardware.json)
-- `device`: [主背屏面板名已确认。Android AB24 合成缓冲的行跨度分别为 1216 和 640 像素](https://github.com/Logic-Studio/UniXNU-madrid/blob/96700107745c40a0baf34dd0cdd4b5d84e0f6eb6/evidence/runtime.json)
+- `source`: [正屏 1208×2624，背屏 596×976](https://github.com/Logic-Studio/UniXNU-madrid/blob/a72965be70d179b571b9e577a1d11eb3989ed540/evidence/hardware.json)
+- `device`: [主背屏面板名已确认。Android AB24 合成缓冲的行跨度分别为 1216 和 640 像素](https://github.com/Logic-Studio/UniXNU-madrid/blob/a72965be70d179b571b9e577a1d11eb3989ed540/evidence/runtime.json)
   Command: <code>python3 -B tools/runtime.py --collect</code>. Revision: `6181540eca6c462b00406f0cec5f4288514527e0`.
 
 ## Input {#input}
@@ -294,8 +300,8 @@ Components: `ArmDTPlatform`, `ArmCpu`.
 
 ### Evidence {#input-evidence}
 
-- `source`: [GT9926 与 GT9615 各有独立 SPI 控制器](https://github.com/Logic-Studio/UniXNU-madrid/blob/96700107745c40a0baf34dd0cdd4b5d84e0f6eb6/evidence/hardware.json)
-- `source`: [主屏五点与六组显示电源状态已记录，背屏触控跳过](https://github.com/Logic-Studio/UniXNU-madrid/blob/96700107745c40a0baf34dd0cdd4b5d84e0f6eb6/docs/runtime.md)
+- `source`: [GT9926 与 GT9615 各有独立 SPI 控制器](https://github.com/Logic-Studio/UniXNU-madrid/blob/a72965be70d179b571b9e577a1d11eb3989ed540/evidence/hardware.json)
+- `source`: [主屏五点与六组显示电源状态已记录，背屏触控跳过](https://github.com/Logic-Studio/UniXNU-madrid/blob/a72965be70d179b571b9e577a1d11eb3989ed540/docs/runtime.md)
 
 ## GPU {#gpu}
 
@@ -332,8 +338,10 @@ Components: `ArmDTPlatform`, `ArmCpu`.
 
 ### Evidence {#gpu-evidence}
 
-- `source`: [两个修订 ID 为 0x44051400 和 0x44051401](https://github.com/Logic-Studio/UniXNU-madrid/blob/96700107745c40a0baf34dd0cdd4b5d84e0f6eb6/evidence/firmware.json)
-- `device`: [GPU 0x44051401 与 soc\_id 707、2.0、dtb\_idx 0 共同确认 Art v2](https://github.com/Logic-Studio/UniXNU-madrid/blob/96700107745c40a0baf34dd0cdd4b5d84e0f6eb6/evidence/runtime.json)
+- `host`: [QEMU virt 经 /chosen 和 v4 BootShim 交接均通过，PC 0x42000000，x0 0x42004000。未执行 XNU。](https://github.com/Logic-Studio/uefi-madrid/actions/runs/50478755361)
+  Command: <code>cd ../uefi-madrid &amp;&amp; python3 tools/handoff.py</code>. Revision: `1e87c05ca55da0feea87c8dc1f50339b04d07193`.
+- `source`: [两个修订 ID 为 0x44051400 和 0x44051401](https://github.com/Logic-Studio/UniXNU-madrid/blob/a72965be70d179b571b9e577a1d11eb3989ed540/evidence/firmware.json)
+- `device`: [GPU 0x44051401 与 soc\_id 707、2.0、dtb\_idx 0 共同确认 Art v2](https://github.com/Logic-Studio/UniXNU-madrid/blob/a72965be70d179b571b9e577a1d11eb3989ed540/evidence/runtime.json)
   Command: <code>python3 -B tools/runtime.py --collect</code>. Revision: `3234670ad8a35edcff2d84c5388984cddc35f989`.
 
 ## Network {#network}
@@ -370,7 +378,7 @@ Components: `ArmDTPlatform`, `ArmCpu`.
 
 ### Evidence {#network-evidence}
 
-- `source`: [发现 wcn8850-bt 兼容串](https://github.com/Logic-Studio/UniXNU-madrid/blob/96700107745c40a0baf34dd0cdd4b5d84e0f6eb6/evidence/hardware.json)
+- `source`: [发现 wcn8850-bt 兼容串](https://github.com/Logic-Studio/UniXNU-madrid/blob/a72965be70d179b571b9e577a1d11eb3989ed540/evidence/hardware.json)
 
 ## Audio {#audio}
 
@@ -406,7 +414,7 @@ Components: `ArmDTPlatform`, `ArmCpu`.
 
 ### Evidence {#audio-evidence}
 
-- `source`: [三个功放地址为 0x34、0x35、0x36](https://github.com/Logic-Studio/UniXNU-madrid/blob/96700107745c40a0baf34dd0cdd4b5d84e0f6eb6/evidence/hardware.json)
+- `source`: [三个功放地址为 0x34、0x35、0x36](https://github.com/Logic-Studio/UniXNU-madrid/blob/a72965be70d179b571b9e577a1d11eb3989ed540/evidence/hardware.json)
 
 ## Power {#power}
 
@@ -442,7 +450,7 @@ Components: `ArmDTPlatform`, `ArmCpu`.
 
 ### Evidence {#power-evidence}
 
-- `source`: [两路地址同为 0x55，父总线不同](https://github.com/Logic-Studio/UniXNU-madrid/blob/96700107745c40a0baf34dd0cdd4b5d84e0f6eb6/evidence/hardware.json)
+- `source`: [两路地址同为 0x55，父总线不同](https://github.com/Logic-Studio/UniXNU-madrid/blob/a72965be70d179b571b9e577a1d11eb3989ed540/evidence/hardware.json)
 
 ## Image assembly {#packaging}
 
@@ -478,7 +486,7 @@ Components: `ArmDTPlatform`, `ArmCpu`.
 
 ### Evidence {#packaging-evidence}
 
-- `source`: [boot 内核体相同，vendor\_boot DTB 偏移有差异](https://github.com/Logic-Studio/UniXNU-madrid/blob/96700107745c40a0baf34dd0cdd4b5d84e0f6eb6/docs/hardware.md)
+- `source`: [boot 内核体相同，vendor\_boot DTB 偏移有差异](https://github.com/Logic-Studio/UniXNU-madrid/blob/a72965be70d179b571b9e577a1d11eb3989ed540/docs/hardware.md)
 
 ## Diagnostics {#diagnostics}
 
@@ -498,7 +506,7 @@ Components: `ArmDTPlatform`, `ArmCpu`.
 
 ### Development findings {#diagnostics-findings}
 
-- 21 项离线测试通过，双页大小和补丁摘要检查通过，另有五组板级 DTB 和模拟 ADT 检查
+- 检查 DarwinBoot 组件和 v4 封装配置，记录上游提交，基线强校验补丁顺序和摘要，新提交报告差异，另有五组板级 DTB 和模拟 ADT 检查
 
 ### Completion criteria {#diagnostics-completion}
 
@@ -514,7 +522,7 @@ Components: `ArmDTPlatform`, `ArmCpu`.
 
 ### Evidence {#diagnostics-evidence}
 
-- `host`: [21 项离线测试通过，另有五组板级 DTB 和模拟 ADT 检查](https://github.com/Logic-Studio/UniXNU-madrid/blob/96700107745c40a0baf34dd0cdd4b5d84e0f6eb6/tools/test_hardware.py)
+- `host`: [21 项离线测试通过，另有五组板级 DTB 和模拟 ADT 检查](https://github.com/Logic-Studio/UniXNU-madrid/blob/a72965be70d179b571b9e577a1d11eb3989ed540/tools/test_hardware.py)
   Command: <code>python3 tools/test_hardware.py -v</code>. Revision: `6181540eca6c462b00406f0cec5f4288514527e0`.
 
 </div>
