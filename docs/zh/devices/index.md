@@ -51,6 +51,7 @@
 | [Huawei MatePad 11](/zh/devices/models/dby-w09) | dby-w09 | SM8250 | 2 |
 | [小米 8](/zh/devices/models/dipper) | dipper | SDM845 | 1 |
 | [Redmi K50 Ultra \(diting/SM8475\): UniXNU bring-up from the Pong baseline](/zh/devices/models/diting) | diting | SM8475 | 5 |
+| [realme GT6 RMX3800](/zh/devices/models/divo) | divo | SM8650 | 1 |
 | [Xiaomi Redmi Pad Pro \(dizi\); ruan unverified](/zh/devices/models/dizi) | dizi | SM7435 | 2 |
 | [OnePlus 13 CPH2653: iPhone iOS 16 source preparation](/zh/devices/models/dodge) | dodge | SM8750 | 2 |
 | [DroidVM 客户机（Gunyah 上的 crosvm）](/zh/devices/models/droidvm) | droidvm | crosvm-gunyah | 3 |
@@ -82,6 +83,7 @@
 | [三星 Galaxy Tab S9 Ultra Wi-Fi](/zh/devices/models/gts9uwifi) | gts9uwifi | SM8550 | 1 |
 | [OnePlus 7 Pro](/zh/devices/models/guacamole) | guacamole | SM8150 | 1 |
 | [摩托罗拉 Moto G9 Play](/zh/devices/models/guamp) | guamp | SM6115 | 1 |
+| [BBK S5](/zh/devices/models/h7000) | h7000 | SDM660 | 1 |
 | [Motorola Moto E32 \(XT2227-1\), Unisoc UMS9230 / Tiger T606](/zh/devices/models/hawaii) | hawaii | UMS9230 | 1 |
 | [Redmi K40 Pro](/zh/devices/models/haydn) | haydn | SM8350 | 3 |
 | [三星 Galaxy S7 Edge](/zh/devices/models/hero2lte) | hero2lte | Exynos 8890 | 1 |
@@ -111,6 +113,7 @@
 | [POCO X7 / Redmi Note 14 Pro 5G](/zh/devices/models/malachite) | malachite | MT6878 | 1 |
 | [Redmi Note 12 Turbo / POCO F5](/zh/devices/models/marble) | marble | SM7475 | 4 |
 | [Meizu 15 \(M8810, eMMC, 4 GB DRAM, 1080x1920 AMOLED panel\)](/zh/devices/models/meizu15) | meizu15 | SDM660 | 1 |
+| [Meizu 16T \(m928q / m1928\)](/zh/devices/models/meizu16t) | meizu16t | SM8150 | 1 |
 | [Meizu 21 \(M461Q\)](/zh/devices/models/meizu21) | meizu21 | SM8650 | 3 |
 | [Redmi Note 9](/zh/devices/models/merlinx) | merlinx | MT6768 | 2 |
 | [LG G8X ThinQ \(LM-G850, mh2lm\)](/zh/devices/models/mh2lm) | mh2lm | SM8150 | 1 |

@@ -366,7 +366,7 @@ title_zh = "Legion Y900 11 — single-core XNU early boot"
 format = 1
 legacy_page = "link"
 repository_id = 1500270392
-revision = "a1ae45b26a32270e96e937b5acd29b98a0a2e3de"
+revision = "a8360d4286745a5139cb1fcb865e557a16ed4b99"
 board = "beryl"
 soc = "MT6991"
 
@@ -711,7 +711,7 @@ title_zh = "Xiaomi 12 (cupid) (lengcece)"
 format = 2
 legacy_page = "link"
 repository_id = 1451382930
-revision = "57cc7d18a827839663265a60b678c5f949c1b615"
+revision = "9ace043a1c7719918ce0900a9e7be886cfca8d38"
 board = "cupid"
 soc = "SM8450"
 os_profile = "ios-27.0.1-24A446"
@@ -1004,6 +1004,18 @@ soc = "SM8475"
 os_profile = "ipados-18.7.10-22H374"
 components = ["DitingPlatform24", "XnuPrelink"]
 record_state = "available"
+
+[[device]]
+name = "divo"
+repository = "hdugdttfbky/UniXNU-divo"
+title = "realme GT6 RMX3800"
+title_zh = "realme GT6 RMX3800"
+format = 1
+legacy_page = "link"
+repository_id = 1502866965
+revision = "f405dec2d628da1c364402fb231f1000511abba1"
+board = "divo"
+soc = "SM8650"
 
 [[device]]
 name = "dizi"
@@ -1553,7 +1565,7 @@ title_zh = "Xiaomi 13 (Kerfand)"
 format = 2
 legacy_page = "link"
 repository_id = 1483642533
-revision = "8797e079c5448af4a51d467d35d16c720bb2c1cd"
+revision = "3646a69fb1df3554fd48b06654d6cb5f8d3e42ae"
 board = "fuxi"
 soc = "SM8550"
 os_profile = "ios-27.0.1-24A446-v57ap"
@@ -2046,6 +2058,21 @@ revision = "6be83ac10b4eee84d504266bb8d12ef64a083acc"
 board = "guamp"
 
 [[device]]
+name = "h7000"
+repository = "CHmojin/h7000-unixnu"
+title = "BBK S5 (h7000)"
+title_zh = "BBK S5 (h7000)"
+format = 2
+legacy_page = "link"
+repository_id = 1502913649
+revision = "3d18f9c9577b4462e8f5dcdca7aa69029f038304"
+board = "h7000"
+soc = "SDM660"
+os_profile = "ipados-16.6.1-20G81"
+components = ["ArmDTPlatform", "ArmCpu", "SoftwareAES", "XnuPrelink", "DarwinBoot"]
+record_state = "available"
+
+[[device]]
 name = "hawaii"
 repository = "lu4nn3ry/hawaii-unixnu"
 title = "Motorola Moto E32 (XT2227-1), Unisoc UMS9230 / Tiger T606"
@@ -2215,7 +2242,7 @@ title_zh = "OnePlus Pad 3 Pro (OPD2513 / OP6547L1, SM8850P, 12 GB RAM, 256 GB SA
 format = 2
 legacy_page = "link"
 repository_id = 1494788497
-revision = "79db8021cbb4a354fd9cf497a4473ddefc96147a"
+revision = "eb408dcdb07f436509238485deb0732c90c686de"
 board = "iceland"
 soc = "SM8850P"
 os_profile = "macos-27.3-26C5035r"
@@ -2853,6 +2880,18 @@ board = "meizu15"
 soc = "SDM660"
 
 [[device]]
+name = "meizu16t"
+repository = "524854300/UniXNU-16T"
+title = "Meizu 16T (m928q / m1928)"
+title_zh = "Meizu 16T (m928q / m1928)"
+format = 1
+legacy_page = "link"
+repository_id = 1492025729
+revision = "84f9284cd3cdbf3c155c95b56fd99109dfa0dfc1"
+board = "meizu16t"
+soc = "SM8150"
+
+[[device]]
 name = "meizu21"
 repository = "loolooc/UniXNU-meizu21"
 title = "Meizu 21 (M461Q)"
@@ -3426,7 +3465,7 @@ title_zh = "Xiaomi 13 Pro (pubglite55)"
 format = 2
 legacy_page = "link"
 repository_id = 1427940686
-revision = "2b6a816dfc3fa8d249522f23b96f899dc31e29a1"
+revision = "f9e4f57f17f21c690d989c19e15055a325fbc390"
 board = "nuwa"
 soc = "SM8550"
 os_profile = "ios-18.6.2-22G100"
@@ -4930,12 +4969,12 @@ title = "Xiaomi Pad 6S Pro (alghiffaryfa19)"
 title_zh = "Xiaomi Pad 6S Pro (alghiffaryfa19)"
 format = 2
 legacy_page = "link"
-repository_id = 1426797810
-revision = "b52dc8d22815245c45f31276140e4faa43081230"
+repository_id = 1502989671
+revision = "969ce47b8defd26a34d783d0138475bfb14223c5"
 board = "sheng"
 soc = "SM8550"
 os_profile = "ipados-27.0.1-24A446"
-components = ["ArmDTPlatform", "ArmCpu", "XnuPrelink", "DarwinBoot", "ShengPreflight", "ShengUfs", "RamBlock", "GopFramebuffer", "AppleKeyStoreState", "Adreno740", "AdrenoMetal"]
+components = ["ArmDTPlatform", "ArmCpu", "XnuPrelink", "DarwinBoot", "ShengPreflight", "ShengUfs", "VerifiedRoot", "RamBlock", "GopFramebuffer", "AppleKeyStoreState", "Adreno740", "NativeMetal", "NativeIOA2Audio", "QcomIris", "QcaBluetooth", "Ath12kWifi", "QcomDwc3", "QcomGeniSpi", "ShengHidInput", "ShengNovatekTouch"]
 record_state = "available"
 
 [[device]]
@@ -6647,7 +6686,7 @@ title_zh = "Xiaomi Pad 6 Max 14"
 format = 2
 legacy_page = "link"
 repository_id = 1499312796
-revision = "a1034cc6f4f7bd2117e54f8304e40bdc0a8ca86a"
+revision = "00dfa26f13215eb33191f627e1db7f06cb829eba"
 board = "yudi"
 soc = "SM8475"
 os_profile = "ipados-17.7.11-21H461"
@@ -6725,7 +6764,7 @@ legacy_page = "preserve"
 soc = "SM8650"
 summary = "Read-only UFS APFS root; user mapping stops at MEND"
 repository_id = 1432118290
-revision = "44c20842b9e8f3490e33cdbb9072bba81a264488"
+revision = "1f9e46fd47fedb5077ea20a9e23d76fb4665eed0"
 board = "zorn"
 os_profile = "ipados-17.7.11-21H461"
 components = ["ArmDTPlatform", "ArmCpu", "SoftwareAES", "AppleKeyStoreState", "RamBlock", "VerifiedRoot", "GopFramebuffer", "XnuPrelink", "DarwinBoot"]

@@ -51,6 +51,7 @@ Follow [Build and boot](/building), [porting steps](/porting/steps) and [log cap
 | [Huawei MatePad 11](/devices/models/dby-w09) | dby-w09 | SM8250 | 2 |
 | [Xiaomi Mi 8](/devices/models/dipper) | dipper | SDM845 | 1 |
 | [Redmi K50 Ultra \(diting/SM8475\): UniXNU bring-up from the Pong baseline](/devices/models/diting) | diting | SM8475 | 5 |
+| [realme GT6 RMX3800](/devices/models/divo) | divo | SM8650 | 1 |
 | [Xiaomi Redmi Pad Pro \(dizi\); ruan unverified](/devices/models/dizi) | dizi | SM7435 | 2 |
 | [OnePlus 13 CPH2653: iPhone iOS 16 source preparation](/devices/models/dodge) | dodge | SM8750 | 2 |
 | [DroidVM guest \(crosvm on Gunyah\)](/devices/models/droidvm) | droidvm | crosvm-gunyah | 3 |
@@ -82,6 +83,7 @@ Follow [Build and boot](/building), [porting steps](/porting/steps) and [log cap
 | [Samsung Galaxy Tab S9 Ultra Wi-Fi](/devices/models/gts9uwifi) | gts9uwifi | SM8550 | 1 |
 | [OnePlus 7 Pro](/devices/models/guacamole) | guacamole | SM8150 | 1 |
 | [Motorola Moto G9 Play](/devices/models/guamp) | guamp | SM6115 | 1 |
+| [BBK S5](/devices/models/h7000) | h7000 | SDM660 | 1 |
 | [Motorola Moto E32 \(XT2227-1\), Unisoc UMS9230 / Tiger T606](/devices/models/hawaii) | hawaii | UMS9230 | 1 |
 | [Redmi K40 Pro](/devices/models/haydn) | haydn | SM8350 | 3 |
 | [Samsung Galaxy S7 Edge](/devices/models/hero2lte) | hero2lte | Exynos 8890 | 1 |
@@ -111,6 +113,7 @@ Follow [Build and boot](/building), [porting steps](/porting/steps) and [log cap
 | [POCO X7 / Redmi Note 14 Pro 5G](/devices/models/malachite) | malachite | MT6878 | 1 |
 | [Redmi Note 12 Turbo / POCO F5](/devices/models/marble) | marble | SM7475 | 4 |
 | [Meizu 15 \(M8810, eMMC, 4 GB DRAM, 1080x1920 AMOLED panel\)](/devices/models/meizu15) | meizu15 | SDM660 | 1 |
+| [Meizu 16T \(m928q / m1928\)](/devices/models/meizu16t) | meizu16t | SM8150 | 1 |
 | [Meizu 21 \(M461Q\)](/devices/models/meizu21) | meizu21 | SM8650 | 3 |
 | [Xiaomi Redmi Note 9](/devices/models/merlinx) | merlinx | MT6768 | 2 |
 | [LG G8X ThinQ \(LM-G850, mh2lm\)](/devices/models/mh2lm) | mh2lm | SM8150 | 1 |
