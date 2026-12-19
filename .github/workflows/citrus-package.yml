@@ -1,0 +1,95 @@
+name: Citrus package build
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: citrus-package-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  package:
+    runs-on: macos-26-intel
+    timeout-minutes: 360
+    steps:
+      - name: Check out UniXNU and Citrus board
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: recursive
+          persist-credentials: false
+
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: "3.13"
+
+      - name: Install LLVM 21 toolchain without building from source
+        run: |
+          curl --fail --location --silent --show-error \
+            https://github.com/mamba-org/micromamba-releases/releases/download/2.10.0-0/micromamba-osx-64 \
+            --output "$RUNNER_TEMP/micromamba"
+          echo "7145a006d7885546b4e3fdfb5115eafa8a8a19b7e11f3d1fdb7ae3ac25bae2dc  $RUNNER_TEMP/micromamba" | shasum -a 256 --check
+          chmod +x "$RUNNER_TEMP/micromamba"
+          "$RUNNER_TEMP/micromamba" create --yes --prefix "$RUNNER_TEMP/citrus-llvm" \
+            --channel conda-forge \
+            clang=21.1.8 lld=21.1.8 llvm-tools-21=21.1.8
+          echo "$RUNNER_TEMP/citrus-llvm/bin" >> "$GITHUB_PATH"
+          echo "CLANG_BIN=$RUNNER_TEMP/citrus-llvm/bin" >> "$GITHUB_ENV"
+
+      - name: Report package toolchain and source pins
+        run: |
+          sw_vers
+          uname -m
+          python3 --version
+          clang --version | head -n 1
+          # CLANGPDB names these through CLANG_BIN; make builds the BaseTools host utilities.
+          for tool in clang lld-link llvm-lib llvm-rc llvm-objcopy llvm-nm make git; do
+            command -v "$tool" || exit 1
+          done
+          git rev-parse HEAD
+
+      - name: Configure Citrus build
+        run: python3 unixnu defconfig citrus_4k_defconfig -D devices/UniXNU-citrus
+
+      # The package step fetches the pinned edk2 (microsoft/mu_basecore release/202608) with its
+      # submodules from feeds.toml and runs package/build.sh (EDK II, CLANGPDB) against it.
+      - name: Build Citrus UniXNU package
+        run: python3 unixnu build package -D devices/UniXNU-citrus
+
+      - name: Check the package outputs
+        run: |
+          OUT=out/citrus/ipados-17.7.11-21H461/citrus_4k/package/Build/Out/AARCH64-DEBUG
+          test -d "$OUT" || { echo "::error::$OUT was not produced by the package build"; exit 1; }
+          for efi in UniXNU UniXNUDxe UniXNURamDiskDxe HelloPayload SampleDriver XnuTest; do
+            test -s "$OUT/$efi.efi" || { echo "::error::$OUT/$efi.efi is missing or empty"; exit 1; }
+          done
+          echo "package outputs in $OUT:"
+          cd "$OUT"
+          for efi in *.efi; do
+            echo "$(shasum -a 256 "$efi" | cut -d' ' -f1)  $efi  $(stat -f%z "$efi") bytes"
+          done
+
+      - name: Upload package outputs and build logs
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: citrus-package-${{ github.run_attempt }}
+          path: |
+            out/citrus/ipados-17.7.11-21H461/citrus_4k/package/Build/Out/AARCH64-DEBUG/*.efi
+            out/citrus/ipados-17.7.11-21H461/citrus_4k/logs/*.log
+          if-no-files-found: warn
+          retention-days: 7
+
+      - name: Summary
+        if: always()
+        run: |
+          {
+            echo "## Citrus UniXNU package"
+            echo
+            echo "EDK II CLANGPDB build of package/ against the pinned mu_basecore release/202608."
+            echo "Outputs: UniXNU.efi, UniXNUDxe.efi, UniXNURamDiskDxe.efi, HelloPayload.efi, SampleDriver.efi, XnuTest.efi."
+            echo
+            echo "Artifact \`citrus-package-${{ github.run_attempt }}\` holds the .efi outputs and the build logs (7 days)."
+          } >> "$GITHUB_STEP_SUMMARY"
