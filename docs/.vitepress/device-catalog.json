@@ -70,6 +70,11 @@
     "title_zh": "babylon"
   },
   {
+    "name": "models/baldur",
+    "title": "baldur",
+    "title_zh": "baldur"
+  },
+  {
     "name": "models/bbk-a2",
     "title": "bbk-a2",
     "title_zh": "bbk-a2"
@@ -893,6 +898,11 @@
     "name": "models/tb128fu",
     "title": "tb128fu",
     "title_zh": "tb128fu"
+  },
+  {
+    "name": "models/tb321fu",
+    "title": "tb321fu",
+    "title_zh": "tb321fu"
   },
   {
     "name": "models/tb322fc",

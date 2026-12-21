@@ -6,7 +6,7 @@
 
 Xiaomi 13 \(fuxi, SM8550\) running iPhone 17 \(V57AP\) iOS 27.0.1 \(24A446\) arm64e. Hardware-verified through 8 GiB RAM handoff, 140 GiB UFS unixnu OS/SystemOS + 119 GiB \(128 GB\) persistent APFS Data, 24 MHz virtual timebase, Adreno 740 Metal + DPU 9.0 60 Hz OLED direct scanout + backlight dimming, ST FTM5 multi-touch + native IOHIDEventService buttons + PM8550B LRA haptics, ADSP dual CS35L41 speakers + WCD9385 AMIC1 mic recording + V57AP VirtualAudio, WCN7850 Wi-Fi, QCA Bluetooth, single-cell battery telemetry, native Apple USB Device mode, AppSync, and Apple ID compat.
 
-源记录: [porting.toml](https://github.com/Mrioosts/UniXNU-fuxi/blob/58475815bee1b8d79b1179f70ba6d18ba85fdcef/porting.toml), `58475815bee1b8d79b1179f70ba6d18ba85fdcef`.
+源记录: [porting.toml](https://github.com/Mrioosts/UniXNU-fuxi/blob/defca55fc07135a3ac7bf1bd75a53de7848e26d9/porting.toml), `defca55fc07135a3ac7bf1bd75a53de7848e26d9`.
 
 本页按设备记录自动生成。
 
@@ -26,6 +26,7 @@ Xiaomi 13 \(fuxi, SM8550\) running iPhone 17 \(V57AP\) iOS 27.0.1 \(24A446\) arm
 | [镜像组装](#packaging) | `planned` |
 | [诊断](#diagnostics) | `planned` |
 | [camera](#camera) | `planned` |
+| [sensors](#sensors) | `implemented` |
 
 ## 配置 {#configuration}
 
@@ -208,7 +209,7 @@ Xiaomi 13 \(fuxi, SM8550\) running iPhone 17 \(V57AP\) iOS 27.0.1 \(24A446\) arm
 
 ### 证据 {#firmware-evidence}
 
-- `device`: [Pre-root read-only preflight: stock ABL bootconfig reported orange/unlocked; secondary UEFI VerifiedBoot protocol lookup returned EFI\_NOT\_FOUND. Android recovered.](https://github.com/Mrioosts/UniXNU-fuxi/blob/58475815bee1b8d79b1179f70ba6d18ba85fdcef/evidence/fuxi-abl-verified-boot.json)
+- `device`: [Pre-root read-only preflight: stock ABL bootconfig reported orange/unlocked; secondary UEFI VerifiedBoot protocol lookup returned EFI\_NOT\_FOUND. Android recovered.](https://github.com/Mrioosts/UniXNU-fuxi/blob/defca55fc07135a3ac7bf1bd75a53de7848e26d9/evidence/fuxi-abl-verified-boot.json)
   Command: <code>fastboot boot preflight.img</code>. Revision: `b303410c8e401fc9419ae65a024356ed09a438ef`.
 
 ## CPU 与中断 {#cpu}
@@ -1106,5 +1107,42 @@ Xiaomi 13 \(fuxi, SM8550\) running iPhone 17 \(V57AP\) iOS 27.0.1 \(24A446\) arm
 ### 证据 {#camera-evidence}
 
 按下一步操作收集证据。
+
+## sensors {#sensors}
+
+`implemented`
+
+### 硬件与依赖 {#sensors-inputs}
+
+- Xiaomi 13 SM8550 ADSP/SSC QSH sensors \(accelerometer, gyroscope, magnetometer, proximity, ambient light, orientation, 9-axis compass\), SSCPACK1 sensor config pack \(/private/var/ngpu/sensors/pack.bin or /private/var/db/fuxi-sensors/pack.bin\), and MPSS GNSS QMI LOC over UFS modem partitions.
+
+### 配置 {#sensors-configuration}
+
+- Default fuxisensors=0xcf \(on-demand accel/gyro/mag/prox/orient + FastRPC reverse file service + ALS + compass streams\); native Apple SPU-compatible IOHIDDevice instances \(Transport='ADSP'\) + /product/&\#123;accel,gyro&\#125; DT nodes + AppleSPULib 'ashd' FuxiSpuClient + native ADSP Raise-to-Wake + FuxiGnss IOService + standalone /usr/libexec/fuxi-sensord LaunchDaemon \(Transport='SPU', CLSimulationManager GNSS bridge\) + CoreBrightness auto-brightness.
+
+### 操作步骤 {#sensors-procedure}
+
+- Port SM8550 QSH/SSC sensor stack and MPSS GNSS/QMI LOC with native iPhone 17 interfaces \(no USB emulation\), build standalone /usr/libexec/fuxi-sensord in scripts/build-wifi-userspace.py, stage pack.bin via FUXI\_SENSORS\_PACK\_B64, and verify auto-rotate, gyroscope, Measure Level, compass, proximity, auto-brightness, Raise to Wake, and GPS on Xiaomi 13.
+
+### 开发经验 {#sensors-findings}
+
+- Hardware-verified 248df5d on Xiaomi 13 \(fuxi-usb-debug-248df5d.log, 2.9 MB, 0 drops\): ADSP loaded SSCPACK1 pack.bin \(82 entries, 182252 B, st=7 err=0\) and discovered all 7 sensor streams \(bmi26x accel/gyro 100 Hz, ak0991x mag + mag\_cal + akm\_rotv acc=3, TCS3720ALSPRX ALS, XiaoMi prox\); confirmed auto-rotate, Compass, and CoreBrightness auto-brightness \(DisplayAutoBrightnessActive=1.000\).
+- Implemented IODeviceTree /product/&\#123;accel,gyro&\#125; nodes in HidInputProbe.cpp \(fixing Measure Level / CMMotionManager availability\), smoothed FuxiBacklight perceptual curve for low-lux auto-brightness, added native ADSP Raise-to-Wake with proximity pocket rejection \(package/FuxiRaiseToWakeCore.h\), trimmed fuxi-logdump.m noise, and ported native SM8550 MPSS GNSS/QMI LOC \(package/gnss/\* + FuxiGnss + fuxi-sensord CLSimulationManager + locationd CLAutoCohortUtilities fix\) and 4-sensor live DMA camera capture \(FuxiCamSensorProbe.cpp + FuxiAllSensorsRegs.h + FuxiCameraService FuxiCameraUserClient + camera/FuxiIspCapture.m\).
+
+### 完成条件 {#sensors-completion}
+
+- Accelerometer, gyroscope, magnetometer, proximity, auto-rotate, compass, ambient-light auto-brightness, Measure Level, Raise to Wake, and GNSS/CoreLocation verified on Xiaomi 13.
+
+### 当前范围 {#sensors-limits}
+
+- Requires Xiaomi 13 Android sensor registry/config pack \(pack.bin via scripts/make-sensor-pack.py\) at /private/var/ngpu/sensors/pack.bin or /private/var/db/fuxi-sensors/pack.bin for ADSP sensor\_pd to initialize.
+
+### 下一步 {#sensors-next_action}
+
+- Hardware-verify Measure Level, Raise to Wake, smooth auto-brightness, GPS/CoreLocation fixes, and 4-sensor live camera capture on Xiaomi 13.
+
+### 证据 {#sensors-evidence}
+
+- `source`: [Hardware-verified ADSP/SSC sensor stack on Xiaomi 13 \(248df5d\).](https://github.com/Mrioosts/UniXNU-fuxi/blob/defca55fc07135a3ac7bf1bd75a53de7848e26d9/package/SensorsCore.c)
 
 </div>
