@@ -16,6 +16,7 @@
 | --- | --- | --- | --- |
 | [Benesse TAB-A04-BR3](/zh/devices/models/a04br3) | a04br3 | MT8167 | 1 |
 | [ZTE A31 Pro \(A2022H / P875A02\), Qualcomm SM8350 / Lahaina](/zh/devices/models/a31pro) | a31pro | SM8350 | 1 |
+| [OnePlus Ace 3V \(PJF110\)](/zh/devices/models/ace3v) | ace3v | SM7675 | 1 |
 | [OnePlus Ace 6 PLQ110 \(OP6113L1\): SM8750 Sun v1, 12 GiB, AA605 panel, S3910 touch](/zh/devices/models/ace6) | ace6 | SM8750 | 1 |
 | [OnePlus Ace 6T PLR110 / alor; XNU owner-root userland bring-up](/zh/devices/models/ace6t) | ace6t | SM8845 | 1 |
 | [Redmi K40](/zh/devices/models/alioth) | alioth | SM8250 | 6 |
@@ -26,7 +27,7 @@
 | [Lenovo Legion Y700 Gen 2 \(2023, TB320FC\)](/zh/devices/models/asphalt) | asphalt | SM8475 | 1 |
 | [Nothing Phone \(3a\)](/zh/devices/models/asteroids) | asteroids | SM7635 | 2 |
 | [OnePlus Ace 3 PJE110](/zh/devices/models/aston) | aston | SM8550 | 2 |
-| [Xiaomi MIX Fold 3](/zh/devices/models/babylon) | babylon | SM8550 | 1 |
+| [Xiaomi MIX Fold 3](/zh/devices/models/babylon) | babylon | SM8550 | 2 |
 | [Lenovo Legion Tab Y700 Gen 5 \(TB323FU / baldur, SM8850P\): iPadOS 27.0.1 bring-up merging y700g5-macos UEFI/storage with UniXNU-wuji iPadOS 27 support](/zh/devices/models/baldur) | baldur | SM8850P | 1 |
 | [BBK/EEBBK A2, X2 and X2P tablet \(ums512\_1h190, Unisoc T610 / UMS512 SharkL5Pro\)](/zh/devices/models/bbk-a2) | bbk-a2 | UMS512 | 1 |
 | [Legion Y900 11 — single-core XNU early boot](/zh/devices/models/beryl) | beryl | MT6991 | 1 |
@@ -158,7 +159,7 @@
 | [OPPO Find X7 Ultra（PHY120）](/zh/devices/models/phy120) | phy120 | SM8650 | 1 |
 | [小米平板 8 Pro](/zh/devices/models/piano) | piano | SM8750 | 5 |
 | [Redmi K30 5G](/zh/devices/models/picasso) | picasso | SM7250 | 9 |
-| [小米平板 6](/zh/devices/models/pipa) | pipa | SM8250 | 5 |
+| [小米平板 6](/zh/devices/models/pipa) | pipa | SM8250 | 6 |
 | [一加 Ace 3（PJE110）](/zh/devices/models/pje110) | pje110 |  | 1 |
 | [HUAWEI MateBook E 2019 \(SDM850\)](/zh/devices/models/planck) | planck | SDM845 | 1 |
 | [OPPO Find X9 Ultra](/zh/devices/models/pma120) | pma120 | SM8850 | 1 |
@@ -193,12 +194,12 @@
 | [Redmi Note 10 Pro](/zh/devices/models/sweet) | sweet | SM7150 | 2 |
 | [Unisoc UMS512 / T610YP](/zh/devices/models/t610yp) | t610yp | unisoc-ums512-sharkl5pro-t610yp | 1 |
 | [联想小新 Pad 2022](/zh/devices/models/tb128fu) | tb128fu | SM6225 | 2 |
-| [Lenovo Legion Y700 \(2025\), UEFI bring-up](/zh/devices/models/tb321fu) | tb321fu | SM8650 | 1 |
+| [Lenovo Legion Y700 \(2025\), UEFI bring-up](/zh/devices/models/tb321fu) | tb321fu | SM8650 | 2 |
 | [Lenovo Legion Tab Y700 Gen 4 \(TB322FC / elden, SM8750P\): clean-room macOS 27.3 bring-up](/zh/devices/models/tb322fc) | tb322fc | SM8750P | 1 |
 | [Lenovo Xiaoxin Pad 12.1 \(2025\), Lenovo TB365FC \(board cava\_prc\_consumer\_wifi\)](/zh/devices/models/tb365fc) | tb365fc | MT6835 | 1 |
 | [Lenovo Xiaoxin Pad Pro 12.7 \(2023\) / TB371FC](/zh/devices/models/tb371fc) | tb371fc | SM8250 | 1 |
 | [Lenovo TB375FC \(MT6897 / MT8792\)](/zh/devices/models/tb375fc) | tb375fc | MT6897, mt6897 | 2 |
-| [Lenovo Xiaoxin Pad Pro GT \(TB710FU\)](/zh/devices/models/tb710fu) | tb710fu | SM8650, SM8650Q-AB | 2 |
+| [Lenovo Xiaoxin Pad Pro GT \(TB710FU\)](/zh/devices/models/tb710fu) | tb710fu | SM8650, SM8650Q-AB | 3 |
 | [Xiaomi 12S Ultra \(thor\): UniXNU UEFI bring-up](/zh/devices/models/thor) | thor | SM8475 | 1 |
 | [小米 10S](/zh/devices/models/thyme) | thyme | SM8250 | 2 |
 | [Motorola moto s30 pro](/zh/devices/models/tundra) | tundra | SM8350 | 1 |

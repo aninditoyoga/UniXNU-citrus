@@ -15,6 +15,11 @@
     "title_zh": "a31pro"
   },
   {
+    "name": "models/ace3v",
+    "title": "ace3v",
+    "title_zh": "ace3v"
+  },
+  {
     "name": "models/ace6",
     "title": "ace6",
     "title_zh": "ace6"

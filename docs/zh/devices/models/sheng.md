@@ -8,7 +8,7 @@
 | [16Crow/UniXNU-sheng](https://github.com/16Crow/UniXNU-sheng) | [Xiaomi Pad 6S Pro \(16Crow\)](/zh/devices/sheng-16crow) | 仓库链接 | SM8550 |
 | [3364789753/UniXNU-sheng](https://github.com/3364789753/UniXNU-sheng) | [Xiaomi Pad 6S Pro \(3364789753\)](/zh/devices/sheng-3364789753) | 适配记录 | SM8550 |
 | [4545189wj/unixnu-sheng](https://github.com/4545189wj/unixnu-sheng) | [Xiaomi Pad 6S Pro \(4545189wj\)](/zh/devices/sheng-4545189wj) | 适配记录 | SM8550 |
-| [656747794/unixnu-sheng-pkg](https://github.com/656747794/unixnu-sheng-pkg) | [Xiaomi Pad 6S Pro \(656747794\)](/zh/devices/sheng-656747794) | 适配记录 | SM8550 |
+| [656747794/sheng-xnu](https://github.com/656747794/sheng-xnu) | [Xiaomi Pad 6S Pro \(656747794\)](/zh/devices/sheng-656747794) | 适配记录 | SM8550 |
 | [abdulfarizi/UniXNU-sheng](https://github.com/abdulfarizi/UniXNU-sheng) | [Xiaomi Pad 6S Pro \(abdulfarizi\)](/zh/devices/sheng-abdulfarizi) | 适配记录 | SM8550 |
 | [ad1095445/UniXNU-sheng_bk](https://github.com/ad1095445/UniXNU-sheng_bk) | [Xiaomi Pad 6S Pro \(ad1095445\)](/zh/devices/sheng-ad1095445) | 适配记录 | SM8550 |
 | [aipxu7xs/UniXNU-sheng-dnuya](https://github.com/aipxu7xs/UniXNU-sheng-dnuya) | [Xiaomi Pad 6S Pro \(aipxu7xs\)](/zh/devices/sheng-aipxu7xs) | 适配记录 | SM8550 |

@@ -6,7 +6,7 @@
 
 Xiaomi 13 \(fuxi, SM8550\) running iPhone 17 \(V57AP\) iOS 27.0.1 \(24A446\) arm64e. Hardware-verified through 8 GiB RAM handoff, 140 GiB UFS unixnu OS/SystemOS + 119 GiB \(128 GB\) persistent APFS Data, 24 MHz virtual timebase, Adreno 740 Metal + DPU 9.0 60 Hz OLED direct scanout + backlight dimming, ST FTM5 multi-touch + native IOHIDEventService buttons + PM8550B LRA haptics, ADSP dual CS35L41 speakers + WCD9385 AMIC1 mic recording + V57AP VirtualAudio, WCN7850 Wi-Fi, QCA Bluetooth, single-cell battery telemetry, native Apple USB Device mode, AppSync, and Apple ID compat.
 
-源记录: [porting.toml](https://github.com/Mrioosts/UniXNU-fuxi/blob/defca55fc07135a3ac7bf1bd75a53de7848e26d9/porting.toml), `defca55fc07135a3ac7bf1bd75a53de7848e26d9`.
+源记录: [porting.toml](https://github.com/Mrioosts/UniXNU-fuxi/blob/3aa9b0a7263c904a2732ed23ff924c217f0c5847/porting.toml), `3aa9b0a7263c904a2732ed23ff924c217f0c5847`.
 
 本页按设备记录自动生成。
 
@@ -209,7 +209,7 @@ Xiaomi 13 \(fuxi, SM8550\) running iPhone 17 \(V57AP\) iOS 27.0.1 \(24A446\) arm
 
 ### 证据 {#firmware-evidence}
 
-- `device`: [Pre-root read-only preflight: stock ABL bootconfig reported orange/unlocked; secondary UEFI VerifiedBoot protocol lookup returned EFI\_NOT\_FOUND. Android recovered.](https://github.com/Mrioosts/UniXNU-fuxi/blob/defca55fc07135a3ac7bf1bd75a53de7848e26d9/evidence/fuxi-abl-verified-boot.json)
+- `device`: [Pre-root read-only preflight: stock ABL bootconfig reported orange/unlocked; secondary UEFI VerifiedBoot protocol lookup returned EFI\_NOT\_FOUND. Android recovered.](https://github.com/Mrioosts/UniXNU-fuxi/blob/3aa9b0a7263c904a2732ed23ff924c217f0c5847/evidence/fuxi-abl-verified-boot.json)
   Command: <code>fastboot boot preflight.img</code>. Revision: `b303410c8e401fc9419ae65a024356ed09a438ef`.
 
 ## CPU 与中断 {#cpu}
@@ -1143,6 +1143,6 @@ Xiaomi 13 \(fuxi, SM8550\) running iPhone 17 \(V57AP\) iOS 27.0.1 \(24A446\) arm
 
 ### 证据 {#sensors-evidence}
 
-- `source`: [Hardware-verified ADSP/SSC sensor stack on Xiaomi 13 \(248df5d\).](https://github.com/Mrioosts/UniXNU-fuxi/blob/defca55fc07135a3ac7bf1bd75a53de7848e26d9/package/SensorsCore.c)
+- `source`: [Hardware-verified ADSP/SSC sensor stack on Xiaomi 13 \(248df5d\).](https://github.com/Mrioosts/UniXNU-fuxi/blob/3aa9b0a7263c904a2732ed23ff924c217f0c5847/package/SensorsCore.c)
 
 </div>

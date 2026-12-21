@@ -1,0 +1,191 @@
+schema_version = 1
+
+[device]
+name = "ace3v"
+soc = "SM7675"
+os_profile = "ipados-27.0.1-24A446"
+summary = "OnePlus Ace 3V (PJF110) first-pass bring-up: hardware inputs collected, fastboot boot verified, device repo skeleton resolves on host; no kernel build or device run yet."
+
+[[area]]
+id = "configuration"
+status = "host-verified"
+components = ["ArmDTPlatform", "ArmCpu", "SoftwareAES", "XnuPrelink"]
+paths = ["board.toml", "feeds.toml", "configs/ace3v_ipados27_defconfig", "dts/ace3v.dts", "proprietary-files.txt", "docs/HARDWARE.md"]
+inputs = ["OnePlus Ace 3V (PJF110, OP5CFBL1), SM7675 (cliffs), Adreno 732 0x43030b00 / gen7_11_0, 12 GB LPDDR5X, UFS 4.0 at 1d84000.ufshc.", "Measured device inputs recorded in docs/HARDWARE.md: CPU capacity/freq-domain map (cpu0-2 0x400 E, cpu3-6 0x69a P, cpu7 0x733 P), 9 GiB high DRAM window 0x8c0000000+0x240000000, userdata first_lba 0x3d82ec last_lba 0x3a773fa (LBA 4096), splash_region 0xe3940000+0x2b00000.", "UniXNU main branch OS profile ipados-27.0.1-24A446 and UniXNU-sm7675-common SoC layer (same as uke)."]
+configuration = ["schema_version = 2, name ace3v, soc_source sm7675, os_profile ipados-27.0.1-24A446, kit ace3v, configs/ace3v_ipados27_defconfig (first-pass copy of uke_ipados27_defconfig).", "dts/ace3v.dts: model OnePlus Ace 3V, compatible oneplus,ace3v + qcom,sm7675, memory@8c0000000 9 GiB, same 8-CPU E/P cluster map as measured on the Ace 3V DT.", "GPU firmware pins updated to the Ace 3V /vendor/firmware files: gmu sha 435c7bac..., sqe sha eee95622... (67348 B), zap sha f93b73b9... (12088 B) - different from uke for sqe/zap."]
+procedure = ["./unixnu defconfig ace3v_ipados27_defconfig -D ../UniXNU-ace3v", "./unixnu fetch -D ../UniXNU-ace3v && ./unixnu status --json -D ../UniXNU-ace3v", "./unixnu tree -D ../UniXNU-ace3v", "python3 scripts/porting-record.py check --device ../UniXNU-ace3v"]
+findings = ["First-pass skeleton derived from UniXNU-uke because the Ace 3V and uke share SM7675 + Adreno 732; device repo absent from the UniXNU device list before this work.", "fastboot boot of the stock boot_b.img works on the Ace 3V ABL (unlocked, current slot b), so RAM-boot bring-up does not need partition writes.", "Ace 3V touch is Synaptics S3910 (syna_tcm), not the Novatek NT36532 used by uke; panel is AA553_P_7_A0001_dsc_cmd, not O82.", "GPU firmware from the Ace 3V vendor partition differs from uke for gen71100_sqe.fw and gen71100_zap.mbn; pins use the Ace 3V hashes."]
+completion = ["All source pins resolve with the intended overrides; ./unixnu status/tree complete; porting-record check passes."]
+limits = ["UEFI platform package (uefi-ace3v), kernel build and on-device bring-up are not started; [firmware] config/dsc/fd still carry uke placeholder values."]
+next_action = ["Create uefi-ace3v from uefi-uke (Ace 3V memory map, buttons/display), then run the kernel build in GitHub Actions."]
+evidence = [
+  { kind = "host", reference = "docs/HARDWARE.md", result = "defconfig, fetch, status --json and tree complete for path out/ace3v/ipados-27.0.1-24A446/ace3v_ipados27", command = "./unixnu defconfig ace3v_ipados27_defconfig -D ../UniXNU-ace3v && ./unixnu fetch -D ../UniXNU-ace3v && ./unixnu status --json -D ../UniXNU-ace3v && ./unixnu tree -D ../UniXNU-ace3v", revision = "d54279f45aa8d6a9a33a77cadebb144f05eb5a38" },
+]
+
+[[area]]
+id = "firmware"
+status = "planned"
+components = ["DarwinBoot"]
+paths = ["board.toml", "README.md"]
+inputs = ["Mu-Silicium UEFI checkout: uefi-ace3v does not exist yet; uefi-uke is the reference (Platforms/Xiaomi/ukePkg).", "fastboot variables measured on the Ace 3V: product PJF110, unlocked yes, slot-count 2, current slot b, max-download-size 805306368."]
+configuration = ["[firmware] still carries uke config/dsc/fd placeholders marked TODO(ace3v); DEVICE_MODEL ace3v, BUILDID_STRING ace3v-research, payload volume ACE3VESP."]
+procedure = ["fastboot boot boot_b.img tested (stock image, temporary boot only)", "TODO: build uefi-ace3v, then fastboot boot boot.img"]
+findings = ["Ace 3V ABL accepts fastboot boot and boots the stock v4 boot image from RAM; no partition write needed for RAM-boot tests.", "Stock DT already has /reserved-memory/splash_region 0xe3940000+0x2b00000, same address as uke."]
+completion = ["UEFI firmware builds with an Ace 3V platform, displays the UniXNU menu and hands off to DarwinBoot/XNU."]
+limits = ["No Ace 3V UEFI platform or firmware image built yet."]
+next_action = ["Fork uefi-uke into uefi-ace3v; adapt memory map (9 GiB high window), GOP display and buttons; build firmware."]
+evidence = []
+
+[[area]]
+id = "cpu"
+status = "planned"
+components = ["ArmCpu", "ArmDTPlatform", "ArmVirtPlatform"]
+paths = ["dts/ace3v.dts", "board.toml"]
+inputs = ["8 CPUs, MPIDR affinity 0x0..0x700; capacity-dmips-mhz/qcom,freq-domain: cpu0-2 0x400/domain0, cpu3-6 0x69a/domain1, cpu7 0x733/domain2 (measured on Ace 3V DT, same as uke).", "DT compatible qcom,kryo; timebase-frequency 19200000."]
+configuration = ["dts/acev3 CPUs use arm,cortex-a720 nodes (from uke template) with unixnu,cluster-type E for cpu0-2 and P for cpu3-7."]
+procedure = ["./unixnu payload (after firmware exists) with kernel argument armcpu-spi-ipi=1 as in uke board.toml"]
+findings = ["Measured Ace 3V cluster map is identical to uke; no board delta expected for CPU bring-up."]
+completion = ["Every enabled CPU reaches its entry checkpoint and timer/IPI handling works on each enabled CPU."]
+limits = ["Not yet built or run on the Ace 3V."]
+next_action = ["Verify after the first XNU payload boots."]
+evidence = []
+
+[[area]]
+id = "memory"
+status = "planned"
+components = ["RamBlock"]
+paths = ["dts/ace3v.dts", "board.toml"]
+inputs = ["Ace 3V DT memory/reg high window: 0x8c0000000+0xc0000000 and 0x980000000+0x180000000 (contiguous 9 GiB, base 0x8c0000000 size 0x240000000).", "splash_region 0xe3940000+0x2b00000; UFS 1d84000.ufshc."]
+configuration = ["dts/ace3v.dts memory@8c0000000 reg = <8 0xc0000000 2 0x40000000>; board.toml [payload] dram_base 0x8C0000000 dram_size 0x240000000 (same as uke)."]
+procedure = ["TODO after firmware build: compare UEFI memory map with dts/ace3v.dts reserved memory."]
+findings = ["Ace 3V high DRAM window equals uke byte-for-byte in base and size."]
+completion = ["All handoff regions are accounted for and DMA engines use the documented cache policy."]
+limits = ["UEFI MemoryMapLib for Ace 3V not written yet."]
+next_action = ["Derive uefi-ace3v MemoryMapLib from the Ace 3V fdt.dtb reserved-memory nodes and the 9 GiB high window."]
+evidence = []
+
+[[area]]
+id = "storage"
+status = "planned"
+components = ["ShengUfs", "RamBlock", "VirtioMmioBlock", "VirtioMmioConsole", "VerifiedRoot"]
+paths = ["board.toml", "proprietary-files.txt"]
+inputs = ["UFS 4.0 at 1d84000.ufshc (same as uke); GPT LBA 4096 on sda (LUN0): super 0x182ec-0x3d82eb (15 GiB), userdata 0x3d82ec-0x3a773fa (218.49 GiB).", "Backup of GPT/boot/vendor_boot/init_boot/dtbo/recovery/vbmeta (a/b) saved in project dir device-info/20261221-201054/backup."]
+configuration = ["board.toml [userdata] first_lba 0x3d82ec last_lba 0x3a773fa lba_bytes 4096; windows OS/SystemOS as in uke for ipados-27.0.1-24A446."]
+procedure = ["TODO: ShengUfs bring-up and, much later, dual-system partition creation (not to be done without explicit user approval; never erase userdata)."]
+findings = ["Partition layout differs from uke (uke userdata was 0x1549800..0x1d496ff); Ace 3V userdata is 218.49 GiB and its tail is free for the future unixnu partition."]
+completion = ["Reads: SCSI capacity, GPT and OS/SystemOS windows match; Root: launchd starts from the root volume."]
+limits = ["Not started; no partition or userdata writes are allowed without explicit user instruction."]
+next_action = ["After UEFI: validate UFS register base and clock/PHY bring-up on the Ace 3V."]
+evidence = []
+
+[[area]]
+id = "display"
+status = "planned"
+components = ["GopFramebuffer", "NativeUfs"]
+paths = ["board.toml", "dts/ace3v.dts"]
+inputs = ["Panel: qcom,mdss_dsi_panel_AA553_P_7_A0001_dsc_cmd (DSC command mode), 2772x1240, density 560, 120 Hz class; cmdline msm_drm.dsi_display0=qcom,mdss_dsi_panel_AA553_P_7_A0001_dsc_cmd:PanelID-0x00810401.", "splash_region 0xe3940000+0x2b00000 present in stock DT."]
+configuration = ["GopFramebuffer component selected as in uke; panel timing/DPU config from uke O82 is NOT valid for AA553."]
+procedure = ["TODO: capture panel timing and DSI PHY/ctrl registers from the Ace 3V stock DT and vendor driver, then port GopFramebuffer."]
+findings = ["Ace 3V panel is different from uke's O82; this is expected to be the hardest display delta for first light."]
+completion = ["A known frame appears with correct geometry and colors, then userland presentation and backlight controls work."]
+limits = ["No panel timings captured yet beyond the compatible string and splash region."]
+next_action = ["Extract the AA553_P_7_A0001 DSI timing/DPU nodes from the stock DT and/or vendor kernel source."]
+evidence = []
+
+[[area]]
+id = "input"
+status = "planned"
+components = ["ShengHidInput", "ShengNovatekTouch", "QcomGeniSpi"]
+paths = ["board.toml", "proprietary-files.txt"]
+inputs = ["Touch IC: Synaptics S3910 (syna_tcm), input device touchpanel, Phys synaptics_tcm/touch_input; cmdline touch_panel0=0:synaptics-s3910.", "uke used ShengNovatekTouch (NT36532) - not applicable here."]
+configuration = ["Component list still includes ShengNovatekTouch from uke template (TODO: replace with a Synaptics S3910 touch driver); QcomGeniSpi selected."]
+procedure = ["TODO: dump S3910 firmware, DT touch node (SPI/I2C address, IRQ GPIO) and write/port the touch driver."]
+findings = ["Same touch IC family as OnePlus Ace 6 (s3910) per vendor cmdline, different from uke."]
+completion = ["Touches map to the display, simultaneous contacts keep stable IDs, release events arrive, buttons produce expected HID reports."]
+limits = ["No touch driver work done."]
+next_action = ["Pull S3910 firmware and DT node; check whether a public S3910 driver exists to adapt."]
+evidence = []
+
+[[area]]
+id = "gpu"
+status = "planned"
+components = ["Adreno740", "AdrenoMetal", "AdrenoFirmware", "AdrenoPM4", "ArmSmmu4K", "Sm7675Platform", "Sm8550Platform", "AirNir"]
+paths = ["board.toml", "proprietary-files.txt"]
+inputs = ["Adreno 732, chip 0x43030b00 / gen7_11_0; kgsl-3d0@3d00000; gmu@3d69000 reg 0x3d68000+0x37000 and 0xb280000+0x10000; kgsl-smmu@3da0000 reg 0x3da0000+0x40000.", "Frequencies (9): 950 900 835 736 684 633 500 353 255 MHz; min=255 MHz current.", "Ace 3V firmware: gen71100_gmu.bin 80680 B sha 435c7bac...; gen71100_sqe.fw 67348 B sha eee95622...; gen71100_zap.mbn 12088 B sha f93b73b9..."]
+configuration = ["[gpu] keeps the SM7675/uke register and OPP values (verified equal from Ace 3V DT/ kgsl sysfs); firmware pins use Ace 3V hashes in board.toml and proprietary-files.txt."]
+procedure = ["TODO: copy the firmware files into the firmware cache after building; re-run the uke GPU scripts with Ace 3V DT facts."]
+findings = ["All probed GPU addresses and the 9-step frequency table match uke; only sqe/zap firmware hashes differ."]
+completion = ["GPU submissions complete, fence handling correct, a known image renders and Metal presents it."]
+limits = ["No build or GPU run yet."]
+next_action = ["After firmware/UFS/display: adapt prepare-uke-gmu.py inputs from the Ace 3V DT."]
+evidence = []
+
+[[area]]
+id = "network"
+status = "planned"
+components = []
+paths = ["board.toml"]
+inputs = ["Wi-Fi/BT: qcom,wcn6750 in DT; vendor /vendor/firmware/bdwlan* files present."]
+configuration = ["No network component selected yet."]
+procedure = ["TODO later."]
+findings = ["Not started."]
+completion = ["Network adapter probes and transfers packets."]
+limits = ["Out of scope for first light."]
+next_action = ["Defer."]
+evidence = []
+
+[[area]]
+id = "audio"
+status = "planned"
+components = []
+paths = ["board.toml"]
+inputs = ["Audio/DSP not probed yet."]
+configuration = ["No audio component selected yet."]
+procedure = ["TODO later."]
+findings = ["Not started."]
+completion = ["Audio routes work."]
+limits = ["Out of scope for first light."]
+next_action = ["Defer."]
+evidence = []
+
+[[area]]
+id = "power"
+status = "planned"
+components = ["Adreno740", "AppleKeyStoreState"]
+paths = ["board.toml"]
+inputs = ["Battery 5500 mAh dual-cell 100 W (SUPERVOOC S); power supply uevents collected (device-info)."]
+configuration = ["Power components not adapted."]
+procedure = ["TODO later."]
+findings = ["Not started."]
+completion = ["Battery/charging telemetry and power policy work."]
+limits = ["No work done."]
+next_action = ["Defer until after display/GPU."]
+evidence = []
+
+[[area]]
+id = "packaging"
+status = "planned"
+components = ["DarwinBoot", "XnuPrelink", "VerifiedRoot"]
+paths = ["board.toml"]
+inputs = ["Payload/boot image flow copied from uke (160 MiB FAT, UEFI compression, boot header v4)."]
+configuration = ["board.toml [payload], [bootimg.image] and dtb_node splash_region kept from uke; [firmware] fd still uke path (TODO)."]
+procedure = ["TODO: after firmware exists, ./unixnu build payload && ./unixnu bootimg && fastboot boot boot.img"]
+findings = ["Ace 3V boot_b is 192 MiB (vs uke 96 MiB vendor_boot limit note); stock boot header v4."]
+completion = ["A flashable/bootable image pair builds."]
+limits = ["No build yet."]
+next_action = ["Build after uefi-ace3v exists."]
+evidence = []
+
+[[area]]
+id = "diagnostics"
+status = "planned"
+components = ["AppleKeyStoreState", "XnuPrelink"]
+paths = ["board.toml"]
+inputs = ["Log capture not started."]
+configuration = ["Panic screen etc. copied from uke board.toml."]
+procedure = ["TODO: scan QR Advanced Logger / panic screen."]
+findings = ["Not started."]
+completion = ["Firmware and kernel logs are capturable."]
+limits = ["No device run yet."]
+next_action = ["Defer."]
+evidence = []

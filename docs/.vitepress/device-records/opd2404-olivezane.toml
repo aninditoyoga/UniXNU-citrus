@@ -1,0 +1,195 @@
+schema_version = 1
+
+[device]
+name = "opd2404"
+soc = "SM8650"
+os_profile = "macos-27.3-26C5035r"
+summary = "OnePlus Pad Pro (OPD2404 / OP5D77L1, caihong, SM8650, 16 GB / 512 GB) native 16 KiB macOS 27.3 port. 16 KiB kernel and first console payload build on Linux; hardware probes so far black-screen before any console output."
+
+[[area]]
+id = "configuration"
+status = "implemented"
+components = ["ArmDTPlatform", "ArmCpu", "SoftwareAES", "AppleKeyStoreState", "DarwinBoot", "XnuPrelink"]
+paths = ["board.toml", "feeds.toml", "configs/**", "patches/xnu/**", "scripts/policies/**", "unixnu.lock"]
+inputs = ["SM8650 / OPD2404 board, official UniXNU main 733ec93c, macOS 27.3 profile macos-27.3-26C5035r, board package derived from breezeczz/UniXNU-caihong (BSD-2-Clause-Patent)."]
+configuration = ["[arch] page_size=16384; target unified on official profile macos-27.3-26C5035r: official IPSW (kernelcache d1003b51...), official [root] digests/UUIDs and signed root policies copied from UniXNU-sheng scripts/policies/macos-27.3-26C5035r.", "opd2404_macos_defconfig enables XNU_SOURCE_STORAGE, OWNER_ROOT_AUDIT/TRUST, NATIVE_RAM_BLOCK, OWNER_CACHE/BOOT_MANIFEST/DATA_MOUNT/UNION_SYSTEMOS and SHENG_PMGR; links libPadKernelSupport.a and libShengSourceStorage.a.", "Upstream uefi-caihong pin: Project-Silicium Mu-Silicium fb4efb37."]
+procedure = ["./unixnu defconfig opd2404_macos_defconfig -D ../UniXNU-caihong --os macos-27; ./unixnu fetch; ./unixnu tree; scripts/run_kernel.sh."]
+findings = ["Kernel now builds end to end on Linux with the padded arm64e LLVM: 142,180,352 bytes, sha256 0235ee570f18112aa60b4bd257de4a13607cbd411de066af06c6b812b30b0d34, page_size 16384, mapping_complete=true, missing={}, stubbed={}, kernel member subtype 0xc0000002.", "Board patches superseded by upstream main were disabled: pmap-remove-batch, outside-RAM twig placement, board user-va/16K hunks, workloop active-event-source, CCIDX, library-validation. Optional 26C62 patches skipped: music-bridge, launch-constraint-26C62, NECP-signing-id.", "Baseline platform-hook stubs were added to package/KernelSupport.c; display/GPU archive is skipped unless UNIXNU_PAD_DISPLAY_ARCHIVE=1."]
+completion = ["A clean checkout reproduces the 16 KiB kernel and boot image on Linux."]
+limits = ["Kernel is not yet runtime-qualified; no hardware boot has reached console."]
+next_action = ["Proceed from console bring-up to real Data seed and userdata images."]
+
+[[area.evidence]]
+kind = "source"
+reference = "board.toml"
+result = "format-2 board configuration for opd2404"
+
+[[area.evidence]]
+kind = "host"
+reference = "scripts/build_pad_source_storage.py"
+command = "scripts/run_kernel.sh"
+revision = "bbfed42a3f924bed112fdd30cae0b98c467ddc7e"
+result = "kernel.macho 142,180,352 bytes sha256 0235ee570f18112aa60b4bd257de4a13607cbd411de066af06c6b812b30b0d34, mapping_complete=true, missing/stubbed empty"
+
+[[area]]
+id = "firmware"
+status = "host-verified"
+components = ["DarwinBoot"]
+paths = ["board.toml", "firmware/**", "proprietary-files.txt", "scripts/prepare_firmware.py", "scripts/import_caihong_uefi.py", "scripts/compose_caihong_dtb.py"]
+inputs = ["Mu-Silicium fb4efb37, caihongPkg overlay, stock uefi_a sha256 48d9af01..., stock vendor_boot_b and dtbo_b, live FDT."]
+configuration = ["4 MiB FD at 0xA7100000, header v4; Binaries/caihong generated from this tablet uefi_a; composed DTB dtb_idx=4 dtbo_idx=1."]
+procedure = ["CLANG_BIN=/usr/bin ./unixnu build firmware -D ../UniXNU-caihong --os macos-27 --uefi ../UniXNU-caihong/sources/uefi-caihong.", "python3 scripts/compose_caihong_dtb.py --vendor-boot vendor_boot_b.img --dtbo dtbo_b.img --live-fdt stock-fdt.bin --output .cache/firmware/caihong.dtb."]
+findings = ["Host firmware builds succeeded with own stock DXE modules, SEC live-FDT patch and BootShim size patch; last clean console firmware hash must be reconfirmed after diagnostic builds.", "Composed DTB 1,187,316 bytes sha256 0d726be3... matches live FDT root identity.", "Hardware probes: empty UEFI (sha 949ae1d4), USB-log-only (sha 9a2bada8) and full console boot image (sha 5a809963, 170 MB with 16 KiB kernel payload) all produced a black screen and loss of USB until manual power-cycle. No UniXNU menu or kernel log observed yet.", "Diagnostic firmware with PAD_PROBE_USB_LOG=1, PAD_PROBE_RESET=1, PAD_PROBE_EXCEPTION_RESET=1 was built (FD sha 54f9a28b..., boot image sha d77b4005...) and awaits testing."]
+completion = ["Firmware boots to UniXNU menu / kernel on the tablet."]
+limits = ["Imported DarwinBoot OPD2404 patches do not apply to current UniXNU DarwinBoot and are not included. Two optional late-display vendor sections are not imported.", "Black-screen cause is not localized; no serial/UART log path available."]
+next_action = ["Capture a USB bulk log from the PAD_PROBE USB-log+reset diagnostic; if still absent, isolate BootShim/early UEFI versus menu/display with reference probe defines."]
+
+[[area.evidence]]
+kind = "host"
+reference = "scripts/prepare_firmware.py"
+command = "CLANG_BIN=/usr/bin ./unixnu build firmware -D ../UniXNU-caihong --os macos-27 --uefi ../UniXNU-caihong/sources/uefi-caihong"
+revision = "bbfed42a3f924bed112fdd30cae0b98c467ddc7e"
+result = "4,194,304-byte debug FD; PAD probe build and clean build hashes recorded in docs/status.md"
+
+[[area]]
+id = "cpu"
+status = "planned"
+components = ["ArmCpu"]
+paths = ["dts/opd2404.dts", "configs/**", "package/KernelSupport.c", "package/PadCpuFreq.cpp"]
+inputs = ["SM8650 8 cores; GICv3 and generic timer from stock firmware."]
+configuration = ["Pending a visible kernel console and real root images."]
+procedure = ["No device procedure executed."]
+findings = ["Kernel links with ArmCpu and baseline hook stubs; PSCI idle not enabled."]
+completion = ["Subsystem passes its documented host and device checks."]
+limits = ["Not started; hardware unverified."]
+next_action = ["Wait for console/storage bring-up before enabling this subsystem."]
+
+[[area]]
+id = "memory"
+status = "planned"
+components = []
+paths = ["dts/opd2404.dts", "package/KernelSupport.c"]
+inputs = ["16 GiB LPDDR5X from stock FDT/ddr-regions."]
+configuration = ["Pending a visible kernel console and real root images."]
+procedure = ["No device procedure executed."]
+findings = ["Official 16 KiB twig-aligned outside-memory adoption in upstream patches."]
+completion = ["Subsystem passes its documented host and device checks."]
+limits = ["Not started; hardware unverified."]
+next_action = ["Wait for console/storage bring-up before enabling this subsystem."]
+
+[[area]]
+id = "storage"
+status = "planned"
+components = ["ShengUfs", "RamBlock", "VirtioMmioBlock", "VerifiedRoot"]
+paths = ["package/DirectUfsData.inc", "scripts/build_pad_source_storage.py", "scripts/build_pad_pmgr.py"]
+inputs = ["UFS 4.0 LUN0, userdata sda14 LBA 3769068..123786234 at 4096 bytes; user approved overwriting userdata."]
+configuration = ["Pending a visible kernel console and real root images."]
+procedure = ["No device procedure executed."]
+findings = ["Source-storage archive builds with shipped 26C5035r root policies; boot image currently carries a 4 KiB dummy Data file only."]
+completion = ["Subsystem passes its documented host and device checks."]
+limits = ["Not started; hardware unverified."]
+next_action = ["Wait for console/storage bring-up before enabling this subsystem."]
+
+[[area]]
+id = "display"
+status = "planned"
+components = ["GopFramebuffer"]
+paths = ["package/PadDisplay*", "package/PadDpu*"]
+inputs = ["3000x2120 dual-DSI CSOT NT36532 panel with DSC."]
+configuration = ["Pending a visible kernel console and real root images."]
+procedure = ["No device procedure executed."]
+findings = ["Board display archive skipped in baseline kernel; no hardware display output observed yet."]
+completion = ["Subsystem passes its documented host and device checks."]
+limits = ["Not started; hardware unverified."]
+next_action = ["Wait for console/storage bring-up before enabling this subsystem."]
+
+[[area]]
+id = "input"
+status = "planned"
+components = []
+paths = ["package/PadTouch*", "package/PadAlsHid.inc", "package/PadPogo*"]
+inputs = ["Novatek NT36532 touch/stylus, PMIC keys, official keyboard/trackpad."]
+configuration = ["Pending a visible kernel console and real root images."]
+procedure = ["No device procedure executed."]
+findings = ["Reference sources imported, not compiled or validated."]
+completion = ["Subsystem passes its documented host and device checks."]
+limits = ["Not started; hardware unverified."]
+next_action = ["Wait for console/storage bring-up before enabling this subsystem."]
+
+[[area]]
+id = "gpu"
+status = "planned"
+components = ["Adreno740", "NativeMetal"]
+paths = ["package/PadA750*"]
+inputs = ["Adreno 750, stock GPU firmware, 16 KiB CPU + 4 KiB GPU SMMU."]
+configuration = ["Pending a visible kernel console and real root images."]
+procedure = ["No device procedure executed."]
+findings = ["Not enabled in baseline kernel or payload."]
+completion = ["Subsystem passes its documented host and device checks."]
+limits = ["Not started; hardware unverified."]
+next_action = ["Wait for console/storage bring-up before enabling this subsystem."]
+
+[[area]]
+id = "network"
+status = "planned"
+components = []
+paths = ["package/PadWifi*", "package/PadBluetooth*"]
+inputs = ["WCN7850 Wi-Fi and Bluetooth."]
+configuration = ["Pending a visible kernel console and real root images."]
+procedure = ["No device procedure executed."]
+findings = ["Reference sources imported, not selected."]
+completion = ["Subsystem passes its documented host and device checks."]
+limits = ["Not started; hardware unverified."]
+next_action = ["Wait for console/storage bring-up before enabling this subsystem."]
+
+[[area]]
+id = "audio"
+status = "planned"
+components = []
+paths = ["package/PadAudio*", "package/PadAw882xx.*", "drivers/PadAudioHal/**"]
+inputs = ["ADSP AudioReach, six AW88261 amplifiers, WCD939x, CoreAudio HAL."]
+configuration = ["Pending a visible kernel console and real root images."]
+procedure = ["No device procedure executed."]
+findings = ["Reference sources imported, not selected."]
+completion = ["Subsystem passes its documented host and device checks."]
+limits = ["Not started; hardware unverified."]
+next_action = ["Wait for console/storage bring-up before enabling this subsystem."]
+
+[[area]]
+id = "power"
+status = "planned"
+components = []
+paths = ["package/PadPmicGlink.cpp", "package/PadThermal*", "package/PadBattery*"]
+inputs = ["PM8550 PMIC GLINK, TSENS thermal, battery, charging."]
+configuration = ["Pending a visible kernel console and real root images."]
+procedure = ["No device procedure executed."]
+findings = ["Reference sources imported; sleep disabled in board ADT defaults."]
+completion = ["Subsystem passes its documented host and device checks."]
+limits = ["Not started; hardware unverified."]
+next_action = ["Wait for console/storage bring-up before enabling this subsystem."]
+
+[[area]]
+id = "packaging"
+status = "planned"
+components = []
+paths = ["board.toml", "scripts/package.sh", ".github/workflows/**", "docs/status.md", "scripts/**"]
+inputs = ["BootShim, UniXNU payload, 16 KiB kernel, trust caches, optional Data seed and GPU addon; public GitHub repository olivezane/UniXNU-caihong."]
+configuration = ["board payload size temporarily 160 MiB for console bring-up; [payload.runtime] enabled=false; console boot image 170,258,432 bytes sha256 5a809963... built with dummy 4 KiB Data file."]
+procedure = ["Host: unixnu build payload --data-ramdisk dummy --trust-cache profile-trust.bundle --unique-chip-id 4f504432; unixnu bootimg."]
+findings = ["First boot image containing the real 16 KiB kernel was accepted by fastboot boot but showed black screen.", "Linux Data seed, userdata image and GPU addon are not built yet; package workflow still template."]
+completion = ["A fresh checkout reproduces boot.img and userdata and the tablet reaches a visible UniXNU menu/console."]
+limits = ["Only host build verified."]
+next_action = ["After UEFI diagnostics, build real Data seed/userdata and rewrite GitHub Actions workflow."]
+
+[[area]]
+id = "diagnostics"
+status = "planned"
+components = []
+paths = ["scripts/capture_caihong_usblog.py", "scripts/read_pad_boot_trace.py", "scripts/pad_usb_firmware_log.py", "docs/usb-and-device-debugging.md"]
+inputs = ["Framebuffer vc-text console, PadUsbLogDxe USB bulk log, UFS trace and Sahara recovery notes from reference package."]
+configuration = ["Fastboot and ADB root verified; raw backup verified."]
+procedure = ["scripts/capture_caihong_usblog.py polls USB 1209:0001 and reads the PADLOG01 bulk-IN stream."]
+findings = ["No diagnostic channel from our UEFI has produced output yet; three probe boots black-screened."]
+completion = ["A failed probe can be diagnosed or the tablet returned to Android/fastboot."]
+limits = ["Reference trace/recovery scripts still target another serial and private artifacts."]
+next_action = ["Test the USB-log+probe-reset firmware with capture running before boot."]

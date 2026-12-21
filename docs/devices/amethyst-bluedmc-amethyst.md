@@ -6,7 +6,7 @@
 
 Xiaomi Redmi Note 14 Pro+ 5G on SM7635 running iPadOS 17.7.11 from RAM: home screen without the lock screen, GPU-composited UI on the Adreno 810, touch, buttons, SMP and CPU frequency scaling \(V52\).
 
-Source record: [porting.toml](https://github.com/IOS4Amethyst/UniXNU-amethyst/blob/15d983a0d6ec755aa0faa2945027eb650e85524c/porting.toml), `15d983a0d6ec755aa0faa2945027eb650e85524c`.
+Source record: [porting.toml](https://github.com/IOS4Amethyst/UniXNU-amethyst/blob/ce99a845918e878ce96968cdc88a82987e115c64/porting.toml), `ce99a845918e878ce96968cdc88a82987e115c64`.
 
 This page is generated from the device record.
 
@@ -52,7 +52,7 @@ Components: `ArmDTPlatform`.
 
 ### Development findings {#configuration-findings}
 
-- The D94 iOS 27 bring-up and V60 iPadOS 17 fallback share the device repository; the D94 kernel, GPU and seed workflows run by manual dispatch.
+- The D94 iOS 27 bring-up and V60 iPadOS 17 fallback share the device repository; the D94 kernel, GPU and seed workflows run by manual dispatch. The switch-wait relink uses the qualified GPU archive from run 46059111589 \(slow-job trace: 45880386281; pacing/IPCRTR: 45740068404\).
 - Sm7635Platform is not selected: board services are provided by board-package code and test kernels instead.
 - The board ADT keeps arm\_io\_base 0x01000000; a zero parent base made pe\_identify\_machine return early and skip clock-frequency initialisation.
 - drivers/Adreno740 is fetched from IOS4Amethyst/NativeAdreno \(main = 38227e7, the A810 branch of rootstockos/NativeAdreno\); the add-on and seed workflows run by hand from main.
@@ -71,8 +71,8 @@ Components: `ArmDTPlatform`.
 
 ### Evidence {#configuration-evidence}
 
-- `source`: [Board identity, component selection, payload and ADT settings.](https://github.com/IOS4Amethyst/UniXNU-amethyst/blob/15d983a0d6ec755aa0faa2945027eb650e85524c/board.toml)
-- `device`: [V52 \(staging amethyst-addon2-v52, SHA-256 b1a1c8ab...; kernel kernel-swapdiag-v49, add-on c8d14d93...\): iPadOS 17.7.11 reaches the home screen without the lock screen; GPU-composited UI renders correctly; swaps every \~15 ms, done in 10-11 ms; 326 s, 162 log rounds, 0 write errors.](https://github.com/IOS4Amethyst/UniXNU-amethyst/blob/15d983a0d6ec755aa0faa2945027eb650e85524c/scripts/log/WORKING-BOOT.md)
+- `source`: [Board identity, component selection, payload and ADT settings.](https://github.com/IOS4Amethyst/UniXNU-amethyst/blob/ce99a845918e878ce96968cdc88a82987e115c64/board.toml)
+- `device`: [V52 \(staging amethyst-addon2-v52, SHA-256 b1a1c8ab...; kernel kernel-swapdiag-v49, add-on c8d14d93...\): iPadOS 17.7.11 reaches the home screen without the lock screen; GPU-composited UI renders correctly; swaps every \~15 ms, done in 10-11 ms; 326 s, 162 log rounds, 0 write errors.](https://github.com/IOS4Amethyst/UniXNU-amethyst/blob/ce99a845918e878ce96968cdc88a82987e115c64/scripts/log/WORKING-BOOT.md)
   Command: <code>fastboot -s &lt;serial&gt; boot &lt;image&gt;.img (RAM only); in LineageOS Recovery: python3 scripts/log/pull-log.py --out &lt;result-dir&gt; --serial &lt;serial&gt;</code>. Revision: `8bd7b0d9f312ac5ade7fcacd1404a6e5b4acb7fa`.
 
 ## Firmware and boot {#firmware}
@@ -116,9 +116,9 @@ Components: `DarwinBoot`.
 
 ### Evidence {#firmware-evidence}
 
-- `device`: [Redmi Note 14 Pro+ 5G \(amethyst\), iPadOS 17.7.11 21H461: image amethyst-cpu-present-scale2 \(SHA-256 6913b06f...\) reached the Apple UI on 2026-11-02; kernel UUID E37ABB7B-1B56-31D9-9351-90EDCD61DEDB; 144 log rounds, zero write errors.](https://github.com/IOS4Amethyst/UniXNU-amethyst/blob/15d983a0d6ec755aa0faa2945027eb650e85524c/scripts/log/WORKING-BOOT.md)
+- `device`: [Redmi Note 14 Pro+ 5G \(amethyst\), iPadOS 17.7.11 21H461: image amethyst-cpu-present-scale2 \(SHA-256 6913b06f...\) reached the Apple UI on 2026-11-02; kernel UUID E37ABB7B-1B56-31D9-9351-90EDCD61DEDB; 144 log rounds, zero write errors.](https://github.com/IOS4Amethyst/UniXNU-amethyst/blob/ce99a845918e878ce96968cdc88a82987e115c64/scripts/log/WORKING-BOOT.md)
   Command: <code>fastboot -s &lt;serial&gt; boot &lt;image&gt;.img (RAM only); in LineageOS Recovery: python3 scripts/log/pull-log.py --out &lt;result-dir&gt; --serial &lt;serial&gt;</code>. Revision: `140c844d1118e55e570d2f0ee39113d7635bf211`.
-- `device`: [V52 \(staging amethyst-addon2-v52, SHA-256 b1a1c8ab...; kernel kernel-swapdiag-v49, add-on c8d14d93...\): iPadOS 17.7.11 reaches the home screen without the lock screen; GPU-composited UI renders correctly; swaps every \~15 ms, done in 10-11 ms; 326 s, 162 log rounds, 0 write errors.](https://github.com/IOS4Amethyst/UniXNU-amethyst/blob/15d983a0d6ec755aa0faa2945027eb650e85524c/scripts/log/WORKING-BOOT.md)
+- `device`: [V52 \(staging amethyst-addon2-v52, SHA-256 b1a1c8ab...; kernel kernel-swapdiag-v49, add-on c8d14d93...\): iPadOS 17.7.11 reaches the home screen without the lock screen; GPU-composited UI renders correctly; swaps every \~15 ms, done in 10-11 ms; 326 s, 162 log rounds, 0 write errors.](https://github.com/IOS4Amethyst/UniXNU-amethyst/blob/ce99a845918e878ce96968cdc88a82987e115c64/scripts/log/WORKING-BOOT.md)
   Command: <code>fastboot -s &lt;serial&gt; boot &lt;image&gt;.img (RAM only); in LineageOS Recovery: python3 scripts/log/pull-log.py --out &lt;result-dir&gt; --serial &lt;serial&gt;</code>. Revision: `8bd7b0d9f312ac5ade7fcacd1404a6e5b4acb7fa`.
 
 ## CPU and interrupts {#cpu}
@@ -162,7 +162,7 @@ Components: `ArmCpu`.
 
 ### Evidence {#cpu-evidence}
 
-- `device`: [V25: IPIs taken on all 8 cores, sigpoff=00, no cpu\_signal failures. V23: governor scales d0 441-1804 MHz, d1 1286-2400 MHz, d2 1324-2304 MHz.](https://github.com/IOS4Amethyst/UniXNU-amethyst/blob/15d983a0d6ec755aa0faa2945027eb650e85524c/scripts/log/WORKING-BOOT.md)
+- `device`: [V25: IPIs taken on all 8 cores, sigpoff=00, no cpu\_signal failures. V23: governor scales d0 441-1804 MHz, d1 1286-2400 MHz, d2 1324-2304 MHz.](https://github.com/IOS4Amethyst/UniXNU-amethyst/blob/ce99a845918e878ce96968cdc88a82987e115c64/scripts/log/WORKING-BOOT.md)
   Command: <code>fastboot -s &lt;serial&gt; boot &lt;image&gt;.img (RAM only); in LineageOS Recovery: python3 scripts/log/pull-log.py --out &lt;result-dir&gt; --serial &lt;serial&gt;</code>. Revision: `3fae65e8701c70db957c701f0873fa48d9196846`.
 
 ## Memory and DMA {#memory}
@@ -202,7 +202,7 @@ Components: `ArmCpu`.
 
 ### Evidence {#memory-evidence}
 
-- `source`: [Board device tree used for the ADT.](https://github.com/IOS4Amethyst/UniXNU-amethyst/blob/15d983a0d6ec755aa0faa2945027eb650e85524c/dts/amethyst.dts)
+- `source`: [Board device tree used for the ADT.](https://github.com/IOS4Amethyst/UniXNU-amethyst/blob/ce99a845918e878ce96968cdc88a82987e115c64/dts/amethyst.dts)
 
 ## Storage and root {#storage}
 
@@ -249,10 +249,10 @@ Components: `ShengUfs`, `VirtioMmioBlock`, `VerifiedRoot`, `RamBlock`, `Software
 
 ### Evidence {#storage-evidence}
 
-- `device`: [Redmi Note 14 Pro+ 5G \(amethyst\), iPadOS 17.7.11 21H461: image amethyst-cpu-present-scale2 \(SHA-256 6913b06f...\) reached the Apple UI on 2026-11-02; kernel UUID E37ABB7B-1B56-31D9-9351-90EDCD61DEDB; 144 log rounds, zero write errors.](https://github.com/IOS4Amethyst/UniXNU-amethyst/blob/15d983a0d6ec755aa0faa2945027eb650e85524c/scripts/log/WORKING-BOOT.md)
+- `device`: [Redmi Note 14 Pro+ 5G \(amethyst\), iPadOS 17.7.11 21H461: image amethyst-cpu-present-scale2 \(SHA-256 6913b06f...\) reached the Apple UI on 2026-11-02; kernel UUID E37ABB7B-1B56-31D9-9351-90EDCD61DEDB; 144 log rounds, zero write errors.](https://github.com/IOS4Amethyst/UniXNU-amethyst/blob/ce99a845918e878ce96968cdc88a82987e115c64/scripts/log/WORKING-BOOT.md)
   Command: <code>fastboot -s &lt;serial&gt; boot &lt;image&gt;.img (RAM only); in LineageOS Recovery: python3 scripts/log/pull-log.py --out &lt;result-dir&gt; --serial &lt;serial&gt;</code>. Revision: `140c844d1118e55e570d2f0ee39113d7635bf211`.
-- `source`: [Root, SystemOS and cache-carrier bring-up record.](https://github.com/IOS4Amethyst/UniXNU-amethyst/blob/15d983a0d6ec755aa0faa2945027eb650e85524c/ROOT-BRINGUP.md)
-- `device`: [V52 \(staging amethyst-addon2-v52, SHA-256 b1a1c8ab...; kernel kernel-swapdiag-v49, add-on c8d14d93...\): iPadOS 17.7.11 reaches the home screen without the lock screen; GPU-composited UI renders correctly; swaps every \~15 ms, done in 10-11 ms; 326 s, 162 log rounds, 0 write errors.](https://github.com/IOS4Amethyst/UniXNU-amethyst/blob/15d983a0d6ec755aa0faa2945027eb650e85524c/scripts/log/WORKING-BOOT.md)
+- `source`: [Root, SystemOS and cache-carrier bring-up record.](https://github.com/IOS4Amethyst/UniXNU-amethyst/blob/ce99a845918e878ce96968cdc88a82987e115c64/ROOT-BRINGUP.md)
+- `device`: [V52 \(staging amethyst-addon2-v52, SHA-256 b1a1c8ab...; kernel kernel-swapdiag-v49, add-on c8d14d93...\): iPadOS 17.7.11 reaches the home screen without the lock screen; GPU-composited UI renders correctly; swaps every \~15 ms, done in 10-11 ms; 326 s, 162 log rounds, 0 write errors.](https://github.com/IOS4Amethyst/UniXNU-amethyst/blob/ce99a845918e878ce96968cdc88a82987e115c64/scripts/log/WORKING-BOOT.md)
   Command: <code>fastboot -s &lt;serial&gt; boot &lt;image&gt;.img (RAM only); in LineageOS Recovery: python3 scripts/log/pull-log.py --out &lt;result-dir&gt; --serial &lt;serial&gt;</code>. Revision: `8bd7b0d9f312ac5ade7fcacd1404a6e5b4acb7fa`.
 
 ## Display {#display}
@@ -274,7 +274,7 @@ Components: `ShengUfs`, `VirtioMmioBlock`, `VerifiedRoot`, `RamBlock`, `Software
 
 ### Development findings {#display-findings}
 
-- The D94 display reaches the UI with the board backlight and GPU copy presenter; physical cadence remains unverified.
+- The D94 display reaches the UI with the board backlight and GPU copy presenter; physical cadence remains unverified. The swap timeline reports an unobserved offer as missing rather than substituting retirement time.
 - NativeLegacyDisplay rejects pipeline-disabled swaps and keeps accepted requests in its tracking table.
 - validateSwap accepts plain BGRA or one-plane &amp;BGA only; Apple-compressed two-plane framebuffers are refused, so the Data seed disables CA framebuffer compression.
 - Presenting by CPU copy costs about 170 ms per frame; the GPU hand-off presenter \(sheng-fb-gpu=1, sheng-vsync=120\) brings swaps to about 10 ms.
@@ -295,11 +295,11 @@ Components: `ShengUfs`, `VirtioMmioBlock`, `VerifiedRoot`, `RamBlock`, `Software
 
 ### Evidence {#display-evidence}
 
-- `device`: [Redmi Note 14 Pro+ 5G \(amethyst\), iPadOS 17.7.11 21H461: image amethyst-cpu-present-scale2 \(SHA-256 6913b06f...\) reached the Apple UI on 2026-11-02; kernel UUID E37ABB7B-1B56-31D9-9351-90EDCD61DEDB; 144 log rounds, zero write errors.](https://github.com/IOS4Amethyst/UniXNU-amethyst/blob/15d983a0d6ec755aa0faa2945027eb650e85524c/scripts/log/WORKING-BOOT.md)
+- `device`: [Redmi Note 14 Pro+ 5G \(amethyst\), iPadOS 17.7.11 21H461: image amethyst-cpu-present-scale2 \(SHA-256 6913b06f...\) reached the Apple UI on 2026-11-02; kernel UUID E37ABB7B-1B56-31D9-9351-90EDCD61DEDB; 144 log rounds, zero write errors.](https://github.com/IOS4Amethyst/UniXNU-amethyst/blob/ce99a845918e878ce96968cdc88a82987e115c64/scripts/log/WORKING-BOOT.md)
   Command: <code>fastboot -s &lt;serial&gt; boot &lt;image&gt;.img (RAM only); in LineageOS Recovery: python3 scripts/log/pull-log.py --out &lt;result-dir&gt; --serial &lt;serial&gt;</code>. Revision: `140c844d1118e55e570d2f0ee39113d7635bf211`.
-- `device`: [V52 \(staging amethyst-addon2-v52, SHA-256 b1a1c8ab...; kernel kernel-swapdiag-v49, add-on c8d14d93...\): iPadOS 17.7.11 reaches the home screen without the lock screen; GPU-composited UI renders correctly; swaps every \~15 ms, done in 10-11 ms; 326 s, 162 log rounds, 0 write errors.](https://github.com/IOS4Amethyst/UniXNU-amethyst/blob/15d983a0d6ec755aa0faa2945027eb650e85524c/scripts/log/WORKING-BOOT.md)
+- `device`: [V52 \(staging amethyst-addon2-v52, SHA-256 b1a1c8ab...; kernel kernel-swapdiag-v49, add-on c8d14d93...\): iPadOS 17.7.11 reaches the home screen without the lock screen; GPU-composited UI renders correctly; swaps every \~15 ms, done in 10-11 ms; 326 s, 162 log rounds, 0 write errors.](https://github.com/IOS4Amethyst/UniXNU-amethyst/blob/ce99a845918e878ce96968cdc88a82987e115c64/scripts/log/WORKING-BOOT.md)
   Command: <code>fastboot -s &lt;serial&gt; boot &lt;image&gt;.img (RAM only); in LineageOS Recovery: python3 scripts/log/pull-log.py --out &lt;result-dir&gt; --serial &lt;serial&gt;</code>. Revision: `8bd7b0d9f312ac5ade7fcacd1404a6e5b4acb7fa`.
-- `device`: [V60 \(staging amethyst-tap-v60, SHA-256 fbfd6f43...\): the Control Center brightness slider changes the panel, and lock and unlock turn it off and on.](https://github.com/IOS4Amethyst/UniXNU-amethyst/blob/15d983a0d6ec755aa0faa2945027eb650e85524c/scripts/log/WORKING-BOOT.md)
+- `device`: [V60 \(staging amethyst-tap-v60, SHA-256 fbfd6f43...\): the Control Center brightness slider changes the panel, and lock and unlock turn it off and on.](https://github.com/IOS4Amethyst/UniXNU-amethyst/blob/ce99a845918e878ce96968cdc88a82987e115c64/scripts/log/WORKING-BOOT.md)
   Command: <code>fastboot -s &lt;serial&gt; boot &lt;image&gt;.img (RAM only); in LineageOS Recovery: python3 scripts/log/pull-log.py --out &lt;result-dir&gt; --serial &lt;serial&gt;</code>. Revision: `a0c98e8c859b4cb2dcc65f57a9afb367b9e0e0dc`.
 
 ## Input {#input}
@@ -314,6 +314,7 @@ Components: `ShengUfs`, `VirtioMmioBlock`, `VerifiedRoot`, `RamBlock`, `Software
 ### Configuration {#input-configuration}
 
 - sheng-touch-hid=1 publishes touches as a HID digitizer; amethyst-touch-ids=N cycles contact identifiers 1..N \(default 8\); amethyst-touch-record-button=1 records frames until a button press.
+- Typing tuning \(GoodixBerlinDiff.h GoodixDiffTuning\): amethyst-touch-hold=N frames to start a press \(default 3\), amethyst-touch-release=N weak frames to end a moving press \(3\), amethyst-touch-tap-release=N to end a tap \(2\), amethyst-touch-rollover=0 turns the two-finger rollover off.
 
 ### Procedure {#input-procedure}
 
@@ -329,6 +330,7 @@ Components: `ShengUfs`, `VirtioMmioBlock`, `VerifiedRoot`, `RamBlock`, `Software
 - Without the In Range usage iOS took a lift for a hover and continued an old touch on the next press with that identifier \(a tap reopened Search\); patches/ShengHidInput/0001 adds it.
 - A lifting finger's position jumped to a weak dip on the bottom line, so swipes up stuttered; a press now follows only its finger's neighbourhood \(41 jumps to 0 on V56's recording\).
 - Taps wandered 10-47 pt as the finger rolled off; a 17 pt tap slop that ignores roll-off frames and a depth-past-floor centroid cut them from 16 of 29 to 7 of 37 without slowing swipes \(V58 recording\).
+- On-screen keyboard: iOS types a key on lift, and with one contact a second thumb landing before the first lifted either pulled the press onto it \(one letter for two keys\) or was ignored until the lift \(a short tap lost\). Taps now end after 2 weak frames, and a second finger at least 4 nodes from a tap, as a separate blob, ends the tap and starts its own press \(host check; not yet on hardware\).
 
 ### Completion criteria {#input-completion}
 
@@ -336,7 +338,7 @@ Components: `ShengUfs`, `VirtioMmioBlock`, `VerifiedRoot`, `RamBlock`, `Software
 
 ### Current limits {#input-limits}
 
-- Single contact only.
+- Single contact only; a second finger on a tap replaces it \(rollover\) rather than being tracked alongside it.
 - Some taps still move up to \~20 pt along the 18-row axis.
 
 ### Next action {#input-next_action}
@@ -345,11 +347,13 @@ Components: `ShengUfs`, `VirtioMmioBlock`, `VerifiedRoot`, `RamBlock`, `Software
 
 ### Evidence {#input-evidence}
 
-- `device`: [V29: exactly one press for one tap, none during boot. V30: IOHIDEventDriver attached, 3595 touch reports rc=0. V37: replay matches the user's taps; all 64 presses reported.](https://github.com/IOS4Amethyst/UniXNU-amethyst/blob/15d983a0d6ec755aa0faa2945027eb650e85524c/scripts/log/WORKING-BOOT.md)
+- `host`: [Tap release after 2 weak frames, swipe after 3; two-finger rollover ends the tap and starts a new contact without repeating the first; no rollover for a close finger, a wide thumb, a swipe or when off. check-goodix-diff.c passes against package/touch.](https://github.com/IOS4Amethyst/UniXNU-amethyst/blob/ce99a845918e878ce96968cdc88a82987e115c64/scripts/touch-typing-check.c)
+  Command: <code>python3 scripts/test-touch-typing.py</code>. Revision: `c1b22635b06e7143bd44415bf1b39534064e7348`.
+- `device`: [V29: exactly one press for one tap, none during boot. V30: IOHIDEventDriver attached, 3595 touch reports rc=0. V37: replay matches the user's taps; all 64 presses reported.](https://github.com/IOS4Amethyst/UniXNU-amethyst/blob/ce99a845918e878ce96968cdc88a82987e115c64/scripts/log/WORKING-BOOT.md)
   Command: <code>fastboot -s &lt;serial&gt; boot &lt;image&gt;.img (RAM only); in LineageOS Recovery: python3 scripts/log/pull-log.py --out &lt;result-dir&gt; --serial &lt;serial&gt;</code>. Revision: `3fae65e8701c70db957c701f0873fa48d9196846`.
-- `device`: [V52 \(staging amethyst-addon2-v52, SHA-256 b1a1c8ab...; kernel kernel-swapdiag-v49, add-on c8d14d93...\): iPadOS 17.7.11 reaches the home screen without the lock screen; GPU-composited UI renders correctly; swaps every \~15 ms, done in 10-11 ms; 326 s, 162 log rounds, 0 write errors.](https://github.com/IOS4Amethyst/UniXNU-amethyst/blob/15d983a0d6ec755aa0faa2945027eb650e85524c/scripts/log/WORKING-BOOT.md)
+- `device`: [V52 \(staging amethyst-addon2-v52, SHA-256 b1a1c8ab...; kernel kernel-swapdiag-v49, add-on c8d14d93...\): iPadOS 17.7.11 reaches the home screen without the lock screen; GPU-composited UI renders correctly; swaps every \~15 ms, done in 10-11 ms; 326 s, 162 log rounds, 0 write errors.](https://github.com/IOS4Amethyst/UniXNU-amethyst/blob/ce99a845918e878ce96968cdc88a82987e115c64/scripts/log/WORKING-BOOT.md)
   Command: <code>fastboot -s &lt;serial&gt; boot &lt;image&gt;.img (RAM only); in LineageOS Recovery: python3 scripts/log/pull-log.py --out &lt;result-dir&gt; --serial &lt;serial&gt;</code>. Revision: `8bd7b0d9f312ac5ade7fcacd1404a6e5b4acb7fa`.
-- `device`: [V60 \(staging amethyst-tap-v60, SHA-256 fbfd6f43...\): taps, scrolling, swipes up from the bottom, brightness and lock/unlock confirmed by the user.](https://github.com/IOS4Amethyst/UniXNU-amethyst/blob/15d983a0d6ec755aa0faa2945027eb650e85524c/scripts/log/WORKING-BOOT.md)
+- `device`: [V60 \(staging amethyst-tap-v60, SHA-256 fbfd6f43...\): taps, scrolling, swipes up from the bottom, brightness and lock/unlock confirmed by the user.](https://github.com/IOS4Amethyst/UniXNU-amethyst/blob/ce99a845918e878ce96968cdc88a82987e115c64/scripts/log/WORKING-BOOT.md)
   Command: <code>fastboot -s &lt;serial&gt; boot &lt;image&gt;.img (RAM only); in LineageOS Recovery: python3 scripts/log/pull-log.py --out &lt;result-dir&gt; --serial &lt;serial&gt;</code>. Revision: `5b9c6ed8b9e7329e12c4da2a338a2ed0295adbe8`.
 
 ## GPU {#gpu}
@@ -375,6 +379,15 @@ Components: `AdrenoFirmware`.
 ### Development findings {#gpu-findings}
 
 - D94 b43 reached the home screen using the b33 addon. Fence 879 stalled on b46; its recovery failed and the UI lost its GPU device.
+- The host-tested A810 recovery patch skips work from failed process address spaces while retaining their quarantined mappings. ARM Mac object qualification passed \(run 45534196052\); kernel and hardware qualification are pending.
+- b49 resumed GPU work after four resets, but the user observed a SpringBoard restart and artifacts. A host-tested follow-up skips replay of the stalled command buffer when recovery has captured an SMMU context fault; progress-only stalls still allow one retry.
+- The host-tested gpu-replay=0 control skips the stalled job on first recovery while replaying later jobs. The default remains one retry on a progress-only stall.
+- The A810 soft reset now stops if a required register operation fails; the existing successful operation order is unchanged. The checked source passed ARM Mac object qualification in run 45692009139; hardware behavior remains unverified.
+- Per-client pacing counters distinguish accepted jobs, observed fences and recovery skips; ARM Mac object qualification passed in run 45740068404. They do not change GPU scheduling or measure panel FPS.
+- The D94 Metal addon workflow builds from core 9d1f788 \(e6795bfe plus UniXNU 3f3f711\): Turnip takes GMEM blit events for imported linear attachments whose rows hold the 16-texel block reach \(the 1220x2712 swap surfaces\). Previously every pass used shaded loads and 2D stores. Host-tested predicate only.
+- Render-pass reason telemetry: Turnip counts passes and pixels by GMEM or why a pass left GMEM \(autotune, feedback loop, barrier, fit, forced, other, none\) and sends its totals through NativeAdreno note kind 3 every 64 passes; the kernel keeps them per client for \[gpu rp\]. Host-tested; it does not change a render mode.
+- A mode-1 table switch in a submission waits at most 50 ms under the lock and then answers kIOReturnBusy, which Turnip retries. b59/b60 lost SpringBoard's device when a 2 s wait ran out during a GPU hang: Turnip treats every other submit error as DeviceLost, and the wait also held off hangcheck. Host-tested.
+- Host-tested slow-job telemetry records ring fences that stay 16 ms or more at the head \(client, IB count and dwords, head and submit-to-wait lower bounds, stall stage\) for \[gpu slow\] and \[gpu slow job\]; ARM Mac object qualification passed in run 45880386281. It does not change waits, stall stages, retirement or scheduling.
 - CX GDSC, SMMU vote and the GMU pool round trip pass once firmware reserves GMU\_Pool.
 - Zap loads through SCM PAS 13 with amethyst's own gen80300\_zap.mbn; CP init, CP\_MEM\_WRITE and the first IB pass.
 - The sandbox grant matches exact process names: it must name backboardd for the render server to open the GPU.
@@ -399,11 +412,11 @@ Components: `AdrenoFirmware`.
 
 ### Evidence {#gpu-evidence}
 
-- `device`: [V42: modes 12-16 pass, first IB and a bar drawn into the console framebuffer \(pixels read back\). V43: user-client test 115/115 steps, 32/32 burst submissions matched.](https://github.com/IOS4Amethyst/UniXNU-amethyst/blob/15d983a0d6ec755aa0faa2945027eb650e85524c/scripts/log/WORKING-BOOT.md)
+- `device`: [V42: modes 12-16 pass, first IB and a bar drawn into the console framebuffer \(pixels read back\). V43: user-client test 115/115 steps, 32/32 burst submissions matched.](https://github.com/IOS4Amethyst/UniXNU-amethyst/blob/ce99a845918e878ce96968cdc88a82987e115c64/scripts/log/WORKING-BOOT.md)
   Command: <code>fastboot -s &lt;serial&gt; boot &lt;image&gt;.img (RAM only); in LineageOS Recovery: python3 scripts/log/pull-log.py --out &lt;result-dir&gt; --serial &lt;serial&gt;</code>. Revision: `3fae65e8701c70db957c701f0873fa48d9196846`.
-- `device`: [V52 \(staging amethyst-addon2-v52, SHA-256 b1a1c8ab...; kernel kernel-swapdiag-v49, add-on c8d14d93...\): iPadOS 17.7.11 reaches the home screen without the lock screen; GPU-composited UI renders correctly; swaps every \~15 ms, done in 10-11 ms; 326 s, 162 log rounds, 0 write errors.](https://github.com/IOS4Amethyst/UniXNU-amethyst/blob/15d983a0d6ec755aa0faa2945027eb650e85524c/scripts/log/WORKING-BOOT.md)
+- `device`: [V52 \(staging amethyst-addon2-v52, SHA-256 b1a1c8ab...; kernel kernel-swapdiag-v49, add-on c8d14d93...\): iPadOS 17.7.11 reaches the home screen without the lock screen; GPU-composited UI renders correctly; swaps every \~15 ms, done in 10-11 ms; 326 s, 162 log rounds, 0 write errors.](https://github.com/IOS4Amethyst/UniXNU-amethyst/blob/ce99a845918e878ce96968cdc88a82987e115c64/scripts/log/WORKING-BOOT.md)
   Command: <code>fastboot -s &lt;serial&gt; boot &lt;image&gt;.img (RAM only); in LineageOS Recovery: python3 scripts/log/pull-log.py --out &lt;result-dir&gt; --serial &lt;serial&gt;</code>. Revision: `8bd7b0d9f312ac5ade7fcacd1404a6e5b4acb7fa`.
-- `device`: [V58: 1638 freed BOs deferred and all reaped, 16 maps waited for one, no SMMU fault and no hang in 7 minutes of use including repeated Spotlight.](https://github.com/IOS4Amethyst/UniXNU-amethyst/blob/15d983a0d6ec755aa0faa2945027eb650e85524c/scripts/log/WORKING-BOOT.md)
+- `device`: [V58: 1638 freed BOs deferred and all reaped, 16 maps waited for one, no SMMU fault and no hang in 7 minutes of use including repeated Spotlight.](https://github.com/IOS4Amethyst/UniXNU-amethyst/blob/ce99a845918e878ce96968cdc88a82987e115c64/scripts/log/WORKING-BOOT.md)
   Command: <code>fastboot -s &lt;serial&gt; boot &lt;image&gt;.img (RAM only); in LineageOS Recovery: python3 scripts/log/pull-log.py --out &lt;result-dir&gt; --serial &lt;serial&gt;</code>. Revision: `b2a18ee8dd69c2db5781b6af82b2d2b1bd54c063`.
 
 ## Network {#network}
@@ -412,20 +425,31 @@ Components: `AdrenoFirmware`.
 
 ### Hardware and dependencies {#network-inputs}
 
-- Wi-Fi and Bluetooth hardware, bus and firmware are not inventoried yet.
+- WCN6750 WPSS on the APPS-WPSS GLINK-SMEM edge \(SMEM 478/479/480, IPCC 0x18:0\); Xiaomi qca6750 WPSS firmware. Bluetooth is out of scope.
 
 ### Configuration {#network-configuration}
 
 - No network component is selected.
+- amethyst-wifi=3 keeps VERSION/ACK only; amethyst-wifi=4 opts into one IPCRTR OPEN/ACK probe.
+- amethyst-wifi=7 adds one RX\_INTENT\_REQ grant \(a 1,024-byte intent then RX\_INTENT\_REQ\_ACK\) to the mode 6 receive checkpoint; mode 6 is unchanged.
+- amethyst-wifi=9 runs QRTR name-service discovery on the open IPCRTR channel for up to 10 s: Sheng QcomQrtr \(vendored unchanged, node 1\) over a GLINK pump with a remote intent table, TX\_DATA, RX\_DONE, intent requests and READ\_NOTIF.
+- amethyst-wifi=10 adds the WLFW QMI client of Linux ath11k for WCN6750 \(fixed firmware memory, hybrid bus\): IND\_REGISTER, HOST\_CAP, CAP, DEVICE\_INFO, then BDF\_DOWNLOAD of addon regdb.bin \(type 4, a refusal is ignored like ath11k\) and the board file \(cnss names: bdwlan.elf for board 0xff, bdwlan.e%02x below, bdwlan.e%03x above, then BIN fallbacks\), then waits for FW\_READY/FW\_INIT\_DONE. It stops before WLAN\_CFG/WLAN\_MODE.
 
 ### Procedure {#network-procedure}
 
-- Inventory the Wi-Fi/Bluetooth chip, bus and firmware from the Android device tree and vendor partitions.
+- Boot WPSS from the firmware addon, negotiate GLINK v1, then in mode 4 acknowledge the peer's IPCRTR OPEN and wait for acknowledgment of the host's OPEN.
 
 ### Development findings {#network-findings}
 
-- WCN6750 WPSS startup was observed on b43. GLINK negotiation and connectivity remain unverified on D94 hardware.
-- No network work has been started.
+- b43 observed WPSS startup; b49, b50, b51 and b53 recorded GLINK version agreement.
+- The IPCRTR candidate handles one early peer OPEN and does not advertise intents or exchange QRTR packets.
+- D94 b54 received a peer OPEN after version agreement but rejected it before ACK. The follow-up logs the header and up to seven published name bytes without changing validation.
+- D94 b55 identified the first OPEN as an unrelated channel with prefix LOOPBAC. The host-tested filter skips complete, bounded unregistered OPENs without acknowledging them and still opens only IPCRTR.
+- D94 b56 skipped one unrelated OPEN and completed bilateral IPCRTR OPEN/ACK. Opt-in mode 5 adds a read-only observation of the first queued peer intent batch without advertising any local buffers.
+- D94 b57 observed one peer intent \(ID 0, 128 bytes\). Host-tested mode 6 advertises a single local intent, accepts one unfragmented payload, and publishes RX\_DONE without starting QRTR.
+- D94 b58 advertised the local intent; the peer's next frame was RX\_INTENT\_REQ \(command 7\), which mode 6 leaves queued \(rc -2\). Host-tested mode 7 grants one request as Sheng does, logs the requested size and the first two words of a received packet, and still stops before QRTR.
+- D94 b61 received a 52-byte GLINK payload with a QRTR v1 HELLO prefix. Opt-in mode 8 validates the full discovery envelope and reports node and service fields without sending a QRTR reply.
+- D94 gpu10 \(mode 8\) validated that packet as a HELLO from WPSS node 13 to the broadcast node. Host-tested mode 9 answers it, keeps receiving and records the services WPSS announces \(WLFW is service 0x45\).
 
 ### Completion criteria {#network-completion}
 
@@ -433,11 +457,11 @@ Components: `AdrenoFirmware`.
 
 ### Current limits {#network-limits}
 
-- Not implemented.
+- IPCRTR OPEN/ACK and a peer intent were verified on hardware. Mode 6 has not been hardware tested; QRTR, WLFW, data path and connectivity are not implemented.
 
 ### Next action {#network-next_action}
 
-- Identify the Wi-Fi chip and its bus from the Android DTB.
+- Qualify mode 6 and compare the receive checkpoint with the channel result after an authorized RAM boot.
 
 ### Evidence {#network-evidence}
 
@@ -553,7 +577,7 @@ Collect evidence using the next action.
 
 ### Evidence {#power-evidence}
 
-- `source`: [Guarded ApplePMGR provider.](https://github.com/IOS4Amethyst/UniXNU-amethyst/blob/15d983a0d6ec755aa0faa2945027eb650e85524c/package/ShengPlatformPower.cpp)
+- `source`: [Guarded ApplePMGR provider.](https://github.com/IOS4Amethyst/UniXNU-amethyst/blob/ce99a845918e878ce96968cdc88a82987e115c64/package/ShengPlatformPower.cpp)
 
 ## Image assembly {#packaging}
 
@@ -578,6 +602,12 @@ Components: `XnuPrelink`.
 ### Development findings {#packaging-findings}
 
 - D94 images are packed for RAM-only boot with volatile Data and extracted to verify their actual contents.
+- D94 GPU qualification checks pristine source revisions before applying the board recovery patch.
+- The qualification recipe applies the no-replay-on-context-fault patch after the original recovery-isolation patch.
+- The GPU qualification archive also captures the stalled job's queue, ASID and mapping handles before the reset rewrites the ring.
+- The qualification recipe includes an opt-in A810 recovery control that skips the stalled job on the first reset.
+- GPU archive staging applies the client pacing patch after the pinned A810 recovery patches; target qualification is pending.
+- Object qualification patches only its pinned A810 board-source copy so required reset MMIO failures stop recovery at the failing step; the checked sequence passed host fixtures but has not been built for the target.
 - Test kernels use the unchanged original pe\_init.o object; hand-assembled pe\_init flags caused an earlier regression.
 - pack-log.py --aks adds sheng-aks=1; --fb-gpu adds sheng-fb-gpu=1 sheng-vsync=120 and requires --gpu-addon.
 
@@ -595,9 +625,9 @@ Components: `XnuPrelink`.
 
 ### Evidence {#packaging-evidence}
 
-- `device`: [Redmi Note 14 Pro+ 5G \(amethyst\), iPadOS 17.7.11 21H461: image amethyst-cpu-present-scale2 \(SHA-256 6913b06f...\) reached the Apple UI on 2026-11-02; kernel UUID E37ABB7B-1B56-31D9-9351-90EDCD61DEDB; 144 log rounds, zero write errors.](https://github.com/IOS4Amethyst/UniXNU-amethyst/blob/15d983a0d6ec755aa0faa2945027eb650e85524c/scripts/log/WORKING-BOOT.md)
+- `device`: [Redmi Note 14 Pro+ 5G \(amethyst\), iPadOS 17.7.11 21H461: image amethyst-cpu-present-scale2 \(SHA-256 6913b06f...\) reached the Apple UI on 2026-11-02; kernel UUID E37ABB7B-1B56-31D9-9351-90EDCD61DEDB; 144 log rounds, zero write errors.](https://github.com/IOS4Amethyst/UniXNU-amethyst/blob/ce99a845918e878ce96968cdc88a82987e115c64/scripts/log/WORKING-BOOT.md)
   Command: <code>fastboot -s &lt;serial&gt; boot &lt;image&gt;.img (RAM only); in LineageOS Recovery: python3 scripts/log/pull-log.py --out &lt;result-dir&gt; --serial &lt;serial&gt;</code>. Revision: `140c844d1118e55e570d2f0ee39113d7635bf211`.
-- `device`: [V52 \(staging amethyst-addon2-v52, SHA-256 b1a1c8ab...; kernel kernel-swapdiag-v49, add-on c8d14d93...\): iPadOS 17.7.11 reaches the home screen without the lock screen; GPU-composited UI renders correctly; swaps every \~15 ms, done in 10-11 ms; 326 s, 162 log rounds, 0 write errors.](https://github.com/IOS4Amethyst/UniXNU-amethyst/blob/15d983a0d6ec755aa0faa2945027eb650e85524c/scripts/log/WORKING-BOOT.md)
+- `device`: [V52 \(staging amethyst-addon2-v52, SHA-256 b1a1c8ab...; kernel kernel-swapdiag-v49, add-on c8d14d93...\): iPadOS 17.7.11 reaches the home screen without the lock screen; GPU-composited UI renders correctly; swaps every \~15 ms, done in 10-11 ms; 326 s, 162 log rounds, 0 write errors.](https://github.com/IOS4Amethyst/UniXNU-amethyst/blob/ce99a845918e878ce96968cdc88a82987e115c64/scripts/log/WORKING-BOOT.md)
   Command: <code>fastboot -s &lt;serial&gt; boot &lt;image&gt;.img (RAM only); in LineageOS Recovery: python3 scripts/log/pull-log.py --out &lt;result-dir&gt; --serial &lt;serial&gt;</code>. Revision: `8bd7b0d9f312ac5ade7fcacd1404a6e5b4acb7fa`.
 
 ## Diagnostics {#diagnostics}
@@ -618,10 +648,23 @@ Components: `XnuPrelink`.
 
 ### Development findings {#diagnostics-findings}
 
-- D94 adds current-boot GPU and display logs, prelink checks and host fixtures for the D94 ABI and timing.
+- D94 adds current-boot GPU and display logs, prelink checks and host fixtures for the D94 ABI and timing. Swap logs distinguish missing offer timestamps from observed retirements.
+- The D94 GPU log places per-client pacing counters alongside global display-copy totals without treating the copies as app-specific.
+- scripts/log/analyze-swap-stages.py joins swap timelines across slots by swap number and compares head-of-ring fence durations in slow and fast slot intervals.
+- WPSS stage 4 row 40 retains the last OPEN header, bounded name prefix and ignored-OPEN count alongside the row 42 result.
+- WPSS stage 5 row 41 reports whether the first queued peer frame advertises receive buffers, without advancing the FIFO.
+- WPSS stage 6 row 41 reports one-shot receive status, whether a local intent was sent, payload bytes and the last command observed.
+- WPSS mode 8 adds a bounded QRTR version 1 control-packet check to the one-shot receive logs; it does not perform service discovery.
+- WPSS mode 10 row 34 reports chip, board, SoC and firmware identity from CAP; row 35 the DEVICE\_INFO register window, the board file used and the WLFW address; row 42 the step reached, any QMI error and the indications received.
+- WPSS mode 9 row 40 reports QRTR HELLO state, remote node, packet counters, the service count, the WLFW entry and the received control types; row 41 the GLINK counters; rows 36-39 list announced services as service/instance@node:port.
+- WPSS stage 7 row 41 reports receive status, requested intent size and count, grant, receiving intent ID, payload bytes, last command, READ\_NOTIF count and the first two payload words.
+- The recovery relink verifies the downloaded qualification digest, all GPU archive members and private-header provenance before linking.
+- The context-fault replay relink pins both the encrypted artifact and archive digest from qualification run 45546635968.
+- The recovery log retains a pre-reset job snapshot independently of later fence wait timeouts. The switch-wait relink pins both digests from qualification run 46059111589.
 - The panic hook does not write UFS; periodic writes continue during normal operation.
 - The log is found by partition name in recovery because this device keeps its root image in a split partition.
 - Row 48 shows the swap rejection reason \(why=, surface format and planes\) once a swap is refused.
+- scripts/log/check-goodix-diff.c held its swipe 600 frames, which reached the iOS 27 header's 600-frame stuck limit; it now holds short of either header's limit and passes against package/touch \(scripts/test-touch-typing.py\).
 
 ### Completion criteria {#diagnostics-completion}
 
@@ -637,9 +680,9 @@ Components: `XnuPrelink`.
 
 ### Evidence {#diagnostics-evidence}
 
-- `device`: [Redmi Note 14 Pro+ 5G \(amethyst\), iPadOS 17.7.11 21H461: image amethyst-cpu-present-scale2 \(SHA-256 6913b06f...\) reached the Apple UI on 2026-11-02; kernel UUID E37ABB7B-1B56-31D9-9351-90EDCD61DEDB; 144 log rounds, zero write errors.](https://github.com/IOS4Amethyst/UniXNU-amethyst/blob/15d983a0d6ec755aa0faa2945027eb650e85524c/scripts/log/WORKING-BOOT.md)
+- `device`: [Redmi Note 14 Pro+ 5G \(amethyst\), iPadOS 17.7.11 21H461: image amethyst-cpu-present-scale2 \(SHA-256 6913b06f...\) reached the Apple UI on 2026-11-02; kernel UUID E37ABB7B-1B56-31D9-9351-90EDCD61DEDB; 144 log rounds, zero write errors.](https://github.com/IOS4Amethyst/UniXNU-amethyst/blob/ce99a845918e878ce96968cdc88a82987e115c64/scripts/log/WORKING-BOOT.md)
   Command: <code>fastboot -s &lt;serial&gt; boot &lt;image&gt;.img (RAM only); in LineageOS Recovery: python3 scripts/log/pull-log.py --out &lt;result-dir&gt; --serial &lt;serial&gt;</code>. Revision: `140c844d1118e55e570d2f0ee39113d7635bf211`.
-- `device`: [V52 \(staging amethyst-addon2-v52, SHA-256 b1a1c8ab...; kernel kernel-swapdiag-v49, add-on c8d14d93...\): iPadOS 17.7.11 reaches the home screen without the lock screen; GPU-composited UI renders correctly; swaps every \~15 ms, done in 10-11 ms; 326 s, 162 log rounds, 0 write errors.](https://github.com/IOS4Amethyst/UniXNU-amethyst/blob/15d983a0d6ec755aa0faa2945027eb650e85524c/scripts/log/WORKING-BOOT.md)
+- `device`: [V52 \(staging amethyst-addon2-v52, SHA-256 b1a1c8ab...; kernel kernel-swapdiag-v49, add-on c8d14d93...\): iPadOS 17.7.11 reaches the home screen without the lock screen; GPU-composited UI renders correctly; swaps every \~15 ms, done in 10-11 ms; 326 s, 162 log rounds, 0 write errors.](https://github.com/IOS4Amethyst/UniXNU-amethyst/blob/ce99a845918e878ce96968cdc88a82987e115c64/scripts/log/WORKING-BOOT.md)
   Command: <code>fastboot -s &lt;serial&gt; boot &lt;image&gt;.img (RAM only); in LineageOS Recovery: python3 scripts/log/pull-log.py --out &lt;result-dir&gt; --serial &lt;serial&gt;</code>. Revision: `8bd7b0d9f312ac5ade7fcacd1404a6e5b4acb7fa`.
 
 </div>
