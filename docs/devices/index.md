@@ -114,6 +114,7 @@ Follow [Build and boot](/building), [porting steps](/porting/steps) and [log cap
 | [Meizu 22 \(M2582, SM8735 Tuna, Adreno 825\)](/devices/models/m2582) | m2582 | SM8735 | 1 |
 | [Xiaomi 18 Pro Max, offline hardware survey](/devices/models/madrid) | madrid | SM8975 | 1 |
 | [POCO X7 / Redmi Note 14 Pro 5G](/devices/models/malachite) | malachite | MT6878 | 1 |
+| [Redmi K70 Pro 24GB+1TB \(skeleton, platform layer inherited from zorn\)](/devices/models/manet) | manet | SM8650 | 1 |
 | [Redmi Note 12 Turbo / POCO F5](/devices/models/marble) | marble | SM7475 | 5 |
 | [Meizu 15 \(M8810, eMMC, 4 GB DRAM, 1080x1920 AMOLED panel\)](/devices/models/meizu15) | meizu15 | SDM660 | 1 |
 | [Meizu 16T \(m928q / m1928\)](/devices/models/meizu16t) | meizu16t | SM8150 | 1 |

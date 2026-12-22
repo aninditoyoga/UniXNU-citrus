@@ -4,4 +4,4 @@
 
 | 仓库 | 设备页面 | 文档 | SoC |
 | --- | --- | --- | --- |
-| [ymnb444/UniXNU-ace3v](https://github.com/ymnb444/UniXNU-ace3v) | [OnePlus Ace 3V \(PJF110\)](/zh/devices/ace3v) | 适配记录 | SM7675 |
+| [ymnb444/UniXNU-ace3v](https://github.com/ymnb444/UniXNU-ace3v) | [OnePlus Ace 3V \(PJF110\)](/zh/devices/ace3v) | 记录待补齐 | SM7675 |

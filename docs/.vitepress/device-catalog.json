@@ -505,6 +505,11 @@
     "title_zh": "malachite"
   },
   {
+    "name": "models/manet",
+    "title": "manet",
+    "title_zh": "manet"
+  },
+  {
     "name": "models/marble",
     "title": "marble",
     "title_zh": "marble"
