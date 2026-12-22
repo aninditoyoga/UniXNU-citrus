@@ -6,7 +6,7 @@
 
 Lenovo Legion Tab Y700 Gen 5 \(TB323FU / baldur, SM8850P, 16 GiB, 512 GB UFS\). P0 Format 2 repository merging the clean-room y700g5-macos UEFI/storage/display bring-up with the UniXNU-wuji iPadOS 27 support layer; default profile ipados-27.0.1-24A446, macOS 27.3 kept as \[os\_overrides\]. Bootloader locked; nothing booted from this format-2 repository yet.
 
-Source record: [porting.toml](https://github.com/buhuisi/UniXNU-baldur/blob/b3d18c384930202e38935475b0e97f0e100f1497/porting.toml), `b3d18c384930202e38935475b0e97f0e100f1497`.
+Source record: [porting.toml](https://github.com/buhuisi/UniXNU-baldur/blob/79c035eeaf789785fc4566c6850cba1ce188f8ed/porting.toml), `79c035eeaf789785fc4566c6850cba1ce188f8ed`.
 
 This page is generated from the device record.
 
@@ -87,12 +87,12 @@ Components: `SoftwareAES`, `XnuPrelink`, `AppleKeyStoreState`.
 
 ### Evidence {#configuration-evidence}
 
-- `source`: [Fixture synced to the upstream 27-method 26C5035r revision for pinned GopFramebuffer 53f49cd; archive-11 vtable audit inputs now match the driver.](https://github.com/buhuisi/UniXNU-baldur/blob/b3d18c384930202e38935475b0e97f0e100f1497/scripts/legacy-display-26C5035r.json)
-- `host`: [Windows host \(Python 3.13.14, UniXNU main snapshot\): status exit 0 with 12 components and 114 patch\_order entries; defconfig exit 0; macOS override status exit 0 with 4 components and 187 patch\_order entries; porting-record check: baldur 14 structured areas checked.](https://github.com/buhuisi/UniXNU-baldur/blob/b3d18c384930202e38935475b0e97f0e100f1497/records/p0/verification.txt)
+- `source`: [Fixture synced to the upstream 27-method 26C5035r revision for pinned GopFramebuffer 53f49cd; archive-11 vtable audit inputs now match the driver.](https://github.com/buhuisi/UniXNU-baldur/blob/79c035eeaf789785fc4566c6850cba1ce188f8ed/scripts/legacy-display-26C5035r.json)
+- `host`: [Windows host \(Python 3.13.14, UniXNU main snapshot\): status exit 0 with 12 components and 114 patch\_order entries; defconfig exit 0; macOS override status exit 0 with 4 components and 187 patch\_order entries; porting-record check: baldur 14 structured areas checked.](https://github.com/buhuisi/UniXNU-baldur/blob/79c035eeaf789785fc4566c6850cba1ce188f8ed/records/p0/verification.txt)
   Command: <code>./unixnu status --json -D ../UniXNU-baldur &amp;&amp; ./unixnu defconfig baldur_ipados27_defconfig -D ../UniXNU-baldur &amp;&amp; ./unixnu status --json --os macos-27.3-26C5035r -D ../UniXNU-baldur &amp;&amp; python3 scripts/porting-record.py check --device ../UniXNU-baldur</code>. Revision: `5ccdec49286626525bd7a23c6e9bd941ae8a103b`.
-- `source`: [Format 2 board.toml with the default iPadOS 27.0.1 profile and the macOS 27.3 override; parsed by unixnu status and defconfig on 2026-12-21 and checked by scripts/porting-record.py.](https://github.com/buhuisi/UniXNU-baldur/blob/b3d18c384930202e38935475b0e97f0e100f1497/board.toml)
-- `source`: [4 KiB CPU-page defconfig for xnu-12377 with ARM\_DT\_PLATFORM, ARMCPU, NATIVE\_ARCH\_TIMER, DT\_PANIC\_REGION, NATIVE\_PAN, NATIVE\_LEGACY\_DISPLAY, the three Baldur\* extra LD archives and the runtime-bound CONFIG\_XNU\_OWNER\_DATA\_VOLUME\_UUID placeholder.](https://github.com/buhuisi/UniXNU-baldur/blob/b3d18c384930202e38935475b0e97f0e100f1497/configs/baldur_ipados27_defconfig)
-- `source`: [CI packaging accepts a 1-16 nonzero hex platform seed from the workflow input or UNIXNU\_UNIQUE\_CHIP\_ID secret \(set 2026-12-21\); checks.yml and porting-record.yml run on every push.](https://github.com/buhuisi/UniXNU-baldur/blob/b3d18c384930202e38935475b0e97f0e100f1497/.github/workflows/package.yml)
+- `source`: [Format 2 board.toml with the default iPadOS 27.0.1 profile and the macOS 27.3 override; parsed by unixnu status and defconfig on 2026-12-21 and checked by scripts/porting-record.py.](https://github.com/buhuisi/UniXNU-baldur/blob/79c035eeaf789785fc4566c6850cba1ce188f8ed/board.toml)
+- `source`: [4 KiB CPU-page defconfig for xnu-12377 with ARM\_DT\_PLATFORM, ARMCPU, NATIVE\_ARCH\_TIMER, DT\_PANIC\_REGION, NATIVE\_PAN, NATIVE\_LEGACY\_DISPLAY, the three Baldur\* extra LD archives and the runtime-bound CONFIG\_XNU\_OWNER\_DATA\_VOLUME\_UUID placeholder.](https://github.com/buhuisi/UniXNU-baldur/blob/79c035eeaf789785fc4566c6850cba1ce188f8ed/configs/baldur_ipados27_defconfig)
+- `source`: [CI packaging accepts a 1-16 nonzero hex platform seed from the workflow input or UNIXNU\_UNIQUE\_CHIP\_ID secret \(set 2026-12-21\); checks.yml and porting-record.yml run on every push.](https://github.com/buhuisi/UniXNU-baldur/blob/79c035eeaf789785fc4566c6850cba1ce188f8ed/.github/workflows/package.yml)
 
 ## Firmware and boot {#firmware}
 
@@ -123,6 +123,7 @@ Components: `DarwinBoot`.
 - On y700g5-macos the same overlay passed M1 \(UniXNU Phase 1 menu on the 1904x3040 panel\) and M2 \(Phase 2 embedded payload with DarwinBoot LZMA handoff\) on hardware; P0 only relocated the files under firmware/ and added the sync preflight.
 - No TB323FU stock DXE binaries are stored here: the board package is clean-room open source and must stay free of unpatched Qualcomm DXE \(ClockDxe, PmicDxeLa, HALIOMMUDxe, ArmSmmuDetach\).
 - The DarwinBoot LZMA patch is still outside the Format 2 tree/patch model; it must be applied to the UniXNU DarwinBoot checkout before a firmware build.
+- proprietary-files.txt now carries the four TB323FU gen80200\_\* SHA-256 values \(2026-12-22\): extracted read-only from the 12-10 9008 backup super -&gt; vendor\_a ext4 /firmware with scripts/extract-gen80200-firmware.py, not copied from wuji; the local blobs remain in .cache/firmware/ only.
 
 ### Completion criteria {#firmware-completion}
 
@@ -132,7 +133,7 @@ Components: `DarwinBoot`.
 
 - unixnu build firmware has not been run for this repository; scripts/build-uefi.sh still assumes upstream/Mu-Silicium and the y700g5-uefi-builder container.
 - The DarwinBoot LZMA patch is not wired as a format-2 patch step.
-- proprietary-files.txt SHA-256 values are pending the local extraction on this device.
+- proprietary-files.txt SHA-256 values are filled \(2026-12-22\): the four gen80200\_\* files were extracted read-only from this device's own ZUXOS 2.0.12.088 backup image \(super -&gt; vendor\_a ext4 /firmware\) via scripts/extract-gen80200-firmware.py; the GPU firmware itself is tracked by the gpu area.
 
 ### Next action {#firmware-next_action}
 
@@ -140,7 +141,7 @@ Components: `DarwinBoot`.
 
 ### Evidence {#firmware-evidence}
 
-- `source`: [Docker-based UEFI helper stored as 100755 in git so Unix checkouts can execute it; P1 still needs to wire it to the format-2 firmware flow or retire it.](https://github.com/buhuisi/UniXNU-baldur/blob/b3d18c384930202e38935475b0e97f0e100f1497/scripts/build-uefi.sh)
+- `source`: [Docker-based UEFI helper stored as 100755 in git so Unix checkouts can execute it; P1 still needs to wire it to the format-2 firmware flow or retire it.](https://github.com/buhuisi/UniXNU-baldur/blob/79c035eeaf789785fc4566c6850cba1ce188f8ed/scripts/build-uefi.sh)
 
 ## CPU and interrupts {#cpu}
 
@@ -186,7 +187,7 @@ Components: `ArmDTPlatform`, `ArmCpu`.
 
 ### Evidence {#cpu-evidence}
 
-- `source`: [Display/archive follow-ups only touch CONFIG\_XNU\_NATIVE\_LEGACY\_DISPLAY and drop the duplicate gop archive from CONFIG\_XNU\_EXTRA\_LD\_ARCHIVES; 4 KiB page size, ARM\_DT\_PLATFORM, ARMCPU and native timer options are unchanged.](https://github.com/buhuisi/UniXNU-baldur/blob/b3d18c384930202e38935475b0e97f0e100f1497/configs/baldur_ipados27_defconfig)
+- `source`: [Display/archive follow-ups only touch CONFIG\_XNU\_NATIVE\_LEGACY\_DISPLAY and drop the duplicate gop archive from CONFIG\_XNU\_EXTRA\_LD\_ARCHIVES; 4 KiB page size, ARM\_DT\_PLATFORM, ARMCPU and native timer options are unchanged.](https://github.com/buhuisi/UniXNU-baldur/blob/79c035eeaf789785fc4566c6850cba1ce188f8ed/configs/baldur_ipados27_defconfig)
 
 ## Memory and DMA {#memory}
 
@@ -277,7 +278,7 @@ Components: `VerifiedRoot`.
 
 ### Evidence {#storage-evidence}
 
-- `source`: [Gop display archive follow-up only changes the force-loaded display archive path/name; UFS/SourceStorage, Data size and trust options are unchanged.](https://github.com/buhuisi/UniXNU-baldur/blob/b3d18c384930202e38935475b0e97f0e100f1497/configs/baldur_macos_defconfig)
+- `source`: [Gop display archive follow-up only changes the force-loaded display archive path/name; UFS/SourceStorage, Data size and trust options are unchanged.](https://github.com/buhuisi/UniXNU-baldur/blob/79c035eeaf789785fc4566c6850cba1ce188f8ed/configs/baldur_macos_defconfig)
 
 ## Display {#display}
 
@@ -329,10 +330,10 @@ Components: `GopFramebuffer`.
 
 ### Evidence {#display-evidence}
 
-- `source`: [Replaced with the current upstream 26C5035r revision: 483 slots, 272 base slots, 0x23a0 instance, 27 owned methods \(adds protectionBits slot 367 and finfoSupportIOSharedQueue slot 461\), kernelcache SHA-256 d1003b51...db9fe9 unchanged.](https://github.com/buhuisi/UniXNU-baldur/blob/b3d18c384930202e38935475b0e97f0e100f1497/scripts/legacy-display-26C5035r.json)
-- `source`: [Framework pin now comes from git rev-parse HEAD:drivers/GopFramebuffer and the 26C5035r fixture kernelcache field is checked against FIXTURE\_KERNELCACHE\_SHA256 d1003b51...db9fe9; no upstream.lock.json dependency; generated ABI header defines NATIVE\_LEGACY\_PROTECTION\_BITS=1 when the fixture classifies protectionBits; the finfoSupportIOSharedQueue override is kept; vtable audit failure prints missing slots, vtable VA and section/nreloc; GopDisplayProbe.cpp added to the stage object list.](https://github.com/buhuisi/UniXNU-baldur/blob/b3d18c384930202e38935475b0e97f0e100f1497/scripts/build-baldur-gop-display.py)
-- `source`: [Defines native\_legacy\_display\_probe and native\_legacy\_display\_late\_probe as single-schedule wrappers that run native\_baldur\_gop\_display\_start on a kernel thread after 3 s.](https://github.com/buhuisi/UniXNU-baldur/blob/b3d18c384930202e38935475b0e97f0e100f1497/package/BaldurGopDisplay/GopDisplayProbe.cpp)
-- `source`: [Archive output is now build/native-legacy-display/libNativeLegacyDisplay.late.a with build-report.json archive\_sha256 and source\_sha256 \(tree files use tree-relative names; device-package and framework driver sources outside the assembled tree use absolute paths, as upstream source\_name\(\) does\), matching build-xnu-4k-baseline.sh's NATIVE\_LEGACY\_DISPLAY=1 contract; configs/baldur\_ipados27\_defconfig no longer duplicates the force-load in CONFIG\_XNU\_EXTRA\_LD\_ARCHIVES and baldur\_macos\_defconfig points at the renamed archive.](https://github.com/buhuisi/UniXNU-baldur/blob/b3d18c384930202e38935475b0e97f0e100f1497/scripts/build-baldur-gop-display.py)
+- `source`: [Replaced with the current upstream 26C5035r revision: 483 slots, 272 base slots, 0x23a0 instance, 27 owned methods \(adds protectionBits slot 367 and finfoSupportIOSharedQueue slot 461\), kernelcache SHA-256 d1003b51...db9fe9 unchanged.](https://github.com/buhuisi/UniXNU-baldur/blob/79c035eeaf789785fc4566c6850cba1ce188f8ed/scripts/legacy-display-26C5035r.json)
+- `source`: [Framework pin now comes from git rev-parse HEAD:drivers/GopFramebuffer and the 26C5035r fixture kernelcache field is checked against FIXTURE\_KERNELCACHE\_SHA256 d1003b51...db9fe9; no upstream.lock.json dependency; generated ABI header defines NATIVE\_LEGACY\_PROTECTION\_BITS=1 when the fixture classifies protectionBits; the finfoSupportIOSharedQueue override is kept; vtable audit failure prints missing slots, vtable VA and section/nreloc; GopDisplayProbe.cpp added to the stage object list.](https://github.com/buhuisi/UniXNU-baldur/blob/79c035eeaf789785fc4566c6850cba1ce188f8ed/scripts/build-baldur-gop-display.py)
+- `source`: [Defines native\_legacy\_display\_probe and native\_legacy\_display\_late\_probe as single-schedule wrappers that run native\_baldur\_gop\_display\_start on a kernel thread after 3 s.](https://github.com/buhuisi/UniXNU-baldur/blob/79c035eeaf789785fc4566c6850cba1ce188f8ed/package/BaldurGopDisplay/GopDisplayProbe.cpp)
+- `source`: [Archive output is now build/native-legacy-display/libNativeLegacyDisplay.late.a with build-report.json archive\_sha256 and source\_sha256 \(tree files use tree-relative names; device-package and framework driver sources outside the assembled tree use absolute paths, as upstream source\_name\(\) does\), matching build-xnu-4k-baseline.sh's NATIVE\_LEGACY\_DISPLAY=1 contract; configs/baldur\_ipados27\_defconfig no longer duplicates the force-load in CONFIG\_XNU\_EXTRA\_LD\_ARCHIVES and baldur\_macos\_defconfig points at the renamed archive.](https://github.com/buhuisi/UniXNU-baldur/blob/79c035eeaf789785fc4566c6850cba1ce188f8ed/scripts/build-baldur-gop-display.py)
 
 ## Input {#input}
 
@@ -386,7 +387,7 @@ Components: `ArmSmmu4K`, `AdrenoPM4`.
 ### Hardware and dependencies {#gpu-inputs}
 
 - Adreno 840v2 \(gen80200\), base chip\_id 0x44050a01, runtime 3-slice chip\_id 0x44050a31, gmu\_chipid 0x08020100, GMU region 0x3D37000, GPU SMMU 0x3DA0000, microcode carve-out gpu\_microcode\_region 0x9959a000.
-- Firmware inputs: gen80200\_gmu.bin, gen80200\_sqe.fw, gen80200\_aqe.fw, gen80200\_zap.mbn \(hashes pending local extraction; see proprietary-files.txt\).
+- Firmware inputs: gen80200\_gmu.bin, gen80200\_sqe.fw, gen80200\_aqe.fw, gen80200\_zap.mbn; SHA-256 recorded in proprietary-files.txt since 2026-12-22 \(extracted from TB323FU ZUXOS 2.0.12.088 vendor\_a; local copies in Git-ignored .cache/firmware/\).
 - Mesa/Turnip and AdrenoMetal patches now come from the upstream UniXNU base module patches/mesa \(pinned by scripts/data/adreno-compiler-inputs.json; the device-local wuji copies that shadowed it were removed\). BaldurA840/BaldurSoftMetal board packages remain for the macOS M4 path.
 
 ### Configuration {#gpu-configuration}
@@ -397,7 +398,7 @@ Components: `ArmSmmu4K`, `AdrenoPM4`.
 
 ### Procedure {#gpu-procedure}
 
-- Stage the 4 gen80200 files in the Git-ignored .cache/firmware/, record their SHA-256 in proprietary-files.txt, then build the GPU addon through the runtime builder on macOS.
+- Stage the 4 gen80200 files in the Git-ignored .cache/firmware/ and record their SHA-256 in proprietary-files.txt: DONE 2026-12-22 by scripts/extract-gen80200-firmware.py --backup &lt;ArmadaOS 9008 zip&gt; \(reads super liblp metadata -&gt; vendor\_a ext4 -&gt; firmware/gen80200\_\*, checks each hash against proprietary-files.txt\); next build the GPU addon through the runtime builder on macOS.
 - P3 for iPadOS 27: build a separate Adreno 840 \(gen80200\) NGPUADD2 gpu-addon the way UniXNU-wuji does \(separate build-gpu-addon workflow: upstream Mesa Turnip + A840 chip-id patch, metal2vulkan bridge, NativeAdrenoMetal.bundle\) and pass it with --gpu-addon/--owner-trust-cache, or wire the board's own BaldurA840 archive \(package/BaldurA840 + build-baldur-a840.py, currently only in the macOS override\) into the iPadOS kernel. Do not select Adreno740/NativeMetal: they are the A740/SM8550 kernel driver and frontend.
 
 ### Development findings {#gpu-findings}
@@ -414,17 +415,19 @@ Components: `ArmSmmu4K`, `AdrenoPM4`.
 
 ### Current limits {#gpu-limits}
 
-- No working hardware GPU path for iPadOS 27 in P0/P1; firmware SHA-256 values and the vendor extraction path still need to be confirmed on this device. The iPadOS 27 gpu addon is disabled \(gpu\_addon = false\) and AppSync is off with it \(appsync = false; upstream stages AppSync into the owner addon\) until the A840 NGPUADD2 addon path is built.
+- No working hardware GPU path for iPadOS 27 in P0/P1; the firmware inputs and their vendor extraction path are confirmed on this device since 2026-12-22, but no A840 addon has been built from them yet. The iPadOS 27 gpu addon is disabled \(gpu\_addon = false\) and AppSync is off with it \(appsync = false; upstream stages AppSync into the owner addon\) until the A840 NGPUADD2 addon path is built.
 - macOS M4 contract \(docs/M4-CONTRACT.md\) is unverified on hardware and depends on the GpuAddon NGPUADD2 layout; scripts/build-baldur-adreno-metal.py references patches/mesa/baldur-turnip-a840.patch, which is not present in this repository \(legacy y700g5 helper; wuji A840 patches were removed with the shadowing fix\).
 
 ### Next action {#gpu-next_action}
 
-- P3: extract gen80200\_\* from the local ZUXOS 2.0.12.088 vendor image, fill proprietary-files.txt, then either port the wuji A840 NGPUADD2 addon workflow or extend the board's BaldurA840 archive to iPadOS 27; keep the GPU out of the first bring-up build.
+- P3 \(extraction done\): build the A840 NGPUADD2 addon on macOS from the staged .cache/firmware/ gen80200\_\* inputs, either porting the wuji A840 NGPUADD2 addon workflow or extending the board's BaldurA840 archive to iPadOS 27; keep the GPU out of the first bring-up build.
 
 ### Evidence {#gpu-evidence}
 
 - `source`: [Upstream UniXNU main carries the complete patches/mesa module \(39 Turnip/A840 patches listed in scripts/data/adreno-compiler-inputs.json, Mesa commit 85fda3b3\); the device repository no longer shadows it.](https://github.com/UniXNU/UniXNU/tree/main/patches/mesa)
-- `source`: [Archive follow-up only repoints the force-loaded display archive to build/native-legacy-display/libNativeLegacyDisplay.late.a plus the iPadOS gop display archive; Adreno840/A840 GPU selection and CONFIG\_XNU\_NATIVE\_ADRENO stay unchanged.](https://github.com/buhuisi/UniXNU-baldur/blob/b3d18c384930202e38935475b0e97f0e100f1497/configs/baldur_macos_defconfig)
+- `source`: [Archive follow-up only repoints the force-loaded display archive to build/native-legacy-display/libNativeLegacyDisplay.late.a plus the iPadOS gop display archive; Adreno840/A840 GPU selection and CONFIG\_XNU\_NATIVE\_ADRENO stay unchanged.](https://github.com/buhuisi/UniXNU-baldur/blob/79c035eeaf789785fc4566c6850cba1ce188f8ed/configs/baldur_macos_defconfig)
+- `host`: [2026-12-22 read-only extraction from the 12-10 9008 backup \(super -&gt; vendor\_a ext4 /firmware\): gen80200\_gmu.bin 112030 B sha256 06f4484fa06f91638aa4ae2412051bcddffdad69a7e2f83849c72412e6daa44d; gen80200\_sqe.fw 119156 B e2d4e74282f50e40788b83b9ba4a5f5894c7975ed356c03a0161372d78f12932; gen80200\_aqe.fw 25880 B ed7916ca84e663d63fa94b0d40cc8c222e362e6cff860c539a8cca30d3721b68; gen80200\_zap.mbn 12088 B 19309d420db552f2d55087f1a048a57a010c42c549652286451cb5fc6c557e16 \(ELF\). Staged in .cache/firmware/; hashes written to proprietary-files.txt; re-run of the script reproduced identical bytes.](https://github.com/buhuisi/UniXNU-baldur/blob/79c035eeaf789785fc4566c6850cba1ce188f8ed/scripts/extract-gen80200-firmware.py)
+  Command: <code>python scripts/extract-gen80200-firmware.py --backup D:/联想/ArmadaOS-9008-Backup-TB323FU-20261210-043850-de85dda1.zip --out D:/tmp_fw_out</code>. Revision: `5c18f79ebeaf976aad1ac896fe554cb180ed1f71`.
 
 ## Network {#network}
 
@@ -602,14 +605,14 @@ Collect evidence using the next action.
 
 ### Evidence {#packaging-evidence}
 
-- `host`: [Both dry-runs exit 0 and print the unixnu release command \(os 27 -&gt; ipados-27.0.1-24A446; os macos -&gt; macos-27.3-26C5035r\); --page-size 4k exits 2 with the missing \*4k\_defconfig error as documented; ci\_audit OK \(197 files checked\).](https://github.com/buhuisi/UniXNU-baldur/blob/b3d18c384930202e38935475b0e97f0e100f1497/records/p0/verification.txt)
+- `host`: [Both dry-runs exit 0 and print the unixnu release command \(os 27 -&gt; ipados-27.0.1-24A446; os macos -&gt; macos-27.3-26C5035r\); --page-size 4k exits 2 with the missing \*4k\_defconfig error as documented; ci\_audit OK \(197 files checked\).](https://github.com/buhuisi/UniXNU-baldur/blob/79c035eeaf789785fc4566c6850cba1ce188f8ed/records/p0/verification.txt)
   Command: <code>bash scripts/package.sh --dry-run --os 27 --unixnu ../UniXNU &amp;&amp; bash scripts/package.sh --dry-run --os macos --unixnu ../UniXNU &amp;&amp; python3 tools/ci_audit.py</code>. Revision: `5ccdec49286626525bd7a23c6e9bd941ae8a103b`.
-- `source`: [Official examples/device packaging entry copied unchanged; board.toml supplies all inputs \(package, os\_overrides, firmware preflight, payload/runtime/ADT\).](https://github.com/buhuisi/UniXNU-baldur/blob/b3d18c384930202e38935475b0e97f0e100f1497/scripts/package.sh)
-- `source`: [Payload, runtime, ADT and boot image sections complete for both profiles; verified parseable by unixnu status/defconfig.](https://github.com/buhuisi/UniXNU-baldur/blob/b3d18c384930202e38935475b0e97f0e100f1497/board.toml)
-- `source`: [Workflow accepts a 1-16 hex platform seed from the optional workflow input or the UNIXNU\_UNIQUE\_CHIP\_ID secret and passes it to both profile builds; the seed value itself is never committed.](https://github.com/buhuisi/UniXNU-baldur/blob/b3d18c384930202e38935475b0e97f0e100f1497/.github/workflows/package.yml)
-- `host`: [Mode confirmed 100644 in the tree at the failed run; updated to 100755 so the workflow package step can execute it.](https://github.com/buhuisi/UniXNU-baldur/blob/b3d18c384930202e38935475b0e97f0e100f1497/scripts/package.sh)
+- `source`: [Official examples/device packaging entry copied unchanged; board.toml supplies all inputs \(package, os\_overrides, firmware preflight, payload/runtime/ADT\).](https://github.com/buhuisi/UniXNU-baldur/blob/79c035eeaf789785fc4566c6850cba1ce188f8ed/scripts/package.sh)
+- `source`: [Payload, runtime, ADT and boot image sections complete for both profiles; verified parseable by unixnu status/defconfig.](https://github.com/buhuisi/UniXNU-baldur/blob/79c035eeaf789785fc4566c6850cba1ce188f8ed/board.toml)
+- `source`: [Workflow accepts a 1-16 hex platform seed from the optional workflow input or the UNIXNU\_UNIQUE\_CHIP\_ID secret and passes it to both profile builds; the seed value itself is never committed.](https://github.com/buhuisi/UniXNU-baldur/blob/79c035eeaf789785fc4566c6850cba1ce188f8ed/.github/workflows/package.yml)
+- `host`: [Mode confirmed 100644 in the tree at the failed run; updated to 100755 so the workflow package step can execute it.](https://github.com/buhuisi/UniXNU-baldur/blob/79c035eeaf789785fc4566c6850cba1ce188f8ed/scripts/package.sh)
   Command: <code>git ls-files -s scripts/package.sh</code>. Revision: `a4a2a2abbe1a7db4ab42f6612b6e3f3d37f86e52`.
-- `source`: [CONFIG\_XNU\_NATIVE\_LEGACY\_DISPLAY=y lets build-xnu-4k-baseline.sh force-load build/native-legacy-display/libNativeLegacyDisplay.late.a; the duplicate libBaldurGopDisplay.a entry was removed from CONFIG\_XNU\_EXTRA\_LD\_ARCHIVES and the macOS defconfig now references the renamed archive path.](https://github.com/buhuisi/UniXNU-baldur/blob/b3d18c384930202e38935475b0e97f0e100f1497/configs/baldur_ipados27_defconfig)
+- `source`: [CONFIG\_XNU\_NATIVE\_LEGACY\_DISPLAY=y lets build-xnu-4k-baseline.sh force-load build/native-legacy-display/libNativeLegacyDisplay.late.a; the duplicate libBaldurGopDisplay.a entry was removed from CONFIG\_XNU\_EXTRA\_LD\_ARCHIVES and the macOS defconfig now references the renamed archive path.](https://github.com/buhuisi/UniXNU-baldur/blob/79c035eeaf789785fc4566c6850cba1ce188f8ed/configs/baldur_ipados27_defconfig)
 
 ## Diagnostics {#diagnostics}
 
@@ -650,7 +653,7 @@ Collect evidence using the next action.
 
 ### Evidence {#diagnostics-evidence}
 
-- `source`: [Read-only device probe helper stored as 100755 in git for direct execution on a Unix host.](https://github.com/buhuisi/UniXNU-baldur/blob/b3d18c384930202e38935475b0e97f0e100f1497/scripts/probe-device.sh)
+- `source`: [Read-only device probe helper stored as 100755 in git for direct execution on a Unix host.](https://github.com/buhuisi/UniXNU-baldur/blob/79c035eeaf789785fc4566c6850cba1ce188f8ed/scripts/probe-device.sh)
 
 ## cellular {#cellular}
 
