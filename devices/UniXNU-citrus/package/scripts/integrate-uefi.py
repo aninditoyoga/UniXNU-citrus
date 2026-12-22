@@ -75,6 +75,35 @@ TZ_REGIONS = (
 MEMORY_ENTRY = re.compile(r'\{\s*"([^"]+)"\s*,\s*(0[xX][0-9A-Fa-f]+)\s*,\s*(0[xX][0-9A-Fa-f]+)\s*,')
 INFO_BLK_LINE = re.compile(r"(?m)^(  \{\"Info Blk\",.*\},\r?\n)")
 
+TZ_DRIVERS = (
+    "Binaries/citrus/QcomPkg/Drivers/TzDxe/ScmDxeLA.inf",
+    "Binaries/citrus/QcomPkg/Drivers/TzDxe/TzDxeLA.inf",
+    "Binaries/citrus/QcomPkg/Drivers/ShmBridgeDxe/ShmBridgeDxeLA.inf",
+)
+TZ_INCLUDE_FILES = (
+    "Platforms/Xiaomi/citrusPkg/Include/DXE.inc",
+    "Platforms/Xiaomi/citrusPkg/Include/APRIORI.inc",
+)
+
+
+def skip_tz_drivers(uefi):
+    """Optionally omit prebuilt TzDxeLA/ScmDxeLA/ShmBridgeDxeLA from DXE.inc and APRIORI.inc."""
+    removed = []
+    for rel in TZ_INCLUDE_FILES:
+        path = uefi / rel
+        if not path.is_file():
+            raise RuntimeError(f"expected Citrus include file not found: {path}")
+        text = path.read_text(encoding="utf-8")
+        new_text = text
+        for inf in TZ_DRIVERS:
+            pattern = re.compile(rf"(?m)^([ \t]*)INF[ \t]+{re.escape(inf)}[ \t]*\r?$")
+            new_text, count = pattern.subn(rf"\1# skipped (UNIXNU_CITRUS_SKIP_TZ=1): INF {inf}", new_text)
+            if count:
+                removed.append(f"{rel}:{inf}")
+        if new_text != text:
+            path.write_text(new_text, encoding="utf-8", newline="\n")
+    return removed
+
 
 def reserve_tz_regions(uefi):
     path = uefi / MEMORY_MAP
@@ -116,6 +145,7 @@ def main():
     edk2 = Path(os.environ.get("UNIXNU_EDK2", uefi / "Mu_Basecore")).resolve()
     shim_changed = fix_bootshim_image_size(uefi)
     tz_changed = reserve_tz_regions(uefi)
+    skipped_tz = skip_tz_drivers(uefi) if os.environ.get("UNIXNU_CITRUS_SKIP_TZ") == "1" else []
     for module in DSC_MODULES:
         if module.startswith("UniXNUPkg/"):
             source = tree / "package/UniXNUPkg" / module[len("UniXNUPkg/"):]
@@ -165,6 +195,8 @@ def main():
     if tz_changed:
         print("Citrus memory map now reserves the SM6115 QSEE carveout and the declared TzApps "
               "region (0x60000000-0x63900000) instead of leaving them unmapped.")
+    if skipped_tz:
+        print(f"Skipped TrustZone DXE drivers (UNIXNU_CITRUS_SKIP_TZ=1): {', '.join(skipped_tz)}")
     print("Citrus UniXNU UEFI integration is present (UniXNU, DarwinBoot, initrd, DiskIoDxe, FAT, HobLib, FdtLib).")
 
 

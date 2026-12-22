@@ -2,6 +2,11 @@ name: Citrus boot image build
 
 on:
   workflow_dispatch:
+    inputs:
+      skip_tz:
+        description: "Skip prebuilt TzDxeLA/ScmDxeLA/ShmBridgeDxeLA from DXE.inc and APRIORI.inc"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -70,6 +75,8 @@ jobs:
         run: python3 unixnu defconfig citrus_4k_defconfig -D devices/UniXNU-citrus
 
       - name: Build Citrus UEFI firmware
+        env:
+          UNIXNU_CITRUS_SKIP_TZ: ${{ inputs.skip_tz && '1' || '0' }}
         run: python3 unixnu build firmware --uefi uefi-citrus -D devices/UniXNU-citrus
 
       - name: Check the firmware volume the boot image carries
