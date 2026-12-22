@@ -60,6 +60,52 @@ def add_entries(text, title, entries, render):
     return text, True
 
 
+# The pinned Mu-Silicium citrus memory map ends at the Info Blk entry (0x5FFFF000 + 0x1000), so the
+# SM6115 QSEE carveout (0x60000000-0x61800000, Project-Silicium/Mu-Silicium#2164) and the TzApps
+# region the citrus configuration map declares (TzAppsRegnAddr 0x61800000, TzAppsRegnSize
+# 0x02100000) never enter the page tables. The first hardware run of the firmware-only image died
+# with a level-2 translation fault (no L2 entry at all) while ShmBridgeDxeLA/TzDxe were dispatching,
+# which is what an access into those unmapped regions looks like. Both are reserved here the way the
+# lime fix (#2164) did, so they are mapped as reserved memory instead of being left as holes.
+MEMORY_MAP = "Platforms/Xiaomi/citrusPkg/Library/MemoryMapLib/MemoryMapLib.c"
+TZ_REGIONS = (
+    ("QSEE", 0x60000000, 0x01800000),
+    ("TZApps", 0x61800000, 0x02100000),
+)
+MEMORY_ENTRY = re.compile(r'\{\s*"([^"]+)"\s*,\s*(0[xX][0-9A-Fa-f]+)\s*,\s*(0[xX][0-9A-Fa-f]+)\s*,')
+INFO_BLK_LINE = re.compile(r"(?m)^(  \{\"Info Blk\",.*\},\r?\n)")
+
+
+def reserve_tz_regions(uefi):
+    path = uefi / MEMORY_MAP
+    text = path.read_text(encoding="utf-8")
+    entries = [(m.group(1), int(m.group(2), 16), int(m.group(3), 16))
+               for m in MEMORY_ENTRY.finditer(text)]
+    missing = []
+    for name, base, size in TZ_REGIONS:
+        if any(existing == name for existing, _, _ in entries):
+            continue
+        for existing, other_base, other_size in entries:
+            if base < other_base + other_size and other_base < base + size:
+                raise RuntimeError(
+                    f"unexpected {path} layout: the {name} region {base:#x}+{size:#x} overlaps the "
+                    f"existing {existing} entry; inspect before reserving")
+        missing.append((name, base, size))
+    if not missing:
+        return False
+    anchor = INFO_BLK_LINE.search(text)
+    if not anchor:
+        raise RuntimeError(f"unexpected {path} layout: the Info Blk entry was not found")
+    addition = "".join(
+        f'  {{"{name}",'.ljust(24) + f"0x{base:08X}, 0x{size:08X}, "
+        "AddMem, MEM_RES, UNCACHEABLE, Reserv, UNCACHED_UNBUFFERED_XN},\n"
+        for name, base, size in missing
+    )
+    text = text[:anchor.end()] + addition + text[anchor.end():]
+    path.write_text(text, encoding="utf-8", newline="\n")
+    return True
+
+
 def main():
     uefi = Path(os.environ["UNIXNU_UEFI"]).resolve()
     tree = Path(os.environ.get("UNIXNU_TREE", Path(__file__).resolve().parents[3])).resolve()
@@ -69,6 +115,7 @@ def main():
         raise RuntimeError(f"Citrus DSC/FDF not found under {uefi}; expected Mu-Silicium BASE e51cd877")
     edk2 = Path(os.environ.get("UNIXNU_EDK2", uefi / "Mu_Basecore")).resolve()
     shim_changed = fix_bootshim_image_size(uefi)
+    tz_changed = reserve_tz_regions(uefi)
     for module in DSC_MODULES:
         if module.startswith("UniXNUPkg/"):
             source = tree / "package/UniXNUPkg" / module[len("UniXNUPkg/"):]
@@ -115,6 +162,9 @@ def main():
     if shim_changed:
         print("BootShim.S image_size now records the shim plus the firmware volume "
               "(FD_SIZE + (_Payload - _Head)).")
+    if tz_changed:
+        print("Citrus memory map now reserves the SM6115 QSEE carveout and the declared TzApps "
+              "region (0x60000000-0x63900000) instead of leaving them unmapped.")
     print("Citrus UniXNU UEFI integration is present (UniXNU, DarwinBoot, initrd, DiskIoDxe, FAT, HobLib, FdtLib).")
 
 
