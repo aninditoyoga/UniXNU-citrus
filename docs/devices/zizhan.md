@@ -4,4 +4,4 @@
 
 Complete and validate [porting.toml](/porting/records) in the device repository to publish its subsystem record.
 
-Unterminated string \(at end of document\)
+Expected '=' after a key in a key/value pair \(at end of document\)

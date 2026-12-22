@@ -4,9 +4,9 @@
 
 <div v-pre>
 
-OnePlus 8T \(KB2000\). Firmware, boot menu, payload and DarwinBoot are verified on hardware. The format-2 boot image \(new kernel + 3 MiB FD + uefi-chunks ramdisk\) reaches the UniXNU menu and lists the xnu entry when the handset live device tree is the boot image firmware FDT; the minimal format-2 tree and the Mu-Silicium kebab tree both return to fastboot. The 2026-12-19 upstream-sync kernel \(2d093b3c\) reached bsd\_init and vfs\_mountroot in the run where no UTRL doorbell was attempted \(UFS root unavailable: 22; bdswp open failed 19\); the current normal UTRL image \(251b7a17\) with the UEFI UFS stack firmware stops at KEBAB UFS: MARK\_PRE ringing slot 0 and the handset drops to 900E. The firmware fork now builds the EDK2 UFS stack \(QcomUfsDxe + UfsPassThruDxe/ScsiBusDxe/ScsiDiskDxe\) and disables the vendor UFSDxe; the menu boots; the stack binds through platform callback phase 2, then DME\_LINKSTARTUP returns UIC result 1 while HCS reports DP; a SkipLinkStartup=TRUE build adopted the existing link but dropped to 900E during the UEFI stage, so the stack has not read UFS yet. boot\_a is back on the safe fallback image. The 2026-12-20 sync pins upstream UniXNU f10b5e9 and uefi-kebab b271003 \(components ArmCpu 13a27d44, DarwinBoot 28bf7ae, XnuPrelink 53ff597\); the local framework fork is at 389c87d. The old-fw kernel boots through bsd\_init to mountroot. The hardware tree follows format 2: dts/kebab.dts includes the shared SM8250 DTSI and the common ADT generator builds the ADT; the payload travels as the boot image Android ramdisk \(UniXNURamDiskDxe with the SEC entry-argument HOB\). UFS: the PHY locks and the link is up \(KebabUfsClockDxe reports pcs raw 1 ready 1 at 0 ms\), the host is ready \(HCS 0x1cf, err 0\), UIC DME\_LINKSTARTUP completes UCCS but returns UCMDARG2 result 1 \(FAILURE\) while HCS still reports DP; the first doorbell descriptor fetch still wedges the interconnect \(0x05C6/0x900E\). The remaining layer is the ufs-ddr interconnect vote \(icc\_set\_bw\) that upstream casts through RPMh. Display, touch, GPU and Wi-Fi are not started.
+OnePlus 8T \(KB2000\). Firmware, boot menu, payload and DarwinBoot are verified on hardware. The format-2 boot image uses the handset live firmware FDT and the Android-ramdisk payload \(UniXNURamDiskDxe\); the 2026-12-22 sync pins upstream UniXNU 484b8a6 and uefi-kebab a707a02, with the local framework fork at 745b26d. The UEFI UFS stack is removed from the firmware; the kernel kebab\_ufs.c driver owns UFS. SMMU bypass context banks are mapped \(0x0e0-&gt;bank 73, 0x4e0-&gt;bank 72; CBAR=0x10000, CBA2R=1, SCTLR=0; IDR2=0x5111, no fault\), CFG2/AH8 and GCC are ready, ICE is bypassed, and the first doorbell store retires; the controller still leaves UTRLDBR set \(DBR=0x1\). The RPMh TCS1 sequence is proven: TCS0 is busy, TCS1 is selected, IRQ\_ENABLE is left at 0x1, and SN7/SN0/SH0/MC0/ACV/SN11 all completed with cmdst 0x10101 and status 1. The first NOP still ends at NOP\_WR DBR 0x1 with no NOP\_DONE or timeout. The live DTB has two UFS paths; the next difference is the cpu-ufs BCMs SH4/CN0 and the ACV enable-mask encoding. The last flashed image is analysis/kerneltest10-bcm-noirq-6eca5a74-boot.img; the safe fallback is analysis/fallback-new-upstream-f42cf528-boot.img. Display, touch, GPU and Wi-Fi are not started.
 
-源记录: [porting.toml](https://github.com/chizuki67889/UniXNU-kebab/blob/7df8b4187aac166cac14b87197de35ec754cf4cf/porting.toml), `7df8b4187aac166cac14b87197de35ec754cf4cf`.
+源记录: [porting.toml](https://github.com/chizuki67889/UniXNU-kebab/blob/e2669db6b630ef6686c72620da44c5a3b3fa8231/porting.toml), `e2669db6b630ef6686c72620da44c5a3b3fa8231`.
 
 本页按设备记录自动生成。
 
@@ -74,6 +74,9 @@ OnePlus 8T \(KB2000\). Firmware, boot menu, payload and DarwinBoot are verified 
 - 2026-12-19 UEFI-stack/normal-path test: the default boot args now select the normal UTRL path \(no diagnostic flags, no kebabgcc, kebabfwlogfull=1\). With the UEFI stack firmware and kernel 251b7a17 the xnu entry still ends at KEBAB UFS: MARK\_PRE ringing slot 0 and the handset drops to 900E; stack binding/read is unconfirmed.
 - 2026-12-20 upstream sync: the package workflow pins upstream UniXNU main f10b5e9b94ddc22e310d7289b1186e2e74b65da6 \(was d85c45e8...\) and uefi-kebab b271003aee0fed5895e68e5970793c1e9b53c1c4 \(was 35b4ab2\). Components move to ArmCpu 13a27d44, DarwinBoot 28bf7ae and XnuPrelink 53ff597; docs/patches/unixnu-bootimg-dtb.patch is rebased to f10b5e9 and docs/patches/darwinboot-kebab.patch still applies to 28bf7ae. The local framework fork chizuki67889/UniXNU is at 389c87d \(upstream f10b5e9 merged with the fork docs commits and the Linux host build fixes\). README, AGENTS and docs/patches/README.md are updated to these pins and the 2026-12-20 UFS status.
 - 2026-12-20: docs/patches/mu-basecore-kebab.patch was refreshed to match the build-applied copy in uefi-kebab b271003 \(adds the \[KUFSERR\]/\[KUFSOK\] UFS diagnostics\).
+- 2026-12-22 upstream sync: the package workflow pins upstream UniXNU 484b8a6 and uefi-kebab a707a02; the local framework fork is 745b26d. The merged gitlinks carry XnuPrelink c9082c97 and AppleKeyStoreState f08daaa; ArmCpu 13a27d44, ArmDTPlatform e8bd8d5 and DarwinBoot 28bf7ae are unchanged. docs/patches/unixnu-bootimg-dtb.patch still applies to upstream 484b8a6 and docs/patches/darwinboot-kebab.patch still applies to DarwinBoot 28bf7ae. feeds.toml and unixnu.lock override the edk2 feed from cfb93724 to mu\_basecore e6a6ed8 because Mu-Silicium's Common/Mu needs DEVICE\_STATE\_PLATFORM\_MODE\_8/9/10; the first synced firmware build failed in ColorBarDisplayDeviceStateLib.c and the build with e6a6ed8 produced FD c482a4ca. docs/patches/mu-basecore-kebab.patch is rebased to e6a6ed8 and the UEFI UFS-stack diagnostics were removed.
+- 2026-12-22 boot configuration: board.toml/package/unixnu.toml keep kebabgcc=1 and add kebabbcm=1 for the kernel RPMh BCM vote; kebab233a is removed. The low-DMA parse fix exposed the device-mapped bzero/dc zva fault, and IDR2=0x5111 shows the ordinary DMA address is within the 36-bit SMMU range.
+- 2026-12-22 kerneltest10: the kernel selected TCS1 \(TCS0 ctrl 0x1010000, cmden 0x3; TCS1 ctrl 0x10000, status 0x1, cmden 0x0\), left IRQ\_ENABLE at 0x1, and completed all six RPMh BCM votes \(SN7/SN0/SH0/MC0/ACV/SN11 done 1 cmdst 0x10101 status 0x1\). The first NOP still printed NOP\_WR DBR 0x1 and no line followed; the operator confirmed there is no NOP\_DONE or timeout. The DTB has two UFS bus paths, matching Linux ufs-ddr and cpu-ufs; the kernel voted ufs-ddr plus SN11 but not SH4/CN0 and used max/max for ACV.
 
 ### 完成条件 {#configuration-completion}
 
@@ -81,17 +84,18 @@ OnePlus 8T \(KB2000\). Firmware, boot menu, payload and DarwinBoot are verified 
 
 ### 当前范围 {#configuration-limits}
 
-- The device-side record covers the hardware-verified boot/menu path and the UFS bring-up. The UEFI UFS stack binds through PreLinkStartup but DME\_LINKSTARTUP returns UIC result 1 \(FAILURE\) while HCS reports DP; the SkipLinkStartup build drops to 900E in the UEFI stage, so the stack has not read UFS. boot\_a is on the safe fallback.
+- The record covers the boot/menu path and the kernel UFS bring-up. The latest hardware image is kerneltest10 \(boot 6eca5a74, kernel 5412ae9b, FD c482a4ca\); it completes all six RPMh BCM votes but still stops at NOP\_WR DBR 0x1 with no NOP\_DONE or timeout. The next test must add the cpu-ufs BCMs SH4/CN0 and the ACV enable mask; boot\_a can always be restored from the f42cf528 fallback.
 
 ### 下一步 {#configuration-next_action}
 
-- Keep .cache/firmware/live.dtb for every boot image build; add a safe halt before UfsExecNopCmds or implement the ufs-ddr interconnect vote, then re-test mountroot.
+- Implement the cpu-ufs BCM votes SH4/CN0 and the ACV enable mask, rebuild, and test the same NOP path.
+- Keep the f42cf528 fallback recoverable; record the next hardware result in docs/bring-up.md.
 
 ### 证据 {#configuration-evidence}
 
-- `source`: [Format 2 board description with the SM8250 SoC feed and the five components above.](https://github.com/chizuki67889/UniXNU-kebab/blob/7df8b4187aac166cac14b87197de35ec754cf4cf/board.toml)
-- `source`: [Thirteen areas with measured facts; python3 scripts/porting-record.py check --device ../UniXNU-kebab passes.](https://github.com/chizuki67889/UniXNU-kebab/blob/7df8b4187aac166cac14b87197de35ec754cf4cf/porting.toml)
-- `device`: [The UEFI-stack diagnostic image \(boot.img fda9930..., kernel 2d093b3c...\) and the normal UTRL image \(boot.img f40dfe76..., kernel 251b7a17...\) boot the UniXNU menu; selecting xnu ends at MARK\_231\_PRE / MARK\_PRE followed by a 900E crash port. The UEFI stack binding/read success is unconfirmed.](https://github.com/chizuki67889/UniXNU-kebab/blob/7df8b4187aac166cac14b87197de35ec754cf4cf/docs/bring-up.md)
+- `source`: [Format 2 board description with the SM8250 SoC feed and the five components above.](https://github.com/chizuki67889/UniXNU-kebab/blob/e2669db6b630ef6686c72620da44c5a3b3fa8231/board.toml)
+- `source`: [Thirteen areas with measured facts; python3 scripts/porting-record.py check --device ../UniXNU-kebab passes.](https://github.com/chizuki67889/UniXNU-kebab/blob/e2669db6b630ef6686c72620da44c5a3b3fa8231/porting.toml)
+- `device`: [The UEFI-stack diagnostic image \(boot.img fda9930..., kernel 2d093b3c...\) and the normal UTRL image \(boot.img f40dfe76..., kernel 251b7a17...\) boot the UniXNU menu; selecting xnu ends at MARK\_231\_PRE / MARK\_PRE followed by a 900E crash port. The UEFI stack binding/read success is unconfirmed.](https://github.com/chizuki67889/UniXNU-kebab/blob/e2669db6b630ef6686c72620da44c5a3b3fa8231/docs/bring-up.md)
   Command: <code>fastboot flash boot_a out/kebab/ipados-17.7.11-21H461/kebab/boot/boot.img; fastboot reboot</code>. Revision: `f2e686a985e3531c03a934f3cbe554223993e732`.
 
 ## 固件与启动 {#firmware}
@@ -138,6 +142,8 @@ OnePlus 8T \(KB2000\). Firmware, boot menu, payload and DarwinBoot are verified 
 - 2026-12-19 UEFI UFS stack: firmware fork 35b4ab2 adds QcomUfsDxe \(from GFander/kebab-UEFI\) and builds EDK2 UfsPassThruDxe/ScsiBusDxe/ScsiDiskDxe, with the failing vendor UFSDxe removed. FVMAIN.inf includes the stack; the menu boots, but the stack own bind/read success is unconfirmed and XNU still stops at MARK\_PRE -&gt; 900E.
 - 2026-12-20 sync and diagnostics: uefi-kebab b271003 merges Mu-Silicium upstream 08e225d and carries QcomUfsDxe SkipLinkStartup=TRUE plus \[KUFSERR\]/\[KUFSOK\] milestone prints in Resources/MuPatches/mu-basecore-kebab.patch. Hardware: the stack installs and binds through platform callback phase 2; DME\_LINKSTARTUP completes UCCS but returns UIC result 0x1 \(FAILURE\) while HCS reports DP; adopting the existing link drops to 900E in the UEFI stage. The menu still boots.
 - 2026-12-20: the docs/patches/mu-basecore-kebab.patch copy was refreshed from uefi-kebab b271003 so the reference in docs/patches/README.md matches the patch the build applies \(the copy had not been updated since 2026-12-14\).
+- 2026-12-22 sync and build: Mu-Silicium upstream 96d84de merged as uefi-kebab a707a02. The kebab DSC/FDF no longer build QcomUfsDxe or EDK2 UfsPassThruDxe/ScsiBusDxe/ScsiDiskDxe; QcomUfsDxe is source-only and vendor UFSDxe stays disabled. KebabUfsClockDxe maps 0x0e0/0x4e0 through bypass context banks. Resources/MuPatches/mu-basecore-kebab.patch was rebased to Mu\_Basecore e6a6ed8 and the UFS diagnostics were removed; the Event.c group-event hunk is upstream. The device feeds.toml overrides edk2 to e6a6ed8; after supplying libuuid headers locally for BaseTools, the firmware built as FD c482a4ca. That FD has not been re-flashed.
+- 2026-12-22 kerneltest9/kerneltest10 used firmware FD c482a4ca \(uefi-kebab a707a02\). The synced firmware reaches the kernel and lets all six RPMh BCM votes complete; the first UFS command still leaves DBR 0x1, so the remaining gap is in the kernel/interconnect/UFS data path, not the removed UEFI stack or the firmware PHY bring-up.
 
 ### 完成条件 {#firmware-completion}
 
@@ -145,21 +151,21 @@ OnePlus 8T \(KB2000\). Firmware, boot menu, payload and DarwinBoot are verified 
 
 ### 当前范围 {#firmware-limits}
 
-- USB is not brought up in the firmware; the only log transport is the panel. The UEFI UFS stack boots the menu, installs and binds but has not read UFS: it fails at link startup \(UIC result 1 with HCS DP\) and, with SkipLinkStartup=TRUE, drops to 900E in the UEFI stage.
+- USB is not brought up; the panel and firmware log ring are the only transports. The synced 2026-12-22 firmware \(FD c482a4ca\) is flashed with kerneltest10 and reaches the kernel; the RPMh votes complete, but the first UFS command still leaves DBR 0x1. The remaining work is the kernel/NoC/UFS data path, not the removed UEFI stack.
 
 ### 下一步 {#firmware-next_action}
 
-- Add a safe halt/trace before UfsExecNopCmds to capture the last \[KUFSOK\] milestone, or implement the ufs-ddr ICC/BCM vote; publish the firmware revision with the kernel.
+- Keep the synced firmware and Mu\_Basecore feed; support the kernel BCM/NoC investigation; re-verify the menu with the next full image if needed.
 
 ### 证据 {#firmware-evidence}
 
-- `device`: [UniXNU menu on the KB2000 panel listing the payload entry, keys working, full firmware and DarwinBoot log readable.](https://github.com/chizuki67889/UniXNU-kebab/blob/7df8b4187aac166cac14b87197de35ec754cf4cf/docs/bring-up.md)
+- `device`: [UniXNU menu on the KB2000 panel listing the payload entry, keys working, full firmware and DarwinBoot log readable.](https://github.com/chizuki67889/UniXNU-kebab/blob/e2669db6b630ef6686c72620da44c5a3b3fa8231/docs/bring-up.md)
   Command: <code>fastboot flash boot_a out/darwin-boot.img; fastboot reboot</code>. Revision: `97f6fea12dae49a1bbc30ccd22c098b82b97dbe4`.
-- `host`: [Firmware built with the rebased DarwinBoot patch and the staged live firmware FDT; SILICIUM\_UEFI.fd sha256 35b0360fea601c651cc040b585ccc951dbcc99698039e7f8d6e3581fe92ebfb3 \(boot.json fd\_sha256\).](https://github.com/chizuki67889/UniXNU-kebab/blob/7df8b4187aac166cac14b87197de35ec754cf4cf/docs/bring-up.md)
+- `host`: [Firmware built with the rebased DarwinBoot patch and the staged live firmware FDT; SILICIUM\_UEFI.fd sha256 35b0360fea601c651cc040b585ccc951dbcc99698039e7f8d6e3581fe92ebfb3 \(boot.json fd\_sha256\).](https://github.com/chizuki67889/UniXNU-kebab/blob/e2669db6b630ef6686c72620da44c5a3b3fa8231/docs/bring-up.md)
   Command: <code>scripts/package.sh --os 17 --uefi ../uefi-kebab</code>. Revision: `c161729e3340dc13790f8ad16160b56dd85d7622`.
-- `device`: [The firmware reached the UniXNU menu with the staged live firmware FDT \(sha256 8ba6ed34...\) and the xnu entry launched the kernel \(2d093b3c...\). The kernel reaches bsd\_init and vfs\_mountroot and loops on the UFS root \(KEBAB UFS: root unavailable: 22; bdswp open failed 19; cannot mount root error 19\); no panic is visible. Screenshot sha256 651f78c3....](https://github.com/chizuki67889/UniXNU-kebab/blob/7df8b4187aac166cac14b87197de35ec754cf4cf/docs/bring-up.md)
+- `device`: [The firmware reached the UniXNU menu with the staged live firmware FDT \(sha256 8ba6ed34...\) and the xnu entry launched the kernel \(2d093b3c...\). The kernel reaches bsd\_init and vfs\_mountroot and loops on the UFS root \(KEBAB UFS: root unavailable: 22; bdswp open failed 19; cannot mount root error 19\); no panic is visible. Screenshot sha256 651f78c3....](https://github.com/chizuki67889/UniXNU-kebab/blob/e2669db6b630ef6686c72620da44c5a3b3fa8231/docs/bring-up.md)
   Command: <code>fastboot flash boot_a out/kebab/ipados-17.7.11-21H461/kebab/boot/boot.img; fastboot reboot</code>. Revision: `c161729e3340dc13790f8ad16160b56dd85d7622`.
-- `device`: [Firmware 35b4ab2... adds QcomUfsDxe and EDK2 UfsPassThruDxe/ScsiBusDxe/ScsiDiskDxe and removes the vendor UFSDxe; FVMAIN contains the stack. The menu boots; XNU still stops at MARK\_PRE -&gt; 900E. The UEFI stack binding/read success is unconfirmed.](https://github.com/chizuki67889/UniXNU-kebab/blob/7df8b4187aac166cac14b87197de35ec754cf4cf/docs/bring-up.md)
+- `device`: [Firmware 35b4ab2... adds QcomUfsDxe and EDK2 UfsPassThruDxe/ScsiBusDxe/ScsiDiskDxe and removes the vendor UFSDxe; FVMAIN contains the stack. The menu boots; XNU still stops at MARK\_PRE -&gt; 900E. The UEFI stack binding/read success is unconfirmed.](https://github.com/chizuki67889/UniXNU-kebab/blob/e2669db6b630ef6686c72620da44c5a3b3fa8231/docs/bring-up.md)
   Command: <code>fastboot flash boot_a out/kebab/ipados-17.7.11-21H461/kebab/boot/boot.img; fastboot reboot</code>. Revision: `f2e686a985e3531c03a934f3cbe554223993e732`.
 
 ## CPU 与中断 {#cpu}
@@ -215,9 +221,9 @@ OnePlus 8T \(KB2000\). Firmware, boot menu, payload and DarwinBoot are verified 
 
 ### 证据 {#cpu-evidence}
 
-- `device`: [Reboot six seconds after the stage bars with the probe after the MMU enable; no reboot with the probe after \_machine\_conf, so the kernel reached \_machine\_startup and stopped inside it.](https://github.com/chizuki67889/UniXNU-kebab/blob/7df8b4187aac166cac14b87197de35ec754cf4cf/docs/bring-up.md)
+- `device`: [Reboot six seconds after the stage bars with the probe after the MMU enable; no reboot with the probe after \_machine\_conf, so the kernel reached \_machine\_startup and stopped inside it.](https://github.com/chizuki67889/UniXNU-kebab/blob/e2669db6b630ef6686c72620da44c5a3b3fa8231/docs/bring-up.md)
   Command: <code>flash the reset-probe image and observe the panel</code>. Revision: `97f6fea12dae49a1bbc30ccd22c098b82b97dbe4`.
-- `source`: [Resolves 32 call sites, verifies every original bl, places 80-byte stubs in \_\_TEXT\_EXEC padding and checks each branch.](https://github.com/chizuki67889/UniXNU-kebab/blob/7df8b4187aac166cac14b87197de35ec754cf4cf/scripts/patch-xnu-log-probe.py)
+- `source`: [Resolves 32 call sites, verifies every original bl, places 80-byte stubs in \_\_TEXT\_EXEC padding and checks each branch.](https://github.com/chizuki67889/UniXNU-kebab/blob/e2669db6b630ef6686c72620da44c5a3b3fa8231/scripts/patch-xnu-log-probe.py)
 
 ## 内存与 DMA {#memory}
 
@@ -264,7 +270,7 @@ OnePlus 8T \(KB2000\). Firmware, boot menu, payload and DarwinBoot are verified 
 
 ### 证据 {#memory-evidence}
 
-- `device`: [DarwinBoot reports the kernel at physical 0xC007C000 inside the 3 GiB window, and the kernel reaches the MMU enable.](https://github.com/chizuki67889/UniXNU-kebab/blob/7df8b4187aac166cac14b87197de35ec754cf4cf/docs/bring-up.md)
+- `device`: [DarwinBoot reports the kernel at physical 0xC007C000 inside the 3 GiB window, and the kernel reaches the MMU enable.](https://github.com/chizuki67889/UniXNU-kebab/blob/e2669db6b630ef6686c72620da44c5a3b3fa8231/docs/bring-up.md)
   Command: <code>flash the entry-probe image and read the DarwinBoot physical base line</code>. Revision: `97f6fea12dae49a1bbc30ccd22c098b82b97dbe4`.
 
 ## 存储与根卷 {#storage}
@@ -308,6 +314,12 @@ OnePlus 8T \(KB2000\). Firmware, boot menu, payload and DarwinBoot are verified 
 - 2026-12-19 UEFI-stack/normal-path test: the firmware fork EDK2 UFS stack and the normal XNU UTRL image \(251b7a17\) both still fail at the first doorbell, MARK\_PRE -&gt; 900E. The upstream-sync kernel \(2d093b3c\) had reached bsd\_init/vfs\_mountroot only when no doorbell was attempted. The UFS data path remains blocked; verify whether the UEFI stack binds before the ufs-ddr vote.
 - 2026-12-20 stop-after-firmware-log test: image fwlogstop-60a05d38-boot.img booted the menu and stopped after the firmware log. The log shows \[KUFSUFS\] steps 1-7, QcomUfsDxe install \(skipHce=1 skipLink=0\), platform callback phase 0, 1 and 2, then UfsControllerInit: Device Detection Fails, Status = Device Error and Ufs Host Controller Initialization Error, Status = Device Error; there is no phase 3 and no UFS read. QcomUfsDxe and UfsPassThruDxe bind, but the stack fails in UfsDeviceDetection before PostLinkStartup; \[KUFSPHY\] still reports pcs ready at 0 ms in the same boot. Photos: wifi\_drop/17977678161663616455581683118764.jpg \(sha256 673b9275...\), wifi\_drop/17977677664067675706794863698604.jpg \(sha256 149e7565...\).
 - 2026-12-20 UIC diagnostic test: image ufsdiag-42c156ba-boot.img \(FD ed4360ca\) printed \[KUFSERR\] UIC opcode 0x16 result 0x1 arg2 0x1 arg3 0x5 and DeviceDetection: linkstartup status Device Error. 0x16 is DME\_LINKSTARTUP; UCCS completes but UCMDARG2\[7:0\]=0x1 means UIC control command FAILURE, so EDK2 aborts before reading HCS/DP. The earlier note that DME\_LINKSTARTUP completes normally was based on UCCS only; UCMDARG2 was never checked. HCS still shows DP from KebabUfsClockDxe \(\[KUFSPHY\] hcs 10F\), so the link exists and the controller rejects a second startup. Photos: wifi\_drop/IMG\_20261220\_200527.jpg \(sha256 6e7dfbaa...\), IMG\_20261220\_200547.jpg \(13b1f7f9...\), IMG\_20261220\_200555.jpg \(169e971f...\). Follow-up: QcomUfsDxe SkipLinkStartup=TRUE and \[KUFSOK\] milestone prints in UfsPassThru.c/UfsPassThruHci.c, not yet flashed.
+- 2026-12-21 SMMU/clock/ICE: firmware and kernel map 0x0e0/0x4e0 through bypass context banks \(slots 2/3, banks 73/72; CBAR=0x10000, CBA2R=1, SCTLR=0\); SMMU IDR2=0x5111 \(36-bit\), gfsr and syndrome are zero. CFG2 0x30f1130f-&gt;0x30f113ff, AH8 0-&gt;0x3c, GCC branches 0x221/0x1, roots 0x2, ICE ctrl=0/bist=0/bypass=0x80000000.
+- 2026-12-21 doorbell: with the firmware SMMU-bank image kerneltest-d2010e3f the store retires \(MARK\_WR\), but DBR stays 0x1 and IS=0; kerneltest2 \(UEFI stack removed, DW7=0x01000000\), kerneltest3/6b \(kernel SMMU mapping, early before start lists\) and NOP-first kerneltest7b show the same. NOP first is not the differentiator.
+- Low-DMA diagnostic: kebab233a was parsed after the DMA allocation; after the parse fix kerneltest6 entered the 0x94000000 window and hit the device-mapped bzero/dc zva data abort. IDR2=0x5111 accepts the high kernel DMA address \(36-bit\); the low window is not needed.
+- 2026-12-21 RPMh BCM: the kernel maps cmd-db 0x80860000 \(magic 0x0c0330db\) and apps RSC drv-2 0x18220000, TCS offset 0xd00, and votes SN7/SN0/SH0/MC0/ACV/SN11 with value 0x60000000\|\(vote&lt;&lt;14\)\|vote. kerneltest8-bcm printed SN7 addr/levels then stalled at the TCS write; the code now selects an idle TCS0/TCS1, clears trigger then AMC enable in the U-Boot/Linux order and polls IRQ\_STATUS, but that build was cancelled before hardware test.
+- 2026-12-22 kerneltest10: TCS0 is the firmware's busy path \(ctrl 0x1010000, cmden 0x3\); TCS1 \(ctrl 0x10000, status 1, cmden 0\) is selected. With IRQ\_ENABLE left at 0x1, SN7/SN0/SH0/MC0/ACV/SN11 all completed \(done 1 cmdst 0x10101 status 1 irq 0 ctrl 0\). NOP still ends at NOP\_WR DBR 0x1 with no NOP\_DONE or timeout, so the first UFS descriptor fetch remains blocked.
+- 2026-12-22 path analysis: the live DTB's qcom,msm-bus,vectors-KBps has two paths matching Linux's ufs-ddr \(UFS master to EBI\) and cpu-ufs \(APSS to SLAVE\_UFS\_MEM\_CFG\). The kernel voted the ufs-ddr BCMs SN7/SN0/SH0/MC0/ACV plus SN11, but not the cpu-ufs BCMs SH4/CN0; ACV is an enable-mask BCM \(BIT\(3\)\) and should be sent as vote\_x=0, vote\_y=8, not max/max. This is the next difference to test.
 
 ### 完成条件 {#storage-completion}
 
@@ -315,22 +327,22 @@ OnePlus 8T \(KB2000\). Firmware, boot menu, payload and DarwinBoot are verified 
 
 ### 当前范围 {#storage-limits}
 
-- The host, PHY and link are up, but no UFS command has completed: the first doorbell descriptor fetch wedges the interconnect. The 2026-12-19 UEFI UFS stack and normal XNU UTRL path still end at MARK\_PRE -&gt; 900E. On 2026-12-20 the UEFI stack reached platform callback phase 2 and failed in UfsDeviceDetection because DME\_LINKSTARTUP returns UIC result 1 \(FAILURE\) while HCS reports DP \(the link is already up from firmware\). A build that sets SkipLinkStartup=TRUE and logs \[KUFSOK\] milestones dropped to 900E in the UEFI stage, so the stack has not read UFS; boot\_a is on the fallback image. The remaining kernel-side layer is the interconnect \(NoC/BCM\) bandwidth vote that upstream casts through RPMh.
+- The host, PHY and link are up. SMMU IDR2=0x5111 \(36-bit\), bypass context banks, CFG2/AH8, GCC and ICE all read as expected. The RPMh TCS1 sequence completes all six BCM votes \(cmdst 0x10101, status 1\), but the first NOP still ends at DBR 0x1 and the controller's next register read or descriptor fetch does not return. The ufs-ddr path BCMs plus SN11 were voted; the cpu-ufs BCMs SH4/CN0 and the ACV enable-mask encoding are still missing. Last flashed image: kerneltest10; fallback: f42cf528.
 
 ### 下一步 {#storage-next_action}
 
-- The UEFI stack now adopts the existing link; before another hardware attempt, add a halt/trace before UfsExecNopCmds to capture the last \[KUFSOK\] milestone safely, or implement the ufs-ddr ICC/BCM vote so the first UTRL doorbell can complete.
-- Then implement the ufs-ddr interconnect vote \(RPMh BCM\) so the UFS master DDR path is enabled, ring one TUR and read READ CAPACITY.
-- The 2026-12-19 upstream-sync image f42cf528... remains the safe fallback; the latest normal UFS image f40dfe76... still stops at MARK\_PRE -&gt; 900E.
+- Add SH4/CN0 and the ACV enable mask, rebuild, and repeat the NOP test.
+- If DBR still stays 1, investigate the post-doorbell controller read and the UTRD/UCD fetch path \(XPU/NoC/SMMU attributes\) rather than the BCM vote.
+- Keep the 2026-12-19 f42cf528 image as fallback; the last flashed image is kerneltest10.
 
 ### 证据 {#storage-evidence}
 
-- `source`: [Adds bsd/dev/kebab\_ufs.c, the bsd/conf/files entry and the rd=ufsroot0 hook in IOFindBSDRoot.](https://github.com/chizuki67889/UniXNU-kebab/blob/7df8b4187aac166cac14b87197de35ec754cf4cf/docs/patches/xnu-history/kebab-ufs-10063.patch)
-- `device`: [Early kernel log appears, but the last line is the btlog vm-tag warning and no bsd\_init/IOFindBSDRoot/KEBAB UFS marker appears.](https://github.com/chizuki67889/UniXNU-kebab/blob/7df8b4187aac166cac14b87197de35ec754cf4cf/docs/bring-up.md)
+- `source`: [Adds bsd/dev/kebab\_ufs.c, the bsd/conf/files entry and the rd=ufsroot0 hook in IOFindBSDRoot.](https://github.com/chizuki67889/UniXNU-kebab/blob/e2669db6b630ef6686c72620da44c5a3b3fa8231/docs/patches/xnu-history/kebab-ufs-10063.patch)
+- `device`: [Early kernel log appears, but the last line is the btlog vm-tag warning and no bsd\_init/IOFindBSDRoot/KEBAB UFS marker appears.](https://github.com/chizuki67889/UniXNU-kebab/blob/e2669db6b630ef6686c72620da44c5a3b3fa8231/docs/bring-up.md)
   Command: <code>flash the old-fw kernel with GIC/FB/bring-up and rd=ufsroot0</code>. Revision: `fab2f0f31aa13fa3a86579611c5df8b5e93c174a`.
-- `device`: [The source-built kernel reaches bsd\_init and vfs\_mountroot; the panel logs KEBAB UFS HCS 0x1cf, root unavailable: 22, bdswp: open failed 19 for dev 0x6000000 and cannot mount root, error = 19; the UFS root loop repeats without a visible panic.](https://github.com/chizuki67889/UniXNU-kebab/blob/7df8b4187aac166cac14b87197de35ec754cf4cf/docs/bring-up.md)
+- `device`: [The source-built kernel reaches bsd\_init and vfs\_mountroot; the panel logs KEBAB UFS HCS 0x1cf, root unavailable: 22, bdswp: open failed 19 for dev 0x6000000 and cannot mount root, error = 19; the UFS root loop repeats without a visible panic.](https://github.com/chizuki67889/UniXNU-kebab/blob/e2669db6b630ef6686c72620da44c5a3b3fa8231/docs/bring-up.md)
   Command: <code>fastboot flash boot_a out/kebab/ipados-17.7.11-21H461/kebab/boot/boot.img; fastboot reboot</code>. Revision: `c161729e3340dc13790f8ad16160b56dd85d7622`.
-- `device`: [Normal UTRL image 251b7a17 with the UEFI UFS stack still ends at MARK\_PRE -&gt; 900E; the source kernel reached bsd\_init/vfs\_mountroot only when no ring was attempted. UFS root remains unavailable.](https://github.com/chizuki67889/UniXNU-kebab/blob/7df8b4187aac166cac14b87197de35ec754cf4cf/docs/bring-up.md)
+- `device`: [Normal UTRL image 251b7a17 with the UEFI UFS stack still ends at MARK\_PRE -&gt; 900E; the source kernel reached bsd\_init/vfs\_mountroot only when no ring was attempted. UFS root remains unavailable.](https://github.com/chizuki67889/UniXNU-kebab/blob/e2669db6b630ef6686c72620da44c5a3b3fa8231/docs/bring-up.md)
   Command: <code>fastboot flash boot_a out/kebab/ipados-17.7.11-21H461/kebab/boot/boot.img; fastboot reboot</code>. Revision: `f2e686a985e3531c03a934f3cbe554223993e732`.
 
 ## 显示 {#display}
@@ -374,7 +386,7 @@ OnePlus 8T \(KB2000\). Firmware, boot menu, payload and DarwinBoot are verified 
 
 ### 证据 {#display-evidence}
 
-- `device`: [Menu, firmware log and DarwinBoot log render at 1080x2400 with correct geometry.](https://github.com/chizuki67889/UniXNU-kebab/blob/7df8b4187aac166cac14b87197de35ec754cf4cf/docs/bring-up.md)
+- `device`: [Menu, firmware log and DarwinBoot log render at 1080x2400 with correct geometry.](https://github.com/chizuki67889/UniXNU-kebab/blob/e2669db6b630ef6686c72620da44c5a3b3fa8231/docs/bring-up.md)
   Command: <code>boot the firmware and read the panel</code>. Revision: `97f6fea12dae49a1bbc30ccd22c098b82b97dbe4`.
 
 ## 输入 {#input}
@@ -412,7 +424,7 @@ OnePlus 8T \(KB2000\). Firmware, boot menu, payload and DarwinBoot are verified 
 
 ### 证据 {#input-evidence}
 
-- `device`: [Menu selection and confirmation work with the physical keys.](https://github.com/chizuki67889/UniXNU-kebab/blob/7df8b4187aac166cac14b87197de35ec754cf4cf/docs/bring-up.md)
+- `device`: [Menu selection and confirmation work with the physical keys.](https://github.com/chizuki67889/UniXNU-kebab/blob/e2669db6b630ef6686c72620da44c5a3b3fa8231/docs/bring-up.md)
   Command: <code>boot the firmware and press volume and power</code>. Revision: `97f6fea12dae49a1bbc30ccd22c098b82b97dbe4`.
 
 ## GPU {#gpu}
@@ -618,6 +630,8 @@ OnePlus 8T \(KB2000\). Firmware, boot menu, payload and DarwinBoot are verified 
 - 2026-12-20 upstream sync: the package workflow now pins UniXNU main f10b5e9... and uefi-kebab b271003...; docs/patches/unixnu-bootimg-dtb.patch is rebased to the new bootimg.py \(it applies cleanly\) and docs/patches/darwinboot-kebab.patch applies cleanly to the new DarwinBoot 28bf7ae pin. Component pins move to ArmCpu 13a27d44, ArmDTPlatform e8bd8d5, DarwinBoot 28bf7ae and XnuPrelink 53ff597; the local framework fork chizuki67889/UniXNU is at 389c87d.
 - 2026-12-20 post-sync build: scripts/package.sh --check passed \(3 XNU patches\) and a full native build analysis/build-sync-20261220.log \(exit 0\) produced analysis/sync-7b1f10a7-boot.img \(boot 7b1f10a7, firmware FD 0d936747, payload a117ffa1\); kernel.macho stayed ef7154c3, so the component bumps did not change the linked kernel. Not flashed.
 - 2026-12-20: docs/patches/mu-basecore-kebab.patch was refreshed to match Resources/MuPatches/mu-basecore-kebab.patch at uefi-kebab b271003 \(adds the \[KUFSERR\]/\[KUFSOK\] UFS diagnostics to the historical copy\).
+- 2026-12-21/22 kernel and packaging: the workflow pins upstream UniXNU 484b8a6 and uefi-kebab a707a02; framework fork 745b26d; the edk2 feed is overridden to e6a6ed8. The XNU patches now carry SMMU bypass mapping, CFG2/AH8, NOP-first and the RPMh BCM vote. Firmware FD c482a4ca built. Images: kerneltest2 bbc75fd3, kerneltest3 17acc171, kerneltest4 ccd4713d, kerneltest5 f6cf30fa, kerneltest5b a2019937 \(kebab233a ineffective before the parse fix\), kerneltest6 dee0e434 \(low-DMA bzero panic\), kerneltest6b 79b3cafb, kerneltest7b-val ab3c4e07 \(NOP-first\), kerneltest8-bcm 2ec74189 \(first BCM attempt\). The 2026-12-22 build of the safer BCM kernel was cancelled before completion.
+- 2026-12-22 kerneltest9 \(boot 1f084cca, kernel 7dc66c26, FD c482a4ca\) set IRQ\_ENABLE to 0x7 and stalled after the BCM prectrl; kerneltest10 \(boot 6eca5a74, kernel 5412ae9b, FD c482a4ca\) leaves IRQ\_ENABLE at 0x1 and completes all six BCM votes \(cmdst 0x10101, status 1\) but still stops at NOP\_WR DBR 0x1 with no line below. The no-IRQ TCS/poll patch is the change carried by this commit; the next patch will add SH4/CN0 and the ACV enable mask.
 
 ### 完成条件 {#packaging-completion}
 
@@ -625,22 +639,22 @@ OnePlus 8T \(KB2000\). Firmware, boot menu, payload and DarwinBoot are verified 
 
 ### 当前范围 {#packaging-limits}
 
-- The format-2 boot image reaches the UniXNU menu with the handset live device tree as the boot image firmware FDT. The upstream-sync kernel \(2d093b3c\) reached bsd\_init/vfs\_mountroot when no doorbell was attempted; the current normal UTRL image \(251b7a17\) still ends at KEBAB UFS: MARK\_PRE ringing slot 0 -&gt; 900E. On 2026-12-20 the UEFI stack binds through PreLinkStartup but DME\_LINKSTARTUP returns UIC result 1 while HCS reports DP; the SkipLinkStartup build drops to 900E in the UEFI stage. The stack has not read UFS. boot\_a is on the fallback. The manual package workflow needs the proprietary live.dtb in .cache/firmware; it is not in the repository.
+- The format-2 boot image reaches the UniXNU menu with the handset live firmware FDT. The latest hardware image is kerneltest10 \(boot 6eca5a74, kernel 5412ae9b, FD c482a4ca\), which completes all six RPMh BCM votes but still leaves NOP\_WR DBR 0x1; the next code change adds SH4/CN0 and the ACV enable mask. The package workflow pins upstream UniXNU 484b8a6 and uefi-kebab a707a02 and needs .cache/firmware/live.dtb.
 
 ### 下一步 {#packaging-next_action}
 
-- Keep the framework/firmware pins updated; the next hardware step is a safe halt before UfsExecNopCmds or the ufs-ddr interconnect vote.
+- Implement and test the cpu-ufs BCM set \(SH4/CN0\) and ACV enable-mask encoding; then continue the UFS data path.
 
 ### 证据 {#packaging-evidence}
 
-- `device`: [The image boots to the menu, the payload volume mounts and the kernel entry bar appears after the DarwinBoot hand-off.](https://github.com/chizuki67889/UniXNU-kebab/blob/7df8b4187aac166cac14b87197de35ec754cf4cf/docs/bring-up.md)
+- `device`: [The image boots to the menu, the payload volume mounts and the kernel entry bar appears after the DarwinBoot hand-off.](https://github.com/chizuki67889/UniXNU-kebab/blob/e2669db6b630ef6686c72620da44c5a3b3fa8231/docs/bring-up.md)
   Command: <code>fastboot flash boot_a out/probe-final-boot.img; fastboot reboot</code>. Revision: `97f6fea12dae49a1bbc30ccd22c098b82b97dbe4`.
-- `source`: [Firmware preflight: applies docs/patches/darwinboot-kebab.patch to the DarwinBoot component \(idempotent\); the payload no longer needs a preflight, it is the boot image Android ramdisk.](https://github.com/chizuki67889/UniXNU-kebab/blob/7df8b4187aac166cac14b87197de35ec754cf4cf/scripts/kebab-firmware-preflight.py)
-- `host`: [Build completed with upstream UniXNU d85c45e8 and uefi-kebab fe6fb2bf: kernel.macho 2d093b3c... \(46,956,544 B\), payload.img 812bb10c... \(67,108,864 B\), boot.img f42cf528... \(10,326,016 B; firmware FDT 8ba6ed34..., FD 35b0360f...\).](https://github.com/chizuki67889/UniXNU-kebab/blob/7df8b4187aac166cac14b87197de35ec754cf4cf/docs/bring-up.md)
+- `source`: [Firmware preflight: applies docs/patches/darwinboot-kebab.patch to the DarwinBoot component \(idempotent\); the payload no longer needs a preflight, it is the boot image Android ramdisk.](https://github.com/chizuki67889/UniXNU-kebab/blob/e2669db6b630ef6686c72620da44c5a3b3fa8231/scripts/kebab-firmware-preflight.py)
+- `host`: [Build completed with upstream UniXNU d85c45e8 and uefi-kebab fe6fb2bf: kernel.macho 2d093b3c... \(46,956,544 B\), payload.img 812bb10c... \(67,108,864 B\), boot.img f42cf528... \(10,326,016 B; firmware FDT 8ba6ed34..., FD 35b0360f...\).](https://github.com/chizuki67889/UniXNU-kebab/blob/e2669db6b630ef6686c72620da44c5a3b3fa8231/docs/bring-up.md)
   Command: <code>scripts/package.sh --os 17 --uefi ../uefi-kebab</code>. Revision: `c161729e3340dc13790f8ad16160b56dd85d7622`.
-- `device`: [The KB2000 booted the 2026-12-19 build \(boot.img sha256 f42cf528..., kernel 2d093b3c...\) to the UniXNU menu; selecting the xnu entry started the kernel with the format-2 ADT. The kernel reaches bsd\_init and vfs\_mountroot and loops on the UFS root: KEBAB UFS: root unavailable: 22, bdswp: open failed 19 for dev 0x6000000, vfs\_mountroot: can't setup bdevp, cannot mount root, error = 19. No panic is visible. Screenshot sha256 651f78c3....](https://github.com/chizuki67889/UniXNU-kebab/blob/7df8b4187aac166cac14b87197de35ec754cf4cf/docs/bring-up.md)
+- `device`: [The KB2000 booted the 2026-12-19 build \(boot.img sha256 f42cf528..., kernel 2d093b3c...\) to the UniXNU menu; selecting the xnu entry started the kernel with the format-2 ADT. The kernel reaches bsd\_init and vfs\_mountroot and loops on the UFS root: KEBAB UFS: root unavailable: 22, bdswp: open failed 19 for dev 0x6000000, vfs\_mountroot: can't setup bdevp, cannot mount root, error = 19. No panic is visible. Screenshot sha256 651f78c3....](https://github.com/chizuki67889/UniXNU-kebab/blob/e2669db6b630ef6686c72620da44c5a3b3fa8231/docs/bring-up.md)
   Command: <code>fastboot flash boot_a out/kebab/ipados-17.7.11-21H461/kebab/boot/boot.img; fastboot reboot</code>. Revision: `c161729e3340dc13790f8ad16160b56dd85d7622`.
-- `device`: [Images fda9930... \(kernel 2d093b3c, diagnostic flags\) and f40dfe76... \(kernel 251b7a17, normal UTRL args\) boot the menu and reach XNU; both end at the first doorbell, MARK\_PRE -&gt; 900E. The UEFI stack does not unblock the first doorbell.](https://github.com/chizuki67889/UniXNU-kebab/blob/7df8b4187aac166cac14b87197de35ec754cf4cf/docs/bring-up.md)
+- `device`: [Images fda9930... \(kernel 2d093b3c, diagnostic flags\) and f40dfe76... \(kernel 251b7a17, normal UTRL args\) boot the menu and reach XNU; both end at the first doorbell, MARK\_PRE -&gt; 900E. The UEFI stack does not unblock the first doorbell.](https://github.com/chizuki67889/UniXNU-kebab/blob/e2669db6b630ef6686c72620da44c5a3b3fa8231/docs/bring-up.md)
   Command: <code>fastboot flash boot_a out/kebab/ipados-17.7.11-21H461/kebab/boot/boot.img; fastboot reboot</code>. Revision: `f2e686a985e3531c03a934f3cbe554223993e732`.
 
 ## 诊断 {#diagnostics}
@@ -712,6 +726,8 @@ OnePlus 8T \(KB2000\). Firmware, boot menu, payload and DarwinBoot are verified 
 - 2026-12-19: docs/patches/darwinboot-kebab.patch was rebased for upstream DarwinBoot f4fda813 \(GetMap 16 retries are upstream; the DRAM preference and ExitBootServices 16 retries remain\). The panel log, firmware log ring, USB recorder and checkpoint-ring channels are unchanged; the boot image firmware FDT is now staged from .cache/firmware/live.dtb.
 - 2026-12-20: kebabfwlogstop=1 was built and tested: it dumps the firmware ring, reprints lines containing ufs/UFS as FWU\| and halts before the host reset; the UEFI patch adds \[KUFSERR\] \(UIC UCRDY/UCCS wait, UIC result/arg2/arg3, HCS/IS/DP\) and \[KUFSOK\] milestones \(controller init, NOP IN, device init, LUN mask, ExtScsiPassThru installed\). The panel log and firmware ring remain the only transports; the SkipLinkStartup build crashed to 900E before the kernel could print the ring. docs/patches/darwinboot-kebab.patch applies to DarwinBoot 28bf7ae and docs/patches/unixnu-bootimg-dtb.patch is rebased to upstream main f10b5e9.
 - 2026-12-20: the docs/patches/mu-basecore-kebab.patch copy was refreshed to the uefi-kebab b271003 patch that the build applies, so the \[KUFSERR\]/\[KUFSOK\] diagnostic messages described here are visible in the device reference copy too.
+- 2026-12-21/22 diagnostics: the kernel logs SMMU IDR2/SMR/S2CR/CBAR/CBA2R/SCTLR, global fault registers after the doorbell, CFG2/AH8, GCC branches, ICE bypass, NOP\_PRE/NOP\_WR/NOP\_DONE, and RPMh cmd-db/RSC/TCS lines. The SMMU fault read after MARK\_C showed gfsr=0; the first BCM log stopped after SN7 addr/levels before the vote line, with TCS control 0x01000000. kebab233a was parsed after allocation; after the fix the device-mapped window hit bzero/dc zva. The UEFI stack is removed, so its \[KUFSOK\]/\[KUFSERR\] prints no longer run.
+- 2026-12-22 kerneltest9 vs kerneltest10 isolated the TCS hang: setting IRQ\_ENABLE to 0x7 made the BCM vote stall after prectrl; leaving it at 0x1, polling CMD\_STATUS/TCS idle, and printing armed/triggering/triggered let all six votes complete. The NOP still leaves DBR 0x1, and no NOP\_DONE or timeout line appears \(operator-confirmed\); the console is the only evidence beyond USB silence.
 
 ### 完成条件 {#diagnostics-completion}
 
@@ -719,15 +735,15 @@ OnePlus 8T \(KB2000\). Firmware, boot menu, payload and DarwinBoot are verified 
 
 ### 当前范围 {#diagnostics-limits}
 
-- The panel and the 256 KiB firmware log ring are the only log transports; the firmware ring is reset each boot and a UEFI-stage 900E prevents the kernel from dumping it. USB only reports the crash port \(05c6:900e\).
+- The panel and 256 KiB firmware ring are the only log transports; USB only reports 05c6:900e. The UEFI stack is removed. The RPMh BCM votes now complete and log armed/triggering/triggered/done; the first UFS command still ends at NOP\_WR DBR 0x1 with no NOP\_DONE or timeout \(operator-confirmed\).
 
 ### 下一步 {#diagnostics-next_action}
 
-- Make the UEFI UFS progress survive an edge case: halt and photograph after controller init before UfsExecNopCmds, or persist \[KUFSOK\] milestones where the next boot can read them; then read the firmware ring for the link/clock diagnostics.
+- Add the missing BCMs and ACV mask and repeat; if DBR stays 1, instrument the first post-doorbell controller read and the descriptor/XPU state.
 
 ### 证据 {#diagnostics-evidence}
 
-- `device`: [Seventeen exit-boot-services notifications, a hung notification phase and a passing hand-off after skipping them; kernel entry, MMU enable and \_machine\_startup all confirmed by bars and timed resets.](https://github.com/chizuki67889/UniXNU-kebab/blob/7df8b4187aac166cac14b87197de35ec754cf4cf/docs/bring-up.md)
+- `device`: [Seventeen exit-boot-services notifications, a hung notification phase and a passing hand-off after skipping them; kernel entry, MMU enable and \_machine\_startup all confirmed by bars and timed resets.](https://github.com/chizuki67889/UniXNU-kebab/blob/e2669db6b630ef6686c72620da44c5a3b3fa8231/docs/bring-up.md)
   Command: <code>flash each bisect image and photograph the panel</code>. Revision: `97f6fea12dae49a1bbc30ccd22c098b82b97dbe4`.
 
 ## cellular {#cellular}
@@ -754,6 +770,7 @@ OnePlus 8T \(KB2000\). Firmware, boot menu, payload and DarwinBoot are verified 
 - Cellular is outside the current scope: the port has not reached the baseband, so the modem stays in the state the bootloader leaves it in
 - 2026-12-19: board.toml and proprietary-files.txt changed in the upstream sync and firmware FDT move \(the live DTB cache is now a build input\); no modem, firmware or driver state changed, and cellular stays planned.
 - 2026-12-20: board.toml gained the kebabfwlogstop diagnostic boot argument and docs/bring-up.md the UFS firmware-log evidence; no modem component, firmware partition, QMI/QRTR transport or SIM input changed, and cellular stays planned.
+- 2026-12-22: board.toml, feeds.toml and unixnu.lock changed for the upstream sync and the kernel UFS boot args \(kebabgcc=1, kebabbcm=1\); no modem component, firmware partition, QMI/QRTR transport or SIM input changed, and cellular stays planned.
 
 ### 完成条件 {#cellular-completion}
 
@@ -769,6 +786,6 @@ OnePlus 8T \(KB2000\). Firmware, boot menu, payload and DarwinBoot are verified 
 
 ### 证据 {#cellular-evidence}
 
-- `source`: [The 2026-12-19 board.toml boot-argument change enables the normal UFS test and firmware-log scan; no modem, firmware or QMI/QRTR input changes, so cellular stays planned.](https://github.com/chizuki67889/UniXNU-kebab/blob/7df8b4187aac166cac14b87197de35ec754cf4cf/docs/bring-up.md)
+- `source`: [The 2026-12-19 board.toml boot-argument change enables the normal UFS test and firmware-log scan; no modem, firmware or QMI/QRTR input changes, so cellular stays planned.](https://github.com/chizuki67889/UniXNU-kebab/blob/e2669db6b630ef6686c72620da44c5a3b3fa8231/docs/bring-up.md)
 
 </div>

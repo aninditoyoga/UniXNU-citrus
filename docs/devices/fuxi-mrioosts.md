@@ -6,7 +6,7 @@
 
 Xiaomi 13 \(fuxi, SM8550\) running iPhone 17 \(V57AP\) iOS 27.0.1 \(24A446\) arm64e. Hardware-verified through 8 GiB RAM handoff, 140 GiB UFS unixnu OS/SystemOS + 119 GiB \(128 GB\) persistent APFS Data, 24 MHz virtual timebase, Adreno 740 Metal + DPU 9.0 60 Hz OLED direct scanout + backlight dimming, ST FTM5 multi-touch + native IOHIDEventService buttons + PM8550B LRA haptics, ADSP dual CS35L41 speakers + WCD9385 AMIC1 mic recording + V57AP VirtualAudio, WCN7850 Wi-Fi, QCA Bluetooth, single-cell battery telemetry, native Apple USB Device mode, AppSync, and Apple ID compat.
 
-Source record: [porting.toml](https://github.com/Mrioosts/UniXNU-fuxi/blob/3aa9b0a7263c904a2732ed23ff924c217f0c5847/porting.toml), `3aa9b0a7263c904a2732ed23ff924c217f0c5847`.
+Source record: [porting.toml](https://github.com/Mrioosts/UniXNU-fuxi/blob/b75f94d1d8b0dda71c767cab385fcec691348b79/porting.toml), `b75f94d1d8b0dda71c767cab385fcec691348b79`.
 
 This page is generated from the device record.
 
@@ -158,11 +158,11 @@ Components: `ArmDTPlatform`, `ArmCpu`, `SoftwareAES`, `XnuPrelink`, `DarwinBoot`
 
 ### Current limits {#configuration-limits}
 
-- Camera, hardware video decode/YCbCr presentation, and full system suspend/resume remain unimplemented; iPhone Storage breakdown awaits SpaceAttribution/clone-mapping APFS support.
+- Rear camera live capture, NativeAdrenoMetal YCbCr/hardware video decode, cellular baseband, and deep system suspend/resume remain in progress; iPhone Storage breakdown awaits SpaceAttribution/clone-mapping APFS support.
 
 ### Next action {#configuration-next_action}
 
-- Begin front camera bring-up \(sensor/CCI/CSID/ISP + V57AP camera stack\), followed by video decode/YCbCr rendering and suspend/resume.
+- Debug rear camera live preview, advance NativeAdrenoMetal/YCbCr video rendering and QcomIris decode, and evaluate SM8550 MPSS cellular baseband bring-up.
 
 ### Evidence {#configuration-evidence}
 
@@ -209,7 +209,7 @@ Components: `ArmDTPlatform`, `ArmCpu`, `SoftwareAES`, `XnuPrelink`, `DarwinBoot`
 
 ### Evidence {#firmware-evidence}
 
-- `device`: [Pre-root read-only preflight: stock ABL bootconfig reported orange/unlocked; secondary UEFI VerifiedBoot protocol lookup returned EFI\_NOT\_FOUND. Android recovered.](https://github.com/Mrioosts/UniXNU-fuxi/blob/3aa9b0a7263c904a2732ed23ff924c217f0c5847/evidence/fuxi-abl-verified-boot.json)
+- `device`: [Pre-root read-only preflight: stock ABL bootconfig reported orange/unlocked; secondary UEFI VerifiedBoot protocol lookup returned EFI\_NOT\_FOUND. Android recovered.](https://github.com/Mrioosts/UniXNU-fuxi/blob/b75f94d1d8b0dda71c767cab385fcec691348b79/evidence/fuxi-abl-verified-boot.json)
   Command: <code>fastboot boot preflight.img</code>. Revision: `b303410c8e401fc9419ae65a024356ed09a438ef`.
 
 ## CPU and interrupts {#cpu}
@@ -242,6 +242,7 @@ Components: `ArmDTPlatform`, `ArmCpu`, `SoftwareAES`, `XnuPrelink`, `DarwinBoot`
 - Synced UniXNU-sheng PR \#177 CPU/Prime-X3/thermal governor policy into package/CpuFreqProbe.cpp: added native\_adreno\_submit\_count\(\) framing hook, ACK-aligned E-first shedding and d0/d1 LMh caps \(ThermalPolicy.h\), VDD\_APC1 shared-rail multi-Gold turbo block, fixed Stage-1 0xBFu A710 Gold WFI parking via sched\_perfcontrol\_update\_recommended\_cores\(\), and Prime 160 ms framing down-hold while retaining fuxi's 75 C handheld boost default, display-off capping, L3 tier scaling, and touch-wake assert\_wait\_timeout.
 - Aligned CpuFreqProbe.cpp boostAdmitted\(\) DDR mem-thermal gate from 90 C to 85 C to match Xiaomi 13 handheld ThermalPolicy.h.
 - Fixed idle/light-UI overheating observed on fb51eee \(4.9 h soak at 86%-&gt;15% battery, 38 C battery pack, -300..-2015 mA\): 60 Hz compositor/spinner redraws held framing=true continuously and pinned Prime X3 at 2957 MHz \(at 4% util\), Gold d1 at \~1461 MHz, L3 at 1804 MHz, LPDDR5X+ACV at Tier 2 \(s1, never scaled down\), and 125 Hz fastPoll. Added sheng\_cpufreq\_heavy\_framing\(\) and sheng\_cpufreq\_mem\_tier\(\) in ThermalPolicy.h so light 60 Hz UI relaxes X3/L3/DDR to min OPP/Tier 0, lowered default touch boost to 200 ms @ 75% floor \(boostMaxC=68 C, mem\_mc gate 80 C\), raised quietNs threshold to 30%, and halved memDownNs hysteresis to 480 ms.
+- Added one-shot per-CPU MIDR\_EL1/MPIDR\_EL1/ID\_AA64MMFR&\#123;0,1,2&\#125;\_EL1 TGran16 hardware probe thread \(fuxiTgran16ProbeThread\) in package/CpuFreqProbe.cpp to verify Stage-1/Stage-2 16 KiB granule support across all 8 SM8550 cores.
 
 ### Completion criteria {#cpu-completion}
 
@@ -499,11 +500,11 @@ Components: `QcomGeniSpi`.
 
 ### Current limits {#input-limits}
 
-- ST FTM5 10-finger multi-touch, native IOHIDEventService power/volume buttons, and PM8550B HAP525\_HV LRA haptics are hardware-verified; FIFO waveform haptic streaming polish remains optional.
+- ST FTM5 10-finger multi-touch, native Tap-to-Wake, native IOHIDEventService power/volume buttons, and PM8550B HAP525\_HV LRA haptics are hardware-verified; FIFO waveform haptic streaming polish remains optional.
 
 ### Next action {#input-next_action}
 
-- Optionally tune PM8550B FIFO waveform playback and SDAM F0 calibration after camera bring-up.
+- Optionally tune PM8550B FIFO waveform playback and SDAM F0 calibration after rear camera and GPU/video milestones.
 
 ### Evidence {#input-evidence}
 
@@ -637,6 +638,7 @@ Components: `Ath12kWifi`, `QcaBluetooth`.
 - Hardware-verified dae7bcc \(boot.img sha256 4c2c557b...\) on Xiaomi 13: WCN7850 Bluetooth \(QcaBluetooth UART14 + BlueTool + patched arm64e bluetoothd + QcaBTType0.dylib\) works on first boot.
 - Extended scripts/build-wifi-userspace.py \(ios27\) to compile, 4K-sign with diagnostic entitlements, and register org.unixnu.fuxi.logdump \(/usr/libexec/fuxi-logdump\) into the merged launchd cache and owner trust cache.
 - Shrank static native\_wifi\_text\[512\]\[112\] and native\_wifi\_note\[128\]\[112\] rings in package/WifiProbe.cpp to \[16\]\[112\] \(saving 66.5 KiB of kernel \_\_DATA; fuxi prints notes directly to serial\) so native \_\_DATA fits below V57AP's first retained kext after merging PR \#2 \(QcomIris\).
+- Added en0 BPF tap \(c000fde\), APPLE80211\_IOC\_RSSI\_BOUNDS ioctl 106 for wifid Auto-Join + idle passive scan coalescing \(3aa9b0a\), and Apple80211FilterMonitoringEvent ioctl 564 \(bf4b597\) so WiFiDeviceScheduleWithRunLoop completes SCDynamicStore IPv4/primary registration instead of disassociating every 60s; restored WifiProbe.cpp request log cap to 40.
 
 ### Completion criteria {#network-completion}
 
@@ -644,11 +646,11 @@ Components: `Ath12kWifi`, `QcaBluetooth`.
 
 ### Current limits {#network-limits}
 
-- WCN7850 Wi-Fi \(PCIe0/MHI/Ath12kWifi\) and QCA Bluetooth are hardware-verified; low-power sleep-resume Wi-Fi/BT handoff awaits full system suspend.
+- WCN7850 Wi-Fi \(BPF tap, Auto-Join, ioctl 564\) and QCA Bluetooth are integrated; low-power sleep-resume Wi-Fi/BT handoff awaits full system suspend.
 
 ### Next action {#network-next_action}
 
-- Integrate Wi-Fi and Bluetooth suspend/resume hooks once platform sleep is implemented.
+- Hardware-verify bf4b597 Wi-Fi Auto-Join 60s stability on Xiaomi 13, then integrate suspend/resume hooks once platform sleep is implemented.
 
 ### Evidence {#network-evidence}
 
@@ -780,11 +782,11 @@ Collect evidence using the next action.
 
 ### Current limits {#power-limits}
 
-- RPMh rail votes, TSENS v2 thermal monitoring, EPSS CPU/L3/DDR + GPU DCVS, and single-cell ADSP battery telemetry are hardware-verified; deep system suspend/resume remains unimplemented.
+- RPMh rail votes, TSENS v2 thermal monitoring, EPSS CPU/L3/DDR + GPU DCVS, Auto-Lock, single-cell ADSP battery telemetry, and 67W MiPPS fast charging are hardware-verified; deep system suspend/resume remains unimplemented.
 
 ### Next action {#power-next_action}
 
-- Implement platform sleep/resume power-domain handoff once core peripherals \(including camera\) are brought up.
+- Implement platform sleep/resume power-domain handoff once rear camera and GPU/video milestones are complete.
 
 ### Evidence {#power-evidence}
 
@@ -884,6 +886,8 @@ Collect evidence using the next action.
 - Hardware-tested 43a73d1 \(fuxi-usb-debug-43a73d1.log: familycircled fetched setup/familykit/getFamilyDetails HTTP 200 Success, clearing Settings Family Sharing unavailable\) and fixed four log-verified issues: \(1\) added /appleaccountd and /Family.app/Family to fuxi\_compat\_suffixes\[\] in patches/xnu/fuxi-appleid-compat-inject.patch \(appleaccountd\[150\] missed full-path injection on iOS 27, causing Trusted Devices 401 / AADeviceListError 9 / 1006\); \(2\) extended fuxi\_host\_is\_icloud\(\) in package/FuxiAppleID.mm to match icloud.com.cn / .icloud.com.cn \(fixing cloudd gateway.icloud.com.cn empty X-Mme-Device-Id / CKInternalErrorDomain 2011\), added Family role, enabled kRoleAbsinthe in akd, and hooked AKAbsintheSigner signatureForURLRequest: / signatureForURLRequest:completionHandler: via fuxi-sapd \(eliminating akd NACInit -42184 during com.apple.family loading\); \(3\) restored the 5 required IOPower SMC keys in package/fuxi-absinthe-nac.c \(with deterministic state.json derivation in package/fuxi-sapd.mm\) after AOSKit NACInit returned -44006 under default FUXI\_NAC\_FLAG\_NO\_SMC.
 - Hardware-verified 9c3ce9e \(fuxi-usb-debug-9c3ce9e.log: Settings Trusted Device List restored, appleaccountd setup/account/getPhoto HTTP 200 155 KB, cloudd gateway.icloud.com.cn err=F 25 KB, AKAbsintheSigner + fuxi-sapd NAC signed type=0x02 with zero -44006/-42184\) and closed remaining missed AuthKit/AppleAccount/RemoteUI hooks in package/FuxiAppleID.mm: hooked AADeviceProvisioningSession real selectors \(addProvisioningInfoToURLRequest:sendEmptyValues:, addProvisioningInfoToAARequest:, addProvisioningInfoToAARequest:withFallback:, provisionDeviceWithData:, synchronizeProvisioningWithData:, eraseProvisioning; fixing familycircled ADIOTPRequest -45070 and Family adid calls\), AKAppleIDServerResourceLoadDelegate \(signRequest:, signRequest:withCompletionHandler:, signRequestWithCommonHeaders:\) and RUIHTTPRequest \(loadRequest:, \_loadRequestMain:\) for Family setup/family/v2/ios/initiateFamily 401, NSURLSession/\_\_NSURLSessionLocal uploadTaskWithRequest:fromData: variants, and AKURLSession \(beginDataTaskWithRequest:, beginAuthenticationDataTaskWithRequest:\) with expanded fuxi\_host\_is\_gsa\(\) \(idms\*.apple.com, appleid.apple.com, auth.apple.com, gsa.icloud.com, /liveness, /checkin\).
 - Fixed Objective-C++ block ternary compile error \(\`cb ? wrapped : nil\`\) in package/FuxiAppleID.mm:1236 by passing wrapped directly to gOrigAkSrlSignReqComp.
+- Removed superseded local Windows Absinthe relay scratch files and stale out/absinthe-relay-win reuse path from scripts/fetch-aoskit.py now that fuxi-sapd handles on-device Unicorn x86-64 signing.
+- Fixed every-boot LaunchServices \(.csstore\) rebuild without breaking SpringBoard across reboots: updated patches/xnu/fuxi-bindfs-vol-uuid.patch so boot bindfs mounts receive a deterministic f\_fsid \(FNV-1a32 of \(f\_mntonname, f\_mntfromname\) in minor 0x100000..0x1fffff with vfs\_getvfs collision probing\) and a unique deterministic RFC 4122 v5 ATTR\_VOL\_UUID \(sharing one derived Preboot UUID across /private/preboot and /private/preboot/Cryptexes/\* without colliding with APFS Data/OS UUIDs\), and updated native\_ls\_store\_drop\(\) in patches/xnu/fuxi-staged-apps-union.patch to drop stale stores once per schema generation via /private/var/ngpu/ls-store-v2 \(with ls-drop=1 boot-arg override\).
 
 ### Completion criteria {#packaging-completion}
 
@@ -891,11 +895,11 @@ Collect evidence using the next action.
 
 ### Current limits {#packaging-limits}
 
-- Board-staged Adreno740 patch patches/adreno740/cpu-table-replay.patch remains applied at build time until upstreamed.
+- Board-staged Adreno740 patch patches/adreno740/cpu-table-replay.patch remains applied at build time until upstreamed; on-device iCloud sync and APNs push notifications remain pending.
 
 ### Next action {#packaging-next_action}
 
-- Build and hardware-verify the 8 GiB RAM + 119 GiB \(128 GB\) persistent Data release.
+- Keep macos-26 CI builds green and hardware-verify bf4b597 Wi-Fi stability before starting the next subsystem milestone \(GPU / Baseband / rear camera\).
 
 ### Evidence {#packaging-evidence}
 
@@ -1025,6 +1029,9 @@ Collect evidence using the next action.
 - Re-enabled com.apple.familycircled in package/BootWatchdogPolicy.c \(fixing Settings Family Sharing unavailable / com.apple.familycircle.agent XPC error 3: No such process\), added familycircled/cdpd/cloudd to package/fuxi-logdump.m kDefaultProcesses, and added FUXI\_NAC\_FLAG\_NO\_SMC assertion to package/tests/absinthe\_nac\_host.c.
 - Added Family, translationd, and mobileassetd to package/fuxi-logdump.m kDefaultProcesses and updated package/tests/absinthe\_nac\_host.c to assert default SMC keys enabled \(flags &amp; FUXI\_NAC\_FLAG\_NO\_SMC == 0\) required by AOSKit NACInit.
 - Added NativeAdrenoMetalPlugin.dylib to package/fuxi-logdump.m kDefaultProcesses so SpringBoard/backboardd plugin diagnostics appear in FXLOG, and wired ASan+UBSan host test suites package/tests/fuxi\_flash\_host.c and package/tests/fuxi\_ttw\_host.c into scripts/pre-push-check.py.
+- Extended scripts/pre-push-check.py printf/IOLog specifier audit recursively across package/ \(including package/gnss/\) and deduplicated package/fuxi-logdump.m urgent keywords.
+- Logged \[fuxi-tgran16\] per-core ID\_AA64MMFR0\_EL1 TGran16 report once after armcpu\_cpu\_init\_completed \(and repeated at +25s/+65s under qcom-usb-debug=1\) in package/CpuFreqProbe.cpp.
+- Added ASan/UBSan host unit test package/tests/bindfs\_id\_host.c \(wired into scripts/pre-push-check.py\) verifying deterministic f\_fsid and RFC 4122 v5 ATTR\_VOL\_UUID uniqueness, Preboot/Cryptexes grouping, and Data/OS non-collision across all 18 fuxi boot bindfs mounts.
 
 ### Completion criteria {#diagnostics-completion}
 
@@ -1036,7 +1043,7 @@ Collect evidence using the next action.
 
 ### Next action {#diagnostics-next_action}
 
-- Keep scripts/pre-push-check.py green and add front-camera probe telemetry when starting camera bring-up.
+- Keep scripts/pre-push-check.py \(12 host ASan/UBSan test suites\) green and verify LaunchServices persistence across 2 consecutive boots \(Boot 1 writes ls-store-v2, Boot 2 logs ls=-2\) plus bf4b597 Wi-Fi stability and de855ed TGran16 probe.
 
 ### Evidence {#diagnostics-evidence}
 
@@ -1094,15 +1101,15 @@ Collect evidence using the next action.
 
 ### Completion criteria {#camera-completion}
 
-- cameracaptured loads ISP.mediacapture, Camera.app shows pure white on Front and pure black on Rear with zero crashes.
+- PM8550 rear flashlight/torch \(lockscreen + Control Center\), cameracaptured ISP.mediacapture pipeline, and 4-sensor DMA capture scaffold are integrated.
 
 ### Current limits {#camera-limits}
 
-- Phase 1 serves solid white \(Front\) and solid black \(Rear\) mock frames; Phase 2 will drive Xiaomi 13 front sensor hardware \(qcom,cam-sensor1\).
+- Rear camera live capture still exhibits preview issues on Xiaomi 13 and requires further CCI/CSID/ISP debugging.
 
 ### Next action {#camera-next_action}
 
-- Hardware-verify Phase 1 on Xiaomi 13 via usb\_debug, address any extra CMCapture property keys observed in logs, then start Phase 2 SM8550 front camera sensor bring-up.
+- Debug rear camera sensor/CSID/ISP streaming on Xiaomi 13 while preserving working PM8550 torch and front camera pipeline.
 
 ### Evidence {#camera-evidence}
 
@@ -1128,6 +1135,7 @@ Collect evidence using the next action.
 
 - Hardware-verified 248df5d on Xiaomi 13 \(fuxi-usb-debug-248df5d.log, 2.9 MB, 0 drops\): ADSP loaded SSCPACK1 pack.bin \(82 entries, 182252 B, st=7 err=0\) and discovered all 7 sensor streams \(bmi26x accel/gyro 100 Hz, ak0991x mag + mag\_cal + akm\_rotv acc=3, TCS3720ALSPRX ALS, XiaoMi prox\); confirmed auto-rotate, Compass, and CoreBrightness auto-brightness \(DisplayAutoBrightnessActive=1.000\).
 - Implemented IODeviceTree /product/&\#123;accel,gyro&\#125; nodes in HidInputProbe.cpp \(fixing Measure Level / CMMotionManager availability\), smoothed FuxiBacklight perceptual curve for low-lux auto-brightness, added native ADSP Raise-to-Wake with proximity pocket rejection \(package/FuxiRaiseToWakeCore.h\), trimmed fuxi-logdump.m noise, and ported native SM8550 MPSS GNSS/QMI LOC \(package/gnss/\* + FuxiGnss + fuxi-sensord CLSimulationManager + locationd CLAutoCohortUtilities fix\) and 4-sensor live DMA camera capture \(FuxiCamSensorProbe.cpp + FuxiAllSensorsRegs.h + FuxiCameraService FuxiCameraUserClient + camera/FuxiIspCapture.m\).
+- Hardware-verified Measure Level \(60-byte SPU fusion6 HID report layout, 78f01e4\), Compass, auto-rotate, Raise to Wake, and Maps/GPS fixes on Xiaomi 13.
 
 ### Completion criteria {#sensors-completion}
 
@@ -1139,10 +1147,10 @@ Collect evidence using the next action.
 
 ### Next action {#sensors-next_action}
 
-- Hardware-verify Measure Level, Raise to Wake, smooth auto-brightness, GPS/CoreLocation fixes, and 4-sensor live camera capture on Xiaomi 13.
+- Optionally fine-tune auto-brightness perceptual curve and expand GNSS power-saving integration once system suspend is implemented.
 
 ### Evidence {#sensors-evidence}
 
-- `source`: [Hardware-verified ADSP/SSC sensor stack on Xiaomi 13 \(248df5d\).](https://github.com/Mrioosts/UniXNU-fuxi/blob/3aa9b0a7263c904a2732ed23ff924c217f0c5847/package/SensorsCore.c)
+- `source`: [Hardware-verified ADSP/SSC sensor stack on Xiaomi 13 \(248df5d\).](https://github.com/Mrioosts/UniXNU-fuxi/blob/b75f94d1d8b0dda71c767cab385fcec691348b79/package/SensorsCore.c)
 
 </div>

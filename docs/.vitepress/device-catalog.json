@@ -30,6 +30,11 @@
     "title_zh": "ace6t"
   },
   {
+    "name": "models/acer-sfa14-11",
+    "title": "acer-sfa14-11",
+    "title_zh": "acer-sfa14-11"
+  },
+  {
     "name": "models/alioth",
     "title": "alioth",
     "title_zh": "alioth"
@@ -1043,6 +1048,11 @@
     "name": "models/xuanyuan",
     "title": "xuanyuan",
     "title_zh": "xuanyuan"
+  },
+  {
+    "name": "models/xueying",
+    "title": "xueying",
+    "title_zh": "xueying"
   },
   {
     "name": "models/xun",
