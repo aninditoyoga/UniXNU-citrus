@@ -6,7 +6,7 @@
 
 Xiaomi Redmi Note 14 Pro+ 5G on SM7635 running iPadOS 17.7.11 from RAM: home screen without the lock screen, GPU-composited UI on the Adreno 810, touch, buttons, SMP and CPU frequency scaling \(V52\).
 
-Source record: [porting.toml](https://github.com/IOS4Amethyst/UniXNU-amethyst/blob/ce99a845918e878ce96968cdc88a82987e115c64/porting.toml), `ce99a845918e878ce96968cdc88a82987e115c64`.
+Source record: [porting.toml](https://github.com/IOS4Amethyst/UniXNU-amethyst/blob/4791d944812c70d1f80a797569525527ae336864/porting.toml), `4791d944812c70d1f80a797569525527ae336864`.
 
 This page is generated from the device record.
 
@@ -22,7 +22,7 @@ This page is generated from the device record.
 | [GPU](#gpu) | `device-verified` |
 | [Network](#network) | `planned` |
 | [cellular](#cellular) | `planned` |
-| [Audio](#audio) | `planned` |
+| [Audio](#audio) | `implemented` |
 | [Power](#power) | `implemented` |
 | [Image assembly](#packaging) | `device-verified` |
 | [Diagnostics](#diagnostics) | `device-verified` |
@@ -52,6 +52,7 @@ Components: `ArmDTPlatform`.
 
 ### Development findings {#configuration-findings}
 
+- The D94 profile gives /product volume-up-button-location, volume-down-button-location and side-button-location \(6 u32: reference width, height, offset along the edge, length, 0, edge 0 top/1 right/2 bottom/3 left\), which libMobileGestalt turns into the button rects SpringBoard places the volume HUD by. The D94 ADT has none, so the HUD sat on the left; amethyst's buttons are on the right edge, the rocker estimated at 40-63 mm and power at 70-81 mm from the top. scripts/bringup-24A446/adt-product-props.py writes these into an existing kernel.macho.adt.
 - The D94 iOS 27 bring-up and V60 iPadOS 17 fallback share the device repository; the D94 kernel, GPU and seed workflows run by manual dispatch. The switch-wait relink uses the qualified GPU archive from run 46059111589 \(slow-job trace: 45880386281; pacing/IPCRTR: 45740068404\).
 - Sm7635Platform is not selected: board services are provided by board-package code and test kernels instead.
 - The board ADT keeps arm\_io\_base 0x01000000; a zero parent base made pe\_identify\_machine return early and skip clock-frequency initialisation.
@@ -71,8 +72,8 @@ Components: `ArmDTPlatform`.
 
 ### Evidence {#configuration-evidence}
 
-- `source`: [Board identity, component selection, payload and ADT settings.](https://github.com/IOS4Amethyst/UniXNU-amethyst/blob/ce99a845918e878ce96968cdc88a82987e115c64/board.toml)
-- `device`: [V52 \(staging amethyst-addon2-v52, SHA-256 b1a1c8ab...; kernel kernel-swapdiag-v49, add-on c8d14d93...\): iPadOS 17.7.11 reaches the home screen without the lock screen; GPU-composited UI renders correctly; swaps every \~15 ms, done in 10-11 ms; 326 s, 162 log rounds, 0 write errors.](https://github.com/IOS4Amethyst/UniXNU-amethyst/blob/ce99a845918e878ce96968cdc88a82987e115c64/scripts/log/WORKING-BOOT.md)
+- `source`: [Board identity, component selection, payload and ADT settings.](https://github.com/IOS4Amethyst/UniXNU-amethyst/blob/4791d944812c70d1f80a797569525527ae336864/board.toml)
+- `device`: [V52 \(staging amethyst-addon2-v52, SHA-256 b1a1c8ab...; kernel kernel-swapdiag-v49, add-on c8d14d93...\): iPadOS 17.7.11 reaches the home screen without the lock screen; GPU-composited UI renders correctly; swaps every \~15 ms, done in 10-11 ms; 326 s, 162 log rounds, 0 write errors.](https://github.com/IOS4Amethyst/UniXNU-amethyst/blob/4791d944812c70d1f80a797569525527ae336864/scripts/log/WORKING-BOOT.md)
   Command: <code>fastboot -s &lt;serial&gt; boot &lt;image&gt;.img (RAM only); in LineageOS Recovery: python3 scripts/log/pull-log.py --out &lt;result-dir&gt; --serial &lt;serial&gt;</code>. Revision: `8bd7b0d9f312ac5ade7fcacd1404a6e5b4acb7fa`.
 
 ## Firmware and boot {#firmware}
@@ -116,9 +117,9 @@ Components: `DarwinBoot`.
 
 ### Evidence {#firmware-evidence}
 
-- `device`: [Redmi Note 14 Pro+ 5G \(amethyst\), iPadOS 17.7.11 21H461: image amethyst-cpu-present-scale2 \(SHA-256 6913b06f...\) reached the Apple UI on 2026-11-02; kernel UUID E37ABB7B-1B56-31D9-9351-90EDCD61DEDB; 144 log rounds, zero write errors.](https://github.com/IOS4Amethyst/UniXNU-amethyst/blob/ce99a845918e878ce96968cdc88a82987e115c64/scripts/log/WORKING-BOOT.md)
+- `device`: [Redmi Note 14 Pro+ 5G \(amethyst\), iPadOS 17.7.11 21H461: image amethyst-cpu-present-scale2 \(SHA-256 6913b06f...\) reached the Apple UI on 2026-11-02; kernel UUID E37ABB7B-1B56-31D9-9351-90EDCD61DEDB; 144 log rounds, zero write errors.](https://github.com/IOS4Amethyst/UniXNU-amethyst/blob/4791d944812c70d1f80a797569525527ae336864/scripts/log/WORKING-BOOT.md)
   Command: <code>fastboot -s &lt;serial&gt; boot &lt;image&gt;.img (RAM only); in LineageOS Recovery: python3 scripts/log/pull-log.py --out &lt;result-dir&gt; --serial &lt;serial&gt;</code>. Revision: `140c844d1118e55e570d2f0ee39113d7635bf211`.
-- `device`: [V52 \(staging amethyst-addon2-v52, SHA-256 b1a1c8ab...; kernel kernel-swapdiag-v49, add-on c8d14d93...\): iPadOS 17.7.11 reaches the home screen without the lock screen; GPU-composited UI renders correctly; swaps every \~15 ms, done in 10-11 ms; 326 s, 162 log rounds, 0 write errors.](https://github.com/IOS4Amethyst/UniXNU-amethyst/blob/ce99a845918e878ce96968cdc88a82987e115c64/scripts/log/WORKING-BOOT.md)
+- `device`: [V52 \(staging amethyst-addon2-v52, SHA-256 b1a1c8ab...; kernel kernel-swapdiag-v49, add-on c8d14d93...\): iPadOS 17.7.11 reaches the home screen without the lock screen; GPU-composited UI renders correctly; swaps every \~15 ms, done in 10-11 ms; 326 s, 162 log rounds, 0 write errors.](https://github.com/IOS4Amethyst/UniXNU-amethyst/blob/4791d944812c70d1f80a797569525527ae336864/scripts/log/WORKING-BOOT.md)
   Command: <code>fastboot -s &lt;serial&gt; boot &lt;image&gt;.img (RAM only); in LineageOS Recovery: python3 scripts/log/pull-log.py --out &lt;result-dir&gt; --serial &lt;serial&gt;</code>. Revision: `8bd7b0d9f312ac5ade7fcacd1404a6e5b4acb7fa`.
 
 ## CPU and interrupts {#cpu}
@@ -162,7 +163,7 @@ Components: `ArmCpu`.
 
 ### Evidence {#cpu-evidence}
 
-- `device`: [V25: IPIs taken on all 8 cores, sigpoff=00, no cpu\_signal failures. V23: governor scales d0 441-1804 MHz, d1 1286-2400 MHz, d2 1324-2304 MHz.](https://github.com/IOS4Amethyst/UniXNU-amethyst/blob/ce99a845918e878ce96968cdc88a82987e115c64/scripts/log/WORKING-BOOT.md)
+- `device`: [V25: IPIs taken on all 8 cores, sigpoff=00, no cpu\_signal failures. V23: governor scales d0 441-1804 MHz, d1 1286-2400 MHz, d2 1324-2304 MHz.](https://github.com/IOS4Amethyst/UniXNU-amethyst/blob/4791d944812c70d1f80a797569525527ae336864/scripts/log/WORKING-BOOT.md)
   Command: <code>fastboot -s &lt;serial&gt; boot &lt;image&gt;.img (RAM only); in LineageOS Recovery: python3 scripts/log/pull-log.py --out &lt;result-dir&gt; --serial &lt;serial&gt;</code>. Revision: `3fae65e8701c70db957c701f0873fa48d9196846`.
 
 ## Memory and DMA {#memory}
@@ -202,7 +203,7 @@ Components: `ArmCpu`.
 
 ### Evidence {#memory-evidence}
 
-- `source`: [Board device tree used for the ADT.](https://github.com/IOS4Amethyst/UniXNU-amethyst/blob/ce99a845918e878ce96968cdc88a82987e115c64/dts/amethyst.dts)
+- `source`: [Board device tree used for the ADT.](https://github.com/IOS4Amethyst/UniXNU-amethyst/blob/4791d944812c70d1f80a797569525527ae336864/dts/amethyst.dts)
 
 ## Storage and root {#storage}
 
@@ -249,10 +250,10 @@ Components: `ShengUfs`, `VirtioMmioBlock`, `VerifiedRoot`, `RamBlock`, `Software
 
 ### Evidence {#storage-evidence}
 
-- `device`: [Redmi Note 14 Pro+ 5G \(amethyst\), iPadOS 17.7.11 21H461: image amethyst-cpu-present-scale2 \(SHA-256 6913b06f...\) reached the Apple UI on 2026-11-02; kernel UUID E37ABB7B-1B56-31D9-9351-90EDCD61DEDB; 144 log rounds, zero write errors.](https://github.com/IOS4Amethyst/UniXNU-amethyst/blob/ce99a845918e878ce96968cdc88a82987e115c64/scripts/log/WORKING-BOOT.md)
+- `device`: [Redmi Note 14 Pro+ 5G \(amethyst\), iPadOS 17.7.11 21H461: image amethyst-cpu-present-scale2 \(SHA-256 6913b06f...\) reached the Apple UI on 2026-11-02; kernel UUID E37ABB7B-1B56-31D9-9351-90EDCD61DEDB; 144 log rounds, zero write errors.](https://github.com/IOS4Amethyst/UniXNU-amethyst/blob/4791d944812c70d1f80a797569525527ae336864/scripts/log/WORKING-BOOT.md)
   Command: <code>fastboot -s &lt;serial&gt; boot &lt;image&gt;.img (RAM only); in LineageOS Recovery: python3 scripts/log/pull-log.py --out &lt;result-dir&gt; --serial &lt;serial&gt;</code>. Revision: `140c844d1118e55e570d2f0ee39113d7635bf211`.
-- `source`: [Root, SystemOS and cache-carrier bring-up record.](https://github.com/IOS4Amethyst/UniXNU-amethyst/blob/ce99a845918e878ce96968cdc88a82987e115c64/ROOT-BRINGUP.md)
-- `device`: [V52 \(staging amethyst-addon2-v52, SHA-256 b1a1c8ab...; kernel kernel-swapdiag-v49, add-on c8d14d93...\): iPadOS 17.7.11 reaches the home screen without the lock screen; GPU-composited UI renders correctly; swaps every \~15 ms, done in 10-11 ms; 326 s, 162 log rounds, 0 write errors.](https://github.com/IOS4Amethyst/UniXNU-amethyst/blob/ce99a845918e878ce96968cdc88a82987e115c64/scripts/log/WORKING-BOOT.md)
+- `source`: [Root, SystemOS and cache-carrier bring-up record.](https://github.com/IOS4Amethyst/UniXNU-amethyst/blob/4791d944812c70d1f80a797569525527ae336864/ROOT-BRINGUP.md)
+- `device`: [V52 \(staging amethyst-addon2-v52, SHA-256 b1a1c8ab...; kernel kernel-swapdiag-v49, add-on c8d14d93...\): iPadOS 17.7.11 reaches the home screen without the lock screen; GPU-composited UI renders correctly; swaps every \~15 ms, done in 10-11 ms; 326 s, 162 log rounds, 0 write errors.](https://github.com/IOS4Amethyst/UniXNU-amethyst/blob/4791d944812c70d1f80a797569525527ae336864/scripts/log/WORKING-BOOT.md)
   Command: <code>fastboot -s &lt;serial&gt; boot &lt;image&gt;.img (RAM only); in LineageOS Recovery: python3 scripts/log/pull-log.py --out &lt;result-dir&gt; --serial &lt;serial&gt;</code>. Revision: `8bd7b0d9f312ac5ade7fcacd1404a6e5b4acb7fa`.
 
 ## Display {#display}
@@ -274,6 +275,8 @@ Components: `ShengUfs`, `VirtioMmioBlock`, `VerifiedRoot`, `RamBlock`, `Software
 
 ### Development findings {#display-findings}
 
+- build-gop-legacy-display-27.py, which builds the board objects of the iOS 27 kernel, also builds the audio objects: NativeIOA2Audio with D94 bindings from gen-ioa2-bindings-d94.py, and package/audio \(the audio area\).
+- It also builds the vibration motor's objects \(package/audio/AmethystHaptics.c and AmethystHapticsProbe.cpp, the audio area\) into the same archive; the audio driver finds them through the weak amethyst\_haptics\_ops.
 - The D94 display reaches the UI with the board backlight and GPU copy presenter; physical cadence remains unverified. The swap timeline reports an unobserved offer as missing rather than substituting retirement time.
 - NativeLegacyDisplay rejects pipeline-disabled swaps and keeps accepted requests in its tracking table.
 - validateSwap accepts plain BGRA or one-plane &amp;BGA only; Apple-compressed two-plane framebuffers are refused, so the Data seed disables CA framebuffer compression.
@@ -295,11 +298,11 @@ Components: `ShengUfs`, `VirtioMmioBlock`, `VerifiedRoot`, `RamBlock`, `Software
 
 ### Evidence {#display-evidence}
 
-- `device`: [Redmi Note 14 Pro+ 5G \(amethyst\), iPadOS 17.7.11 21H461: image amethyst-cpu-present-scale2 \(SHA-256 6913b06f...\) reached the Apple UI on 2026-11-02; kernel UUID E37ABB7B-1B56-31D9-9351-90EDCD61DEDB; 144 log rounds, zero write errors.](https://github.com/IOS4Amethyst/UniXNU-amethyst/blob/ce99a845918e878ce96968cdc88a82987e115c64/scripts/log/WORKING-BOOT.md)
+- `device`: [Redmi Note 14 Pro+ 5G \(amethyst\), iPadOS 17.7.11 21H461: image amethyst-cpu-present-scale2 \(SHA-256 6913b06f...\) reached the Apple UI on 2026-11-02; kernel UUID E37ABB7B-1B56-31D9-9351-90EDCD61DEDB; 144 log rounds, zero write errors.](https://github.com/IOS4Amethyst/UniXNU-amethyst/blob/4791d944812c70d1f80a797569525527ae336864/scripts/log/WORKING-BOOT.md)
   Command: <code>fastboot -s &lt;serial&gt; boot &lt;image&gt;.img (RAM only); in LineageOS Recovery: python3 scripts/log/pull-log.py --out &lt;result-dir&gt; --serial &lt;serial&gt;</code>. Revision: `140c844d1118e55e570d2f0ee39113d7635bf211`.
-- `device`: [V52 \(staging amethyst-addon2-v52, SHA-256 b1a1c8ab...; kernel kernel-swapdiag-v49, add-on c8d14d93...\): iPadOS 17.7.11 reaches the home screen without the lock screen; GPU-composited UI renders correctly; swaps every \~15 ms, done in 10-11 ms; 326 s, 162 log rounds, 0 write errors.](https://github.com/IOS4Amethyst/UniXNU-amethyst/blob/ce99a845918e878ce96968cdc88a82987e115c64/scripts/log/WORKING-BOOT.md)
+- `device`: [V52 \(staging amethyst-addon2-v52, SHA-256 b1a1c8ab...; kernel kernel-swapdiag-v49, add-on c8d14d93...\): iPadOS 17.7.11 reaches the home screen without the lock screen; GPU-composited UI renders correctly; swaps every \~15 ms, done in 10-11 ms; 326 s, 162 log rounds, 0 write errors.](https://github.com/IOS4Amethyst/UniXNU-amethyst/blob/4791d944812c70d1f80a797569525527ae336864/scripts/log/WORKING-BOOT.md)
   Command: <code>fastboot -s &lt;serial&gt; boot &lt;image&gt;.img (RAM only); in LineageOS Recovery: python3 scripts/log/pull-log.py --out &lt;result-dir&gt; --serial &lt;serial&gt;</code>. Revision: `8bd7b0d9f312ac5ade7fcacd1404a6e5b4acb7fa`.
-- `device`: [V60 \(staging amethyst-tap-v60, SHA-256 fbfd6f43...\): the Control Center brightness slider changes the panel, and lock and unlock turn it off and on.](https://github.com/IOS4Amethyst/UniXNU-amethyst/blob/ce99a845918e878ce96968cdc88a82987e115c64/scripts/log/WORKING-BOOT.md)
+- `device`: [V60 \(staging amethyst-tap-v60, SHA-256 fbfd6f43...\): the Control Center brightness slider changes the panel, and lock and unlock turn it off and on.](https://github.com/IOS4Amethyst/UniXNU-amethyst/blob/4791d944812c70d1f80a797569525527ae336864/scripts/log/WORKING-BOOT.md)
   Command: <code>fastboot -s &lt;serial&gt; boot &lt;image&gt;.img (RAM only); in LineageOS Recovery: python3 scripts/log/pull-log.py --out &lt;result-dir&gt; --serial &lt;serial&gt;</code>. Revision: `a0c98e8c859b4cb2dcc65f57a9afb367b9e0e0dc`.
 
 ## Input {#input}
@@ -322,6 +325,7 @@ Components: `ShengUfs`, `VirtioMmioBlock`, `VerifiedRoot`, `RamBlock`, `Software
 
 ### Development findings {#input-findings}
 
+- The touch snapshot loop also starts the audio probe once \(amethyst\_audio\_probe, weak\): it returns at once without amethyst-audio.
 - The D94 Goodix path publishes HID touch and buttons and restores digitizer usages after DriverKit resets them.
 - The grid starts 20 bytes after head+attr+log; the 18 axis is screen x \(0 left\), the 40 axis screen y \(0 top\).
 - Boot UI animation shifts whole drive lines by +-500 counts; the detector removes each line's shift and needs an adjacent-line neighbour, which removed all false presses.
@@ -347,13 +351,13 @@ Components: `ShengUfs`, `VirtioMmioBlock`, `VerifiedRoot`, `RamBlock`, `Software
 
 ### Evidence {#input-evidence}
 
-- `host`: [Tap release after 2 weak frames, swipe after 3; two-finger rollover ends the tap and starts a new contact without repeating the first; no rollover for a close finger, a wide thumb, a swipe or when off. check-goodix-diff.c passes against package/touch.](https://github.com/IOS4Amethyst/UniXNU-amethyst/blob/ce99a845918e878ce96968cdc88a82987e115c64/scripts/touch-typing-check.c)
+- `host`: [Tap release after 2 weak frames, swipe after 3; two-finger rollover ends the tap and starts a new contact without repeating the first; no rollover for a close finger, a wide thumb, a swipe or when off. check-goodix-diff.c passes against package/touch.](https://github.com/IOS4Amethyst/UniXNU-amethyst/blob/4791d944812c70d1f80a797569525527ae336864/scripts/touch-typing-check.c)
   Command: <code>python3 scripts/test-touch-typing.py</code>. Revision: `c1b22635b06e7143bd44415bf1b39534064e7348`.
-- `device`: [V29: exactly one press for one tap, none during boot. V30: IOHIDEventDriver attached, 3595 touch reports rc=0. V37: replay matches the user's taps; all 64 presses reported.](https://github.com/IOS4Amethyst/UniXNU-amethyst/blob/ce99a845918e878ce96968cdc88a82987e115c64/scripts/log/WORKING-BOOT.md)
+- `device`: [V29: exactly one press for one tap, none during boot. V30: IOHIDEventDriver attached, 3595 touch reports rc=0. V37: replay matches the user's taps; all 64 presses reported.](https://github.com/IOS4Amethyst/UniXNU-amethyst/blob/4791d944812c70d1f80a797569525527ae336864/scripts/log/WORKING-BOOT.md)
   Command: <code>fastboot -s &lt;serial&gt; boot &lt;image&gt;.img (RAM only); in LineageOS Recovery: python3 scripts/log/pull-log.py --out &lt;result-dir&gt; --serial &lt;serial&gt;</code>. Revision: `3fae65e8701c70db957c701f0873fa48d9196846`.
-- `device`: [V52 \(staging amethyst-addon2-v52, SHA-256 b1a1c8ab...; kernel kernel-swapdiag-v49, add-on c8d14d93...\): iPadOS 17.7.11 reaches the home screen without the lock screen; GPU-composited UI renders correctly; swaps every \~15 ms, done in 10-11 ms; 326 s, 162 log rounds, 0 write errors.](https://github.com/IOS4Amethyst/UniXNU-amethyst/blob/ce99a845918e878ce96968cdc88a82987e115c64/scripts/log/WORKING-BOOT.md)
+- `device`: [V52 \(staging amethyst-addon2-v52, SHA-256 b1a1c8ab...; kernel kernel-swapdiag-v49, add-on c8d14d93...\): iPadOS 17.7.11 reaches the home screen without the lock screen; GPU-composited UI renders correctly; swaps every \~15 ms, done in 10-11 ms; 326 s, 162 log rounds, 0 write errors.](https://github.com/IOS4Amethyst/UniXNU-amethyst/blob/4791d944812c70d1f80a797569525527ae336864/scripts/log/WORKING-BOOT.md)
   Command: <code>fastboot -s &lt;serial&gt; boot &lt;image&gt;.img (RAM only); in LineageOS Recovery: python3 scripts/log/pull-log.py --out &lt;result-dir&gt; --serial &lt;serial&gt;</code>. Revision: `8bd7b0d9f312ac5ade7fcacd1404a6e5b4acb7fa`.
-- `device`: [V60 \(staging amethyst-tap-v60, SHA-256 fbfd6f43...\): taps, scrolling, swipes up from the bottom, brightness and lock/unlock confirmed by the user.](https://github.com/IOS4Amethyst/UniXNU-amethyst/blob/ce99a845918e878ce96968cdc88a82987e115c64/scripts/log/WORKING-BOOT.md)
+- `device`: [V60 \(staging amethyst-tap-v60, SHA-256 fbfd6f43...\): taps, scrolling, swipes up from the bottom, brightness and lock/unlock confirmed by the user.](https://github.com/IOS4Amethyst/UniXNU-amethyst/blob/4791d944812c70d1f80a797569525527ae336864/scripts/log/WORKING-BOOT.md)
   Command: <code>fastboot -s &lt;serial&gt; boot &lt;image&gt;.img (RAM only); in LineageOS Recovery: python3 scripts/log/pull-log.py --out &lt;result-dir&gt; --serial &lt;serial&gt;</code>. Revision: `5b9c6ed8b9e7329e12c4da2a338a2ed0295adbe8`.
 
 ## GPU {#gpu}
@@ -412,11 +416,11 @@ Components: `AdrenoFirmware`.
 
 ### Evidence {#gpu-evidence}
 
-- `device`: [V42: modes 12-16 pass, first IB and a bar drawn into the console framebuffer \(pixels read back\). V43: user-client test 115/115 steps, 32/32 burst submissions matched.](https://github.com/IOS4Amethyst/UniXNU-amethyst/blob/ce99a845918e878ce96968cdc88a82987e115c64/scripts/log/WORKING-BOOT.md)
+- `device`: [V42: modes 12-16 pass, first IB and a bar drawn into the console framebuffer \(pixels read back\). V43: user-client test 115/115 steps, 32/32 burst submissions matched.](https://github.com/IOS4Amethyst/UniXNU-amethyst/blob/4791d944812c70d1f80a797569525527ae336864/scripts/log/WORKING-BOOT.md)
   Command: <code>fastboot -s &lt;serial&gt; boot &lt;image&gt;.img (RAM only); in LineageOS Recovery: python3 scripts/log/pull-log.py --out &lt;result-dir&gt; --serial &lt;serial&gt;</code>. Revision: `3fae65e8701c70db957c701f0873fa48d9196846`.
-- `device`: [V52 \(staging amethyst-addon2-v52, SHA-256 b1a1c8ab...; kernel kernel-swapdiag-v49, add-on c8d14d93...\): iPadOS 17.7.11 reaches the home screen without the lock screen; GPU-composited UI renders correctly; swaps every \~15 ms, done in 10-11 ms; 326 s, 162 log rounds, 0 write errors.](https://github.com/IOS4Amethyst/UniXNU-amethyst/blob/ce99a845918e878ce96968cdc88a82987e115c64/scripts/log/WORKING-BOOT.md)
+- `device`: [V52 \(staging amethyst-addon2-v52, SHA-256 b1a1c8ab...; kernel kernel-swapdiag-v49, add-on c8d14d93...\): iPadOS 17.7.11 reaches the home screen without the lock screen; GPU-composited UI renders correctly; swaps every \~15 ms, done in 10-11 ms; 326 s, 162 log rounds, 0 write errors.](https://github.com/IOS4Amethyst/UniXNU-amethyst/blob/4791d944812c70d1f80a797569525527ae336864/scripts/log/WORKING-BOOT.md)
   Command: <code>fastboot -s &lt;serial&gt; boot &lt;image&gt;.img (RAM only); in LineageOS Recovery: python3 scripts/log/pull-log.py --out &lt;result-dir&gt; --serial &lt;serial&gt;</code>. Revision: `8bd7b0d9f312ac5ade7fcacd1404a6e5b4acb7fa`.
-- `device`: [V58: 1638 freed BOs deferred and all reaped, 16 maps waited for one, no SMMU fault and no hang in 7 minutes of use including repeated Spotlight.](https://github.com/IOS4Amethyst/UniXNU-amethyst/blob/ce99a845918e878ce96968cdc88a82987e115c64/scripts/log/WORKING-BOOT.md)
+- `device`: [V58: 1638 freed BOs deferred and all reaped, 16 maps waited for one, no SMMU fault and no hang in 7 minutes of use including repeated Spotlight.](https://github.com/IOS4Amethyst/UniXNU-amethyst/blob/4791d944812c70d1f80a797569525527ae336864/scripts/log/WORKING-BOOT.md)
   Command: <code>fastboot -s &lt;serial&gt; boot &lt;image&gt;.img (RAM only); in LineageOS Recovery: python3 scripts/log/pull-log.py --out &lt;result-dir&gt; --serial &lt;serial&gt;</code>. Revision: `b2a18ee8dd69c2db5781b6af82b2d2b1bd54c063`.
 
 ## Network {#network}
@@ -505,24 +509,46 @@ Collect evidence using the next action.
 
 ## Audio {#audio}
 
-`planned`
+`implemented`
 
 ### Hardware and dependencies {#audio-inputs}
 
-- ADSP firmware, codec and routes are not inventoried.
+- The audio DSP started by the WPSS thread \(adsp=2, package/wifi/AmethystWpssRemote.cpp\) and its adsp\_apps packet router channel.
+- Speakers: two smart amplifiers on QUPv3 SE12 \(0x894000, gpio55/56\), top 0x34 \(reset gpio54, earpiece switch gpio35\) and bottom 0x35 \(reset gpio146, an eGPIO\), fed by the senary port on the LPASS LPI pins gpio10-13 \(stock dtbo amethyst-audio-amp.dtsi, amethyst-audio-codec.dtsi\). Xiaomi fits Awinic AW882xx or FourSemi FS1945 parts \(aw882xx\_dlkm probes both\).
+- FS1945 parts need the phone's /vendor/firmware/fs19xx.fsm in the GPU add-on \(scripts/bringup-24A446/addon-trustcache.py addfiles\).
+- breezeczz/NativeIOA2Audio b96ef3d \(BSD-2-Clause-Patent\), vendored in drivers/NativeIOA2Audio.
+- Vibration motor: one part on QUPv3 SE7 \(wrapper 1 SE0, 0x880000, gpio32/33\), reset gpio125, interrupt gpio124 \(stock dtbo amethyst-haptics.dtsi\): Awinic AW8697 or AW86927 at 0x5A, or SI SIH6887 at 0x6B. Its waveform library is the phone's /vendor/firmware/aw8697\_haptic.bin, which must be in the GPU add-on \(addon-trustcache.py addfiles\).
 
 ### Configuration {#audio-configuration}
 
-- No audio component is selected.
+- amethyst-audio bits: 1 publishes the NativeIOA2Audio endpoints \(silent alone\), 2 plays the Speaker through the DSP and amplifiers \(needs adsp=2\), 4 plays a 750 Hz tone at boot. 0 or absent: nothing runs.
+- amethyst-haptics: 1 offers the Actuator endpoint to NativeIOA2Audio \(so amethyst-audio must publish: any of 1, 3, 7\), 3 also plays two 600 ms vibrations at the stock full level and three clicks once the motor is up, and again 60 s after boot \(package/audio/AmethystHapticsProbe.cpp\).
+- amethyst-audio-rate sets the port rate: 96000 by default with FS19xx parts, 48000 otherwise.
+- amethyst-audio-bus picks the port \(0: I2S 2 x 32 bits on data line 0 for AW882xx parts, TDM 4 x 16-bit slots for FS19xx parts\); amethyst-audio-atten \(default 6 dB\), amethyst-audio-fs-vol, amethyst-audio-lag, amethyst-audio-prm, amethyst-audio-pa, amethyst-audio-tone-ms and -tone-atten tune it \(package/audio/AmethystAudioProbe.cpp\).
 
 ### Procedure {#audio-procedure}
 
-- Inventory the ADSP firmware and codec from the Android device tree.
+- Boot with adsp=2 amethyst-audio=7 and read the \[adsp\], \[audio\], \[amps\] and \[audio-ioa2\] rows: stage 60 is serving, amps= the parts found, \[amps\] family &lt;&lt; 16 \| id per part, \[audio-ioa2\] pub=1 when the endpoints are published.
+- For the motor, boot with amethyst-audio=1 amethyst-haptics=3 \(aw8697\_haptic.bin in the add-on\) and read \[haptics\] and \[haptics-diag\] \(f0= near 1700/1700 and loop=07...... show the motor moving, ahs=1 the service iOS waits for, ios= Actuator starts, buckets and peak\): st=70 is ready, part= 1 AW8697, 2 AW86927, 3 SIH6887, ram= the library bytes in the part, plays= and samples= grow when iOS vibrates.
+- Run python3 scripts/check-amethyst-haptics-host.py \(and --kernel &lt;android\_kernel\_xiaomi\_sm7635&gt; for the register addresses\) after changing AmethystHaptics.c.
+- Run python3 scripts/check-amethyst-audio-host.py \(and --modules &lt;android\_kernel\_xiaomi\_sm7635-modules&gt; for the AW register table\) and python3 scripts/test-ioa2-bindings-d94.py after changing the amplifier code, the AudioReach packets or the bindings generator.
 
 ### Development findings {#audio-findings}
 
-- The D94 port performs no hardware audio qualification.
-- Only the sheng audio ABI header is carried for log tooling.
+- NativeIOA2Audio's thunks \(drivers/NativeIOA2Audio/abi/ios27-24A446/IOAudio2Bindings.S\) are iPad fileset addresses. scripts/gen-ioa2-bindings-d94.py finds the same 46 targets in the iPhone17,2 kernelcache by content during the kernel build: the IOAudio2Device vtable by the compiled vtable's 197 diversities, each method at its slot, D2 at slot 0, C2 as the function that calls IOService's constructor and stores the vtable. The D94 kernelcache has two runs with those diversities \(a subclass that adds no virtual method\); only IOAudio2Device's has a constructor that calls IOService's, and the iPad offsets break any remaining tie. Each kext calls IOService's constructor through its own authenticated stub, so the generator follows stubs to their target, and IOAudio2Device's two identical constructor bodies \(C1, C2\) count as one, the first taken as on the iPad. Checked by hand against the D94 kernelcache: vtable 0xfffffff008272528, C2 0xfffffff009f85bf0, 45 of 46 targets at the iPad offsets.
+- The stock machine driver links the amplifiers to the senary back ends, MI2S-LPAIF\_WSA-RX-PRIMARY and TDM-LPAIF\_WSA-RX-PRIMARY \(4 slots, 32-bit or 16-bit for FS19xx; asoc/pineapple.c, msm\_common.c\): in AudioReach that is LPAIF type 2 \(WSA\), interface 0. The PRM bit clocks are CLOCK\_ID\_SEN\_MI2S\_IBIT 0x10b and CLOCK\_ID\_SEN\_TDM\_IBIT 0x20b \(TDM attribute 4, invert couple no\).
+- AW882xx parts \(ids 0x1852, 0x2013, 0x2032, 0x2055, 0x2071, 0x2113\) reset to 48 kHz, 64 fs, 32-bit I2S; the probe sets only the channel and runs the stock start order without the vendor's register container \(aw882xx\_acf.bin\), so there is no speaker protection tuning; amethyst-audio-atten keeps 6 dB of headroom by default.
+- On the phone \(gpu42-16kaud, adsp=2 amethyst-audio=7\) both amplifiers failed their first transfer and the probe stopped at stage 40 \(\[audio\] i2cfail=2\). Stock retries each amplifier transfer 5 times 5 ms apart, sleeps 3 s and tries again \(aw882xx\_i2c\_read/write, fsm\_i2c.c\), holds reset low 10 ms \(fsm\_ext\_reset\) and reads the FS1945 id even when the Awinic id read fails \(aw882xx\_i2c\_probe\); the probe now does the same.
+- Second phone run \(gpu42-16kaud2\): both FS1945 parts answered after the retries and the DSP took the graphs, but no buffer came back \(sent=12 done=0\) and the tone graph's start failed. The stock FourSemi back end \(odm etc/backend\_conf\_fs.xml\) runs TDM-LPAIF\_WSA-RX-PRIMARY at 96 kHz with 4 x 16-bit slots \(6.144 MHz bit clock\), so the port now runs at 96 kHz with FS19xx parts \(amethyst-audio-rate; iOS's 48 kHz frames are sent twice\) and amethyst-audio-prm bit 4 \(on by default\) votes the WSA core clock \(PRM 777 at 19.2 MHz, the stock DT's clock\_audio\_wsa\_1\).
+- Third phone run \(gpu42-16kaud3\): the PRM accepted the LPASS core and the 6.144 MHz TDM bit clock and refused clock 777, so that vote is gone. Every first GRAPH\_START failed \(status 1\) and the retry answered success without running \(sent=8 done=0\); the driver now stops both subgraphs after a failed start and names the failing one \(\[audio-diag\] sg=\). The stock calibration \(odm Mise\_acdb\_cal\_fs.acdb, TDM sink instance 0x4b37\) has our interface values \(LPAIF\_WSA 0, 4 x 16-bit slots, mask 3, delay 1\) plus two parameters we did not send, 0x0800106A = 2 \(1 on the TDM source: read as the data line mask\) and 0x0800113C = &\#123;0, 0, 4, 0&\#125;, and puts the sink's container at position 4; the graph now does the same \(amethyst-audio-lanes\). Not yet run on the phone.
+- Haptics on gpu42-16kaud3: linked and offered \(\[audio-ioa2\] ep=30001\) but no Actuator endpoint, so its start failed; the \[haptics\] row was hidden because its tag was in no log group. It is in the log-audio group now.
+- Phone run gpu42-16kaud7: the DSP plays in real time \(100 periods a second, no errors, all periods returned\) and iOS fills the ring, but there is no sound and both FS1945 parts read status 0 \(register 0x00, no PLL bit\) while playing: the bit clock does not reach them. The port's LPI pins were written before the DSP was up, without the LPASS core vote and without the output enable; the stock pinctrl-lpi.c writes them only under that vote and sets output enable \(bit 9\) and output high for the DT's output-high. AmethystAudioProbe.cpp now sets them after the vote and at every start, reads them back, samples them while playing and logs the FS1945 state in \[amps\]. The fix has not run on the phone yet.
+- FS1945 parts answer 0x2900 at register 0x03. Their register tables come only from the vendor preset \(fs19xx.fsm\); the probe validates its CRC-16/ARC and writes the common and music tables for the part's address, as fs19xx\_reg\_init does.
+- Haptics on gpu42-16kaud7: the motor played \(plays=1, no bus failure\) and nobody felt it: 200 ms of wave 11, whose peak is 44 of 127, at half gain with the boost bypassed. aw86927\_haptic\_init's register setup \(gain register in use, motor protection, brake and detection settings\), the battery compensation and the f0 trim were missing too; AmethystHaptics.c now has them. iOS sent no samples because audiomxd starts its haptic engine \(AudioToolbox AudioToolboxServerInit, HapticServerManager\) only with DeviceSupportsClosedLoopHaptics \(closed-loop in /product/haptics, which our device tree lacked\), the actuator's virtual device, and a registered service of class AHSFirmwareReadyNotifier \(IOServiceMatching, so a property of that name, as NativeIOA2Audio 7b8692f sets, does not match\). The D94 profile now has Apple's /product/haptics and acoustic-id and AmethystHapticsReady.cpp publishes the class. Not yet run on the phone.
+- The haptics bus follows the stock drivers' I2C policy: each transfer tried twice 2 ms apart \(aw\_haptic.h AW\_I2C\_RETRIES\), the part's id read up to 5 times after the reset pulse \(awinic\_parse\_chipid, sih688x\_probe\), since the amplifiers on this board NACK their first transfers after reset.
+- The three motor drivers share one library \(aw8697\_haptic.bin: checksum, RAM base, image\) and one effect numbering: vib\_effect\_id\_boundary is 10 on every node, and a timed or constant vibration loops wave 11 in RAM loop mode with the boost bypassed \(aw8697\_haptic\_play\_effect\_seq, aw86927\_haptic\_play\_effect\_seq, si\_haptic haptic.c\). AmethystHaptics.c plays iOS's Actuator envelope that way, its gain \(0..0x80 on all three parts\) following the envelope.
+- drivers/NativeIOA2Audio/.gitignore keeps build/, the output of the vendored driver's scripts/run\_host\_tests.sh, out of the tree.
+- Not run on hardware: the senary port settings, the amplifier start sequences and the D94 bindings are checked on the host only.
 
 ### Completion criteria {#audio-completion}
 
@@ -530,15 +556,23 @@ Collect evidence using the next action.
 
 ### Current limits {#audio-limits}
 
-- Not implemented.
+- Untested on the phone. Speaker only: no earpiece \(Receiver\), microphone or headphone route.
+- AW882xx parts run without the vendor's tuning container.
+- Haptics: one long wave with a gain envelope, and on the AW86927 the stock click \(wave 1\) at a sharp start; no other short effects, no RTP streaming. The AW8697 and SIH6887 have no f0 calibration and no battery-voltage gain compensation.
 
 ### Next action {#audio-next_action}
 
-- Identify the codec and ADSP firmware.
+- Boot adsp=2 amethyst-audio=7 and read the \[audio\], \[amps\] and \[audio-ioa2\] rows; if the tone is silent, try amethyst-audio-bus=0x21 \(I2S on data line 1\) or =2 \(TDM\).
+- Boot amethyst-audio=1 amethyst-haptics=3 with aw8697\_haptic.bin in the add-on: the 200 ms buzz and \[haptics\] st=70 show the motor path; then check that iOS vibrations reach it \(plays= grows\).
 
 ### Evidence {#audio-evidence}
 
-Collect evidence using the next action.
+- `host`: [PASS: AW882xx \(6 variants\), FS19xx preset and power, AudioReach TDM and WSA I2S packets; the AW variant table matches Xiaomi's aw882xx\_pid\_\*\_reg.h \(with --modules\).](https://github.com/IOS4Amethyst/UniXNU-amethyst/blob/4791d944812c70d1f80a797569525527ae336864/scripts/check-amethyst-audio-host.py)
+  Command: <code>python3 scripts/check-amethyst-audio-host.py --modules ../android_kernel_xiaomi_sm7635-modules</code>. Revision: `66b88f07ee8153da3c54388a090170260482e750`.
+- `host`: [PASS: AW8697, AW86927 and SIH6887 register model \(identification, DT settings, library upload and read-back, loop play, gain, stop\); 55 register addresses match the stock drivers' headers \(with --kernel\).](https://github.com/IOS4Amethyst/UniXNU-amethyst/blob/4791d944812c70d1f80a797569525527ae336864/scripts/check-amethyst-haptics-host.py)
+  Command: <code>python3 scripts/check-amethyst-haptics-host.py --kernel ../android_kernel_xiaomi_sm7635</code>. Revision: `4b13b80654a51e7cdfeabf04b0629f0ef9f0c3c5`.
+- `host`: [PASS: on a synthetic kernel image with a second, subclass vtable of the same layout, the generator finds IOAudio2Device's vtable, C2, D2 and all 46 thunk targets and writes the bindings.](https://github.com/IOS4Amethyst/UniXNU-amethyst/blob/4791d944812c70d1f80a797569525527ae336864/scripts/test-ioa2-bindings-d94.py)
+  Command: <code>python3 scripts/test-ioa2-bindings-d94.py</code>. Revision: `f1562e0d4f7f62d303e94b74e023e9f6f1b6776a`.
 
 ## Power {#power}
 
@@ -577,7 +611,7 @@ Collect evidence using the next action.
 
 ### Evidence {#power-evidence}
 
-- `source`: [Guarded ApplePMGR provider.](https://github.com/IOS4Amethyst/UniXNU-amethyst/blob/ce99a845918e878ce96968cdc88a82987e115c64/package/ShengPlatformPower.cpp)
+- `source`: [Guarded ApplePMGR provider.](https://github.com/IOS4Amethyst/UniXNU-amethyst/blob/4791d944812c70d1f80a797569525527ae336864/package/ShengPlatformPower.cpp)
 
 ## Image assembly {#packaging}
 
@@ -601,6 +635,8 @@ Components: `XnuPrelink`.
 
 ### Development findings {#packaging-findings}
 
+- The iOS 27 board archive \(build-gop-legacy-display-27.py\) carries the audio objects too; the audio endpoints and speaker path stay off unless amethyst-audio is set.
+- The same archive carries the vibration motor objects \(AmethystHaptics.c, AmethystHapticsProbe.cpp\); they stay off unless amethyst-haptics is set and amethyst-audio publishes.
 - D94 images are packed for RAM-only boot with volatile Data and extracted to verify their actual contents.
 - D94 GPU qualification checks pristine source revisions before applying the board recovery patch.
 - The qualification recipe applies the no-replay-on-context-fault patch after the original recovery-isolation patch.
@@ -625,9 +661,9 @@ Components: `XnuPrelink`.
 
 ### Evidence {#packaging-evidence}
 
-- `device`: [Redmi Note 14 Pro+ 5G \(amethyst\), iPadOS 17.7.11 21H461: image amethyst-cpu-present-scale2 \(SHA-256 6913b06f...\) reached the Apple UI on 2026-11-02; kernel UUID E37ABB7B-1B56-31D9-9351-90EDCD61DEDB; 144 log rounds, zero write errors.](https://github.com/IOS4Amethyst/UniXNU-amethyst/blob/ce99a845918e878ce96968cdc88a82987e115c64/scripts/log/WORKING-BOOT.md)
+- `device`: [Redmi Note 14 Pro+ 5G \(amethyst\), iPadOS 17.7.11 21H461: image amethyst-cpu-present-scale2 \(SHA-256 6913b06f...\) reached the Apple UI on 2026-11-02; kernel UUID E37ABB7B-1B56-31D9-9351-90EDCD61DEDB; 144 log rounds, zero write errors.](https://github.com/IOS4Amethyst/UniXNU-amethyst/blob/4791d944812c70d1f80a797569525527ae336864/scripts/log/WORKING-BOOT.md)
   Command: <code>fastboot -s &lt;serial&gt; boot &lt;image&gt;.img (RAM only); in LineageOS Recovery: python3 scripts/log/pull-log.py --out &lt;result-dir&gt; --serial &lt;serial&gt;</code>. Revision: `140c844d1118e55e570d2f0ee39113d7635bf211`.
-- `device`: [V52 \(staging amethyst-addon2-v52, SHA-256 b1a1c8ab...; kernel kernel-swapdiag-v49, add-on c8d14d93...\): iPadOS 17.7.11 reaches the home screen without the lock screen; GPU-composited UI renders correctly; swaps every \~15 ms, done in 10-11 ms; 326 s, 162 log rounds, 0 write errors.](https://github.com/IOS4Amethyst/UniXNU-amethyst/blob/ce99a845918e878ce96968cdc88a82987e115c64/scripts/log/WORKING-BOOT.md)
+- `device`: [V52 \(staging amethyst-addon2-v52, SHA-256 b1a1c8ab...; kernel kernel-swapdiag-v49, add-on c8d14d93...\): iPadOS 17.7.11 reaches the home screen without the lock screen; GPU-composited UI renders correctly; swaps every \~15 ms, done in 10-11 ms; 326 s, 162 log rounds, 0 write errors.](https://github.com/IOS4Amethyst/UniXNU-amethyst/blob/4791d944812c70d1f80a797569525527ae336864/scripts/log/WORKING-BOOT.md)
   Command: <code>fastboot -s &lt;serial&gt; boot &lt;image&gt;.img (RAM only); in LineageOS Recovery: python3 scripts/log/pull-log.py --out &lt;result-dir&gt; --serial &lt;serial&gt;</code>. Revision: `8bd7b0d9f312ac5ade7fcacd1404a6e5b4acb7fa`.
 
 ## Diagnostics {#diagnostics}
@@ -648,6 +684,14 @@ Components: `XnuPrelink`.
 
 ### Development findings {#diagnostics-findings}
 
+- sheng-lite also disables com.apple.cameracaptured \(BootWatchdogPolicy.c\): there is no camera driver, the D94 kernel has no PE\_builtin\_boot\_args hook so the builtin sheng-disable-jobs never applied, and gpu42-16kaud's cpu-top rows showed it at 80-100 % of a core \(peak 194 %\) from 20 s to 226 s, including while the keyboard froze.
+- BootLog.c prints \[audio-ioa2\] beside \[audio\] and \[amps\]: whether the NativeIOA2Audio endpoints were published, which, the Speaker starts and periods taken from its ring, the port and the FS19xx preset size \(audio/AmethystAudioProbe.cpp\).
+- BootLog.c prints \[haptics\] when amethyst-haptics is set: the motor bring-up stage, which part answered, the library bytes in its RAM, loops started, envelope samples from iOS, the last gain and bus failures.
+- BootLog.c prints \[audio-diag\] once the speaker path picks a port: the first DSP command that failed and its status \(-60 no answer\), the DSP's error results \(count, last opcode and status\), the subgraph whose prepare or start failed first, the port rate and which amplifiers loaded the FS preset; \[audio-ioa2\] ep bit 16 says the haptics code is linked and bit 17 that it offered its operations.
+- \[audio\] i2cfail counts every failed amplifier transfer, the stock-style retries included, so a value above zero with st past 40 means the parts answered after retrying.
+- addon-trustcache.py addfiles stores fs19xx.fsm and aw8697\_haptic.bin uncompressed, like the Wi-Fi firmware: the kernel's add-on reader \(AmethystWifiAddonFiles.cpp\) returns only stored blocks, so a compressed preset reads as missing \(\[audio-ioa2\] fsm=-1, \[haptics\] ram=-10\).
+- addon-trustcache.py add, addfiles and adddir keep the packed bytes of every entry whose mode and data are unchanged: the ADSP firmware \(adsp.\*\) was stored by another tool and is read in place, so recompressing it would break adsp=2 \(battery and the speaker path\). On the gpu42-16kc add-on, addfiles fs19xx.fsm aw8697\_haptic.bin left all 126 existing entries byte-identical.
+- scripts/bringup-24A446/adt-product-props.py writes the D94 profile's /product tables \(the button locations\) into an existing kernel.macho.adt, since the RAM images reuse a packed payload's ADT.
 - D94 adds current-boot GPU and display logs, prelink checks and host fixtures for the D94 ABI and timing. Swap logs distinguish missing offer timestamps from observed retirements.
 - The D94 GPU log places per-client pacing counters alongside global display-copy totals without treating the copies as app-specific.
 - scripts/log/analyze-swap-stages.py joins swap timelines across slots by swap number and compares head-of-ring fence durations in slow and fast slot intervals.
@@ -680,9 +724,9 @@ Components: `XnuPrelink`.
 
 ### Evidence {#diagnostics-evidence}
 
-- `device`: [Redmi Note 14 Pro+ 5G \(amethyst\), iPadOS 17.7.11 21H461: image amethyst-cpu-present-scale2 \(SHA-256 6913b06f...\) reached the Apple UI on 2026-11-02; kernel UUID E37ABB7B-1B56-31D9-9351-90EDCD61DEDB; 144 log rounds, zero write errors.](https://github.com/IOS4Amethyst/UniXNU-amethyst/blob/ce99a845918e878ce96968cdc88a82987e115c64/scripts/log/WORKING-BOOT.md)
+- `device`: [Redmi Note 14 Pro+ 5G \(amethyst\), iPadOS 17.7.11 21H461: image amethyst-cpu-present-scale2 \(SHA-256 6913b06f...\) reached the Apple UI on 2026-11-02; kernel UUID E37ABB7B-1B56-31D9-9351-90EDCD61DEDB; 144 log rounds, zero write errors.](https://github.com/IOS4Amethyst/UniXNU-amethyst/blob/4791d944812c70d1f80a797569525527ae336864/scripts/log/WORKING-BOOT.md)
   Command: <code>fastboot -s &lt;serial&gt; boot &lt;image&gt;.img (RAM only); in LineageOS Recovery: python3 scripts/log/pull-log.py --out &lt;result-dir&gt; --serial &lt;serial&gt;</code>. Revision: `140c844d1118e55e570d2f0ee39113d7635bf211`.
-- `device`: [V52 \(staging amethyst-addon2-v52, SHA-256 b1a1c8ab...; kernel kernel-swapdiag-v49, add-on c8d14d93...\): iPadOS 17.7.11 reaches the home screen without the lock screen; GPU-composited UI renders correctly; swaps every \~15 ms, done in 10-11 ms; 326 s, 162 log rounds, 0 write errors.](https://github.com/IOS4Amethyst/UniXNU-amethyst/blob/ce99a845918e878ce96968cdc88a82987e115c64/scripts/log/WORKING-BOOT.md)
+- `device`: [V52 \(staging amethyst-addon2-v52, SHA-256 b1a1c8ab...; kernel kernel-swapdiag-v49, add-on c8d14d93...\): iPadOS 17.7.11 reaches the home screen without the lock screen; GPU-composited UI renders correctly; swaps every \~15 ms, done in 10-11 ms; 326 s, 162 log rounds, 0 write errors.](https://github.com/IOS4Amethyst/UniXNU-amethyst/blob/4791d944812c70d1f80a797569525527ae336864/scripts/log/WORKING-BOOT.md)
   Command: <code>fastboot -s &lt;serial&gt; boot &lt;image&gt;.img (RAM only); in LineageOS Recovery: python3 scripts/log/pull-log.py --out &lt;result-dir&gt; --serial &lt;serial&gt;</code>. Revision: `8bd7b0d9f312ac5ade7fcacd1404a6e5b4acb7fa`.
 
 </div>

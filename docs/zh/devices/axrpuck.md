@@ -6,7 +6,7 @@
 
 XREAL Android XR Puck \(Aura\), Qualcomm SXR2330P. visionOS 27.2.1 \(24N124\) reaches the Home View over DisplayPort, tethered: RAM-booted with fastboot boot, root and Data served by a host over USB. Android stays the default boot.
 
-源记录: [porting.toml](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/4606286e5b89f39e36c34e02d04bbcc662abeec3/porting.toml), `4606286e5b89f39e36c34e02d04bbcc662abeec3`.
+源记录: [porting.toml](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/1bc54e584a78aee9e7ebe91fadf641ab24d39efe/porting.toml), `1bc54e584a78aee9e7ebe91fadf641ab24d39efe`.
 
 本页按设备记录自动生成。
 
@@ -69,9 +69,9 @@ XREAL Android XR Puck \(Aura\), Qualcomm SXR2330P. visionOS 27.2.1 \(24N124\) re
 
 ### 证据 {#configuration-evidence}
 
-- `source`: [Component, archive, prelink and identity selection.](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/4606286e5b89f39e36c34e02d04bbcc662abeec3/board.toml)
-- `source`: [Replaces the sandbox profile collections with 24N124's.](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/4606286e5b89f39e36c34e02d04bbcc662abeec3/scripts/patch-sandbox-collections.py)
-- `source`: [A kernel build from an empty output tree passed under visionos-27.2.1-24N124 on 2026-12-22, without warnings in the kernel passes' output.](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/4606286e5b89f39e36c34e02d04bbcc662abeec3/configs/axrpuck_defconfig)
+- `source`: [Component, archive, prelink and identity selection.](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/1bc54e584a78aee9e7ebe91fadf641ab24d39efe/board.toml)
+- `source`: [Replaces the sandbox profile collections with 24N124's.](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/1bc54e584a78aee9e7ebe91fadf641ab24d39efe/scripts/patch-sandbox-collections.py)
+- `source`: [A kernel build from an empty output tree passed under visionos-27.2.1-24N124 on 2026-12-22, without warnings in the kernel passes' output.](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/1bc54e584a78aee9e7ebe91fadf641ab24d39efe/configs/axrpuck_defconfig)
 
 ## 固件与启动 {#firmware}
 
@@ -110,7 +110,7 @@ XREAL Android XR Puck \(Aura\), Qualcomm SXR2330P. visionOS 27.2.1 \(24N124\) re
 
 ### 证据 {#firmware-evidence}
 
-- `source`: [First firmware boots, payload discovery and the Android chainload.](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/4606286e5b89f39e36c34e02d04bbcc662abeec3/reports/bringup-2026-12-16.md)
+- `source`: [First firmware boots, payload discovery and the Android chainload.](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/1bc54e584a78aee9e7ebe91fadf641ab24d39efe/reports/bringup-2026-12-16.md)
 
 ## CPU 与中断 {#cpu}
 
@@ -147,7 +147,7 @@ XREAL Android XR Puck \(Aura\), Qualcomm SXR2330P. visionOS 27.2.1 \(24N124\) re
 
 ### 证据 {#cpu-evidence}
 
-- `source`: [CPU topology and PSCI enable method.](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/4606286e5b89f39e36c34e02d04bbcc662abeec3/dts/axrpuck.dts)
+- `source`: [CPU topology and PSCI enable method.](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/1bc54e584a78aee9e7ebe91fadf641ab24d39efe/dts/axrpuck.dts)
 
 ## 内存与 DMA {#memory}
 
@@ -186,8 +186,8 @@ XREAL Android XR Puck \(Aura\), Qualcomm SXR2330P. visionOS 27.2.1 \(24N124\) re
 
 ### 证据 {#memory-evidence}
 
-- `source`: [Board SMMU domains.](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/4606286e5b89f39e36c34e02d04bbcc662abeec3/package/AxrpuckSmmu.cpp)
-- `source`: [Kernel map split that leaves room for GPU buffers.](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/4606286e5b89f39e36c34e02d04bbcc662abeec3/patches/xnu-12377/niobe-kmem-shared-range.patch)
+- `source`: [Board SMMU domains.](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/1bc54e584a78aee9e7ebe91fadf641ab24d39efe/package/AxrpuckSmmu.cpp)
+- `source`: [Kernel map split that leaves room for GPU buffers.](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/1bc54e584a78aee9e7ebe91fadf641ab24d39efe/patches/xnu-12377/niobe-kmem-shared-range.patch)
 
 ## 存储与根卷 {#storage}
 
@@ -228,7 +228,7 @@ XREAL Android XR Puck \(Aura\), Qualcomm SXR2330P. visionOS 27.2.1 \(24N124\) re
 
 ### 证据 {#storage-evidence}
 
-- `source`: [Starts the USB block bridge before root matching.](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/4606286e5b89f39e36c34e02d04bbcc662abeec3/patches/xnu-12377/niobe-usb-block-start.patch)
+- `source`: [Starts the USB block bridge before root matching.](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/1bc54e584a78aee9e7ebe91fadf641ab24d39efe/patches/xnu-12377/niobe-usb-block-start.patch)
 
 ## 显示 {#display}
 
@@ -272,7 +272,7 @@ XREAL Android XR Puck \(Aura\), Qualcomm SXR2330P. visionOS 27.2.1 \(24N124\) re
 
 ### 证据 {#display-evidence}
 
-- `source`: [DisplayPort bring-up, bandwidth votes and DPU scanout.](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/4606286e5b89f39e36c34e02d04bbcc662abeec3/package/AxrpuckDp.cpp)
+- `source`: [DisplayPort bring-up, bandwidth votes and DPU scanout.](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/1bc54e584a78aee9e7ebe91fadf641ab24d39efe/package/AxrpuckDp.cpp)
 
 ## 输入 {#input}
 
@@ -310,8 +310,8 @@ XREAL Android XR Puck \(Aura\), Qualcomm SXR2330P. visionOS 27.2.1 \(24N124\) re
 
 ### 证据 {#input-evidence}
 
-- `source`: [HID pointer service.](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/4606286e5b89f39e36c34e02d04bbcc662abeec3/package/AxrpuckTouchHid.cpp)
-- `source`: [Button polling and Crown mapping.](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/4606286e5b89f39e36c34e02d04bbcc662abeec3/package/AxrpuckButtons.cpp)
+- `source`: [HID pointer service.](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/1bc54e584a78aee9e7ebe91fadf641ab24d39efe/package/AxrpuckTouchHid.cpp)
+- `source`: [Button polling and Crown mapping.](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/1bc54e584a78aee9e7ebe91fadf641ab24d39efe/package/AxrpuckButtons.cpp)
 
 ## GPU {#gpu}
 
@@ -351,7 +351,7 @@ XREAL Android XR Puck \(Aura\), Qualcomm SXR2330P. visionOS 27.2.1 \(24N124\) re
 
 ### 证据 {#gpu-evidence}
 
-- `source`: [Board glue of the Adreno830 driver.](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/4606286e5b89f39e36c34e02d04bbcc662abeec3/package/AxrpuckGpuBoard.cpp)
+- `source`: [Board glue of the Adreno830 driver.](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/1bc54e584a78aee9e7ebe91fadf641ab24d39efe/package/AxrpuckGpuBoard.cpp)
 
 ## 网络 {#network}
 
@@ -388,7 +388,7 @@ XREAL Android XR Puck \(Aura\), Qualcomm SXR2330P. visionOS 27.2.1 \(24N124\) re
 
 ### 证据 {#network-evidence}
 
-- `source`: [USB host bring-up on port 0.](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/4606286e5b89f39e36c34e02d04bbcc662abeec3/package/AxrpuckUsbHost.cpp)
+- `source`: [USB host bring-up on port 0.](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/1bc54e584a78aee9e7ebe91fadf641ab24d39efe/package/AxrpuckUsbHost.cpp)
 
 ## 音频 {#audio}
 
@@ -426,8 +426,8 @@ XREAL Android XR Puck \(Aura\), Qualcomm SXR2330P. visionOS 27.2.1 \(24N124\) re
 
 ### 证据 {#audio-evidence}
 
-- `source`: [Null-sink CoreAudio driver.](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/4606286e5b89f39e36c34e02d04bbcc662abeec3/hal/AxrpuckAudio/README.md)
-- `source`: [DisplayPort playback through the ADSP: 48000 frames/s for nine minutes, no stall; the test tone was heard on the monitor and visionOS's own sound was recorded from the port.](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/4606286e5b89f39e36c34e02d04bbcc662abeec3/package/AxrpuckDpAudio.cpp)
+- `source`: [Null-sink CoreAudio driver.](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/1bc54e584a78aee9e7ebe91fadf641ab24d39efe/hal/AxrpuckAudio/README.md)
+- `source`: [DisplayPort playback through the ADSP: 48000 frames/s for nine minutes, no stall; the test tone was heard on the monitor and visionOS's own sound was recorded from the port.](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/1bc54e584a78aee9e7ebe91fadf641ab24d39efe/package/AxrpuckDpAudio.cpp)
 
 ## 电源 {#power}
 
@@ -464,7 +464,7 @@ XREAL Android XR Puck \(Aura\), Qualcomm SXR2330P. visionOS 27.2.1 \(24N124\) re
 
 ### 证据 {#power-evidence}
 
-- `source`: [Temperature sensors and fan control.](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/4606286e5b89f39e36c34e02d04bbcc662abeec3/package/AxrpuckThermal.cpp)
+- `source`: [Temperature sensors and fan control.](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/1bc54e584a78aee9e7ebe91fadf641ab24d39efe/package/AxrpuckThermal.cpp)
 
 ## 镜像组装 {#packaging}
 
@@ -540,6 +540,6 @@ XREAL Android XR Puck \(Aura\), Qualcomm SXR2330P. visionOS 27.2.1 \(24N124\) re
 
 ### 证据 {#diagnostics-evidence}
 
-- `source`: [Log drain and PSCI reset after a panic.](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/4606286e5b89f39e36c34e02d04bbcc662abeec3/patches/xnu-12377/niobe-panic-psci-reset.patch)
+- `source`: [Log drain and PSCI reset after a panic.](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/1bc54e584a78aee9e7ebe91fadf641ab24d39efe/patches/xnu-12377/niobe-panic-psci-reset.patch)
 
 </div>

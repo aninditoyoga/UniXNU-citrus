@@ -6,7 +6,7 @@
 
 Format 2 UniXNU port for OnePlus Open \(CPH2551 / xueying, SM8550\) targeting macOS 27.3 \(26C5035r, Mac17,11\) on unfolded inner display \(2440x2268\) with a dedicated 150 GiB unixnu GPT partition.
 
-Source record: [porting.toml](https://github.com/semmmlee/UniXNU-xueying/blob/529c30e9a72c0dbd1e4e06bbac5757547533190b/porting.toml), `529c30e9a72c0dbd1e4e06bbac5757547533190b`.
+Source record: [porting.toml](https://github.com/semmmlee/UniXNU-xueying/blob/f66e9ad21a877754d6b4add785aad53f1db3b2ba/porting.toml), `f66e9ad21a877754d6b4add785aad53f1db3b2ba`.
 
 This page is generated from the device record.
 
@@ -14,15 +14,16 @@ This page is generated from the device record.
 | --- | --- |
 | [Configuration](#configuration) | `implemented` |
 | [Firmware and boot](#firmware) | `planned` |
-| [CPU and interrupts](#cpu) | `planned` |
+| [CPU and interrupts](#cpu) | `implemented` |
 | [Memory and DMA](#memory) | `planned` |
 | [Storage and root](#storage) | `planned` |
-| [Display](#display) | `planned` |
-| [Input](#input) | `planned` |
-| [GPU](#gpu) | `planned` |
-| [Network](#network) | `planned` |
+| [Display](#display) | `implemented` |
+| [Input](#input) | `implemented` |
+| [GPU](#gpu) | `implemented` |
+| [Network](#network) | `implemented` |
+| [usb](#usb) | `implemented` |
 | [Audio](#audio) | `planned` |
-| [Power](#power) | `planned` |
+| [Power](#power) | `implemented` |
 | [video](#video) | `planned` |
 | [foldable](#foldable) | `planned` |
 | [Image assembly](#packaging) | `implemented` |
@@ -32,7 +33,7 @@ This page is generated from the device record.
 
 `implemented`
 
-Components: `AppleKeyStoreState`.
+Components: `AppleKeyStoreState`, `SoftwareAES`.
 
 ### Hardware and dependencies {#configuration-inputs}
 
@@ -54,6 +55,12 @@ Components: `AppleKeyStoreState`.
 - OnePlus Open board codename is xueying \(OP5973L1 / CPH2551; sibling OPPO Find N3 PHN110\).
 - The device remains xueying. Its package is mounted at kits/sheng for the arm64e storage adapter. The boot image limit is 192 MiB under \[bootimg\].
 - The package preflight exercises the optional interfaces and sequential store reads. Limit IPSW concurrency to 16 and surface all kernel linker symbol names on failure.
+- Removed duplicate bootimg.dtb\_node for /reserved-memory/splash\_region \(0xB8000000+0x02B00000, cont\_splash\_region\) because both CPH2551's live DTB and dts/xueying-abl.dts already define it, avoiding FDT\_ERR\_EXISTS in upstream bootimg.py's fdtput -c.
+- Wave-1 build \(de9b588\) passed all arm64e PAC vtable checks and displayed the native macOS 27.3 graphical boot progress bar on hardware via WindowServer.
+- Wave-2 \(28b5953 + boot-init.img\) booted natively into the macOS 27.3 desktop \(616s uptime, 577 frames presented, 6332 Metal GPU jobs, 8-core EPSS scaling, BT 5.3 scanning 5766 BLE reports, 120 GiB persistent Data initialized with D st=3 and 368/368 addon files\).
+- Wave-3 \(0ea8f04\) verified WCN7850 Wi-Fi 6E scanning 19 networks \(err=0\), Goodix GT9966 touch responding, and physical volume/power buttons working on hardware.
+- Wave-3.1 \(d2b3ec1\) verified smooth zero-copy DPU direct scanout \(dpu-scanout=2\) and responsive GT9966 falling-edge touch logic; gFlip=5 rotated top-left to bottom-right, so touch-flip=6 \(90 deg CCW\) aligns axes exactly without recompiling the kernel.
+- Wave 4 uses adsp=2 dp=3 usb=1 with PMIC-driven role changes. The ordinary command line is 997 bytes and retains touch-flip=6.
 
 ### Completion criteria {#configuration-completion}
 
@@ -61,16 +68,16 @@ Components: `AppleKeyStoreState`.
 
 ### Current limits {#configuration-limits}
 
-- Configured on a Windows host; macOS 27.3 build runs on GitHub Actions macos-26 or a macOS host.
+- Configured on a Windows host; macOS 27.3 build runs on the rented Apple M4 Mac host.
 
 ### Next action {#configuration-next_action}
 
-- Check the workflow for the exact revision before testing any image.
+- Fast-repack payload and boot.img on the M4 Mac with touch-flip=6 \(no kernel rebuild, no data-reset=1\) and test fastboot boot.
 
 ### Evidence {#configuration-evidence}
 
-- `source`: [Format 2 board configuration updated to macos-27.3-26C5035r \(Mac17,11\) default.](https://github.com/semmmlee/UniXNU-xueying/blob/529c30e9a72c0dbd1e4e06bbac5757547533190b/board.toml)
-- `source`: [Pinned UniXNU-sm8550-common source commit.](https://github.com/semmmlee/UniXNU-xueying/blob/529c30e9a72c0dbd1e4e06bbac5757547533190b/feeds.toml)
+- `source`: [Added touch-flip=6 \(90 deg CCW\) override to kernel\_args for 30s payload/bootimg repack.](https://github.com/semmmlee/UniXNU-xueying/blob/f66e9ad21a877754d6b4add785aad53f1db3b2ba/board.toml)
+- `source`: [Wave-3.1 \(d2b3ec1\) verified smooth DPU direct scanout and normal GT9966 touch logic on hardware.](https://github.com/semmmlee/UniXNU-xueying/blob/f66e9ad21a877754d6b4add785aad53f1db3b2ba/configs/xueying_macos_defconfig)
 
 ## Firmware and boot {#firmware}
 
@@ -96,6 +103,7 @@ Components: `DarwinBoot`.
 
 - Dumped CPH2551 uefiplat.cfg confirms UEFI FD window 0xA7000000+0x400000, SecPagePoolCount = 0x1800, and PIL Reserved = 0x8A800000+0x18280000. FD base 0xA7100000 size 0x300000 matches uefi-sheng/aston.toml and SHENG\_RD\_MAILBOX\_ADDR 0xA70FF000.
 - The package workflow applies the tracked UEFI overlay to the upstream firmware checkout.
+- Added pure JSON upstream firmware manifests for WCN7850 Wi-Fi \(firmware/wcn7850/manifest.json\) and QCA Bluetooth \(firmware/bluetooth/manifest.json\); zero OEM binaries are committed.
 
 ### Completion criteria {#firmware-completion}
 
@@ -103,56 +111,58 @@ Components: `DarwinBoot`.
 
 ### Current limits {#firmware-limits}
 
-- Firmware build has not yet been executed on macOS/Linux host or CI.
+- UEFI build verified on M4 Mac; Wave-2 radio firmware manifests await M4 staging.
 
 ### Next action {#firmware-next_action}
 
-- Run .github/workflows/package.yml on macos-26 \(or build locally in WSL2\) to produce SILICIUM\_UEFI.fd and boot.img, then test with fastboot boot.
+- Build Wave-2 on the M4 Mac to stage pinned Wi-Fi/BT firmware into the addon.
 
 ### Evidence {#firmware-evidence}
 
-- `source`: [FD base/size updated to 0xA7100000/0x300000 matching dumped OEM uefiplat.cfg window.](https://github.com/semmmlee/UniXNU-xueying/blob/529c30e9a72c0dbd1e4e06bbac5757547533190b/uefi-overlay/Resources/Configs/xueying.toml)
+- `source`: [FD base/size updated to 0xA7100000/0x300000 matching dumped OEM uefiplat.cfg window.](https://github.com/semmmlee/UniXNU-xueying/blob/f66e9ad21a877754d6b4add785aad53f1db3b2ba/uefi-overlay/Resources/Configs/xueying.toml)
+- `source`: [Pinned upstream WCN7850 Wi-Fi firmware manifest \(no binaries\).](https://github.com/semmmlee/UniXNU-xueying/blob/f66e9ad21a877754d6b4add785aad53f1db3b2ba/firmware/wcn7850/manifest.json)
+- `source`: [Pinned upstream QCA Bluetooth firmware manifest \(no binaries\).](https://github.com/semmmlee/UniXNU-xueying/blob/f66e9ad21a877754d6b4add785aad53f1db3b2ba/firmware/bluetooth/manifest.json)
 
 ## CPU and interrupts {#cpu}
 
-`planned`
+`implemented`
 
 Components: `ArmDTPlatform`, `ArmCpu`.
 
 ### Hardware and dependencies {#cpu-inputs}
 
-- SM8550 8-core topology \(cpu0-2 Cortex-A510 E, cpu3-4 A715 P, cpu5-6 A710 P, cpu7 X3 P\), GICv3 at 0x17100000/0x17180000, 19.2 MHz generic timer, PSCI 1.0 SMC.
+- SM8550 8-core topology \(cpu0-2 Cortex-A510 E, cpu3-4 A715 P, cpu5-6 A710 P, cpu7 X3 P\), GICv3 at 0x17100000/0x17180000, EPSS cpufreq-hw at 0x17d91000/0x17d92000/0x17d93000, 19.2 MHz generic timer, PSCI 1.0 SMC.
 
 ### Configuration {#cpu-configuration}
 
 - dts/xueying.dts inherits sm8550.dtsi and sets unixnu,cluster-type E/P for cpu0-2 and cpu3-7.
-- ArmDTPlatform and ArmCpu selected in board.toml; smp=1, armcpu-spi-ipi=1, armcpu-self-ipi=1 in kernel\_args.
+- Wave-2 links CpuFreqProbe.cpp, ThermalProbe.cpp, ThermalLevel.cpp, and BoardClock.cpp; cpufreq=4 enabled in kernel\_args.
 
 ### Procedure {#cpu-procedure}
 
 - Confirm MPIDR affinities, GICv3 ranges, and PSCI method match the dumped OnePlus Open DTB.
-- Boot Stage-A kernel via fastboot boot and verify all 8 CPUs, timer ticks, and IPIs.
+- Boot Wave-2 kernel via fastboot boot and verify EPSS dynamic frequency scaling accelerates boot and UI.
 
 ### Development findings {#cpu-findings}
 
-- SM8550 CPU topology and GICv3 layout are shared via UniXNU-sm8550-common dts/sm8550.dtsi.
-- CpuFreqSnapshot.h provides diagnostic declarations only. Hardware frequency control remains untested.
+- Verified in live CPH2551 DTB: /soc/qcom,cpufreq-hw matches SM8550 EPSS bases 0x17d91000, 0x17d92000, 0x17d93000 identically to sheng/aston.
+- Wave-1 \(de9b588\) ran slowly at low boot clock because CpuFreqProbe was not linked yet; Wave-2 enables cpufreq=4 plus ThermalProbe/ThermalLevel/BoardClock.
 
 ### Completion criteria {#cpu-completion}
 
-- All 8 CPU cores reach kernel entry and generic timer/IPI handling runs without stalls.
+- All 8 CPU cores scale dynamically via EPSS and thermal/clock probes operate cleanly.
 
 ### Current limits {#cpu-limits}
 
-- Not yet built or executed on hardware.
+- Not yet compiled or executed on hardware in Wave 2.
 
 ### Next action {#cpu-next_action}
 
-- Verify CPU topology and GIC ranges against dumped device DTB during Stage-A bring-up.
+- Build Wave-2 on the M4 Mac and verify fast boot/desktop speed with cpufreq=4.
 
 ### Evidence {#cpu-evidence}
 
-- `source`: [SM8550 E/P cluster tags configured for cpu0-cpu7.](https://github.com/semmmlee/UniXNU-xueying/blob/529c30e9a72c0dbd1e4e06bbac5757547533190b/dts/xueying.dts)
+- `source`: [SM8550 EPSS governor, thermal monitoring, and BoardClock added to Wave-2 build.](https://github.com/semmmlee/UniXNU-xueying/blob/f66e9ad21a877754d6b4add785aad53f1db3b2ba/package/CpuFreqProbe.cpp)
 
 ## Memory and DMA {#memory}
 
@@ -167,16 +177,17 @@ Components: `ArmSmmu4K`.
 ### Configuration {#memory-configuration}
 
 - \[arch\] page\_size = 16384 and CONFIG\_XNU\_ARM64\_16K\_PAGES=y \(4 KiB optional in xueying\_ipados27\_4k\_defconfig\).
-- uefi-overlay MemoryMapLib.c and dts/xueying.dts declare contiguous 0x80000000..0x100000000 regions, all verified no-map carveouts, and 16 GiB high banks \(0x880000000+0x35700000, 0x8C0000000+0x340000000\).
+- dts/xueying.dts declares the single contiguous ADT handoff window \(0x80000000+0x80000000\) required by devicetree.py; uefi-overlay MemoryMapLib.c declares the full 16 GiB RAM map and all verified no-map carveouts.
 
 ### Procedure {#memory-procedure}
 
 - Validate MemoryMapLib.c contiguity/alignment programmatically.
-- Confirm XNU skips all firmware-owned carveouts and ArmSmmu4K handles 4 KiB GPU translations during Stage-A boot.
+- Confirm XNU skips all firmware-owned carveouts and ArmSmmu4K handles 4 KiB GPU translations.
 
 ### Development findings {#memory-findings}
 
-- Live CPH2551 dump showed PIL Reserved = 0x8A800000+0x18280000 \(8 MiB smaller than initial draft\), adspslpi tail at 0xA2A80000+0x00800000, mpss\_dsm at 0xD4D00000+0x03300000, hwfence-shmem at 0xE6440000+0x002DD000, trust\_ui\_vm/oem\_vm under 0xF3800000+0x0C000000, and llcc\_lpi at 0xFF800000+0x00600000.
+- Live CPH2551 dump showed PIL Reserved = 0x8A800000+0x18280000, adspslpi tail at 0xA2A80000+0x00800000, mpss\_dsm at 0xD4D00000+0x03300000, hwfence-shmem at 0xE6440000+0x002DD000, trust\_ui\_vm/oem\_vm under 0xF3800000+0x0C000000, and llcc\_lpi at 0xFF800000+0x00600000.
+- Added package/AppsSmmuLock.h, SmmuBypass.h, ShengScm.&\#123;c,h&\#125;, QcomMdt.&\#123;c,h&\#125;, FatVolume.&\#123;c,h&\#125;, and MhiBoot.&\#123;c,h&\#125; for Wave-2 GPU/Wi-Fi/BT SMMU &amp; firmware loading.
 
 ### Completion criteria {#memory-completion}
 
@@ -184,15 +195,17 @@ Components: `ArmSmmu4K`.
 
 ### Current limits {#memory-limits}
 
-- Reconciled statically against device dump; not yet executed under XNU on hardware.
+- Reconciled statically against device dump; Wave-2 SMMU/SCM helpers await M4 build and hardware test.
 
 ### Next action {#memory-next_action}
 
-- Verify memory handoff and free-range map during Stage-1 UEFI / Stage-A XNU boot.
+- Build Wave-2 on the M4 Mac and verify GPU/Wi-Fi SMMU contexts and SCM ZAP authentication.
 
 ### Evidence {#memory-evidence}
 
-- `source`: [Silicon-verified CPH2551 memory map and carveouts reconciled against live DTB and uefiplat.cfg.](https://github.com/semmmlee/UniXNU-xueying/blob/529c30e9a72c0dbd1e4e06bbac5757547533190b/docs/HARDWARE.md)
+- `source`: [Silicon-verified CPH2551 memory map and carveouts reconciled against live DTB and uefiplat.cfg.](https://github.com/semmmlee/UniXNU-xueying/blob/f66e9ad21a877754d6b4add785aad53f1db3b2ba/docs/HARDWARE.md)
+- `source`: [RAII lock wrapper for shared SM8550 apps\_smmu context bank access.](https://github.com/semmmlee/UniXNU-xueying/blob/f66e9ad21a877754d6b4add785aad53f1db3b2ba/package/AppsSmmuLock.h)
+- `source`: [SM8550 SMMU bypass and helper headers staged for Wave-2 Wi-Fi/BT/GPU.](https://github.com/semmmlee/UniXNU-xueying/blob/f66e9ad21a877754d6b4add785aad53f1db3b2ba/package/SmmuBypass.h)
 
 ## Storage and root {#storage}
 
@@ -219,6 +232,7 @@ Components: `ShengUfs`, `VirtioMmioBlock`, `VerifiedRoot`, `RamBlock`.
 - Dedicated 150.00 GiB unixnu GPT partition created cleanly without wiping Android userdata \(25s boot, Magisk intact\).
 - The host builder reconstructs OS, SystemOS and App block tables from the selected IPSW and checks them against the shipped headers before assembling the unixnu image.
 - Drop the Sheng userdata benchmark. Serve RamBlock readv through bounded NativeUfs store reads, stopping at the first failure.
+- Extended the display SMMU window from four to eight 32 MiB slots. External DMA uses 4..6 with scratch at 7. No partition layout changes.
 
 ### Completion criteria {#storage-completion}
 
@@ -234,30 +248,34 @@ Components: `ShengUfs`, `VirtioMmioBlock`, `VerifiedRoot`, `RamBlock`.
 
 ### Evidence {#storage-evidence}
 
-- `source`: [Verified sda15 unixnu LBAs \(84491008..123812607, 4096 B/sector\) recorded.](https://github.com/semmmlee/UniXNU-xueying/blob/529c30e9a72c0dbd1e4e06bbac5757547533190b/board.toml)
+- `source`: [Verified sda15 unixnu LBAs \(84491008..123812607, 4096 B/sector\) recorded.](https://github.com/semmmlee/UniXNU-xueying/blob/f66e9ad21a877754d6b4add785aad53f1db3b2ba/board.toml)
 
 ## Display {#display}
 
-`planned`
+`implemented`
 
 Components: `GopFramebuffer`.
 
 ### Hardware and dependencies {#display-inputs}
 
-- Unfolded inner display: 2440x2268 @ 120 Hz, MDSS/MDP 0x0AE00000 \(hw 0x90000001\), dual VIG0 \(+0x5000\) + VIG1 \(+0x7000\) pipes, CTL0 \(+0x16000\), ABL framebuffer SRC0\_ADDR 0xB8000000 \(stride 9760, 0x02B00000\), apps\_smmu stream 0x1C00 \(CB4\), MIPI DCS 0x51 brightness.
+- Unfolded inner display: 2440x2268 @ 120 Hz, MDSS/MDP 0x0AE00000 \(hw 0x90000001\), dual VIG0 \(+0x5000\) + VIG1 \(+0x7000\) pipes, CTL0 \(+0x16000\), ABL framebuffer SRC0\_ADDR 0xB8000000 \(stride 9760, 0x02B00000\), apps\_smmu stream 0x1C00 \(CB4\), \~426 dpi \(7.82 inch\).
 
 ### Configuration {#display-configuration}
 
-- board.toml sets offline-legacy-gop=1 and fb-bgra=1; uefi-xueying sets PcdFrameBufferWidth=2440, PcdFrameBufferHeight=2268, PcdFrameBufferColorDepth=32.
+- CONFIG\_XNU\_NATIVE\_LEGACY\_DISPLAY=y; build-gop-legacy-display-27.py binds NativeLegacyDisplay and NativeGOPPresenter against legacy-display-26C5035r.json; kernel\_args use offline-legacy-gop=1, offline-legacy-cpu-present=1, offline-legacy-unit-scale=2, fb-bgra=1, vsync=60, vsync-fixed=1, gop-hw-vblank=0.
 
 ### Procedure {#display-procedure}
 
 - Boot with the phone unfolded so ABL initializes the inner panel.
-- Verify UEFI SimpleFbDxe menu and early XNU verbose framebuffer text render with correct stride and colors.
+- Verify WindowServer starts and renders macOS 27.3 desktop at 2x HiDPI \(1220x1134 logical points on 2440x2268 GOP\) without vc-text overwrite.
 
 ### Development findings {#display-findings}
 
 - Inner panel uses dual-pipe split \(two 1220 px halves\) with stride 9760 bytes \(2440 \* 4\). Reading unmapped MDP blocks outside the stock DT can hard-hang the SoC.
+- Wave-2 \(28b5953 + boot-init.img\) reached the macOS 27.3 desktop with 577 frames presented and Adreno 740 executing 6332 Metal submissions with 0 hangs or faults.
+- Wave-3 \(0ea8f04\) proved lag came from fb-gpu=1 having no NGP\_METHOD\_WAIT\_SWAP client in NativeMetal, causing every 22.1 MiB frame to fall back to uncached CPU copy into 0xB8000000 \(143-285 ms/frame\).
+- Wave-3.1 enables SM8550 DPU zero-copy direct scanout \(dpu-scanout=2, sheng-dpu-scanout=2, fb-half=2, ca-triple-buffer=1, log-display=1\); xueying\_live.dtb confirms /soc/qcom,smmu\_sde\_unsec\_cb iommus = &lt;0x4b 0x1c00 0x2&gt;.
+- Ported the SM8550 DP hotplug, EDID, link training and external framebuffer path using FSA4480 at 0x42 on 0x988000. No PS5169 transactions or orientation GPIO 11.
 
 ### Completion criteria {#display-completion}
 
@@ -265,37 +283,43 @@ Components: `GopFramebuffer`.
 
 ### Current limits {#display-limits}
 
-- Single unfolded inner display only; cover display and fold switching are deferred to the foldable area.
+- External DP requires a compatible Alt Mode sink and device testing. The foldable panel target remains the unfolded inner display. DCS backlight control is pending.
 
 ### Next action {#display-next_action}
 
-- Validate GOP framebuffer width, height, stride, and pixel format on hardware during Stage-1 UEFI bring-up.
+- Rebuild Wave-3.1 on the M4 Mac and verify dpu-scanout=2 zero-copy frame rate on hardware.
 
 ### Evidence {#display-evidence}
 
-- `source`: [Inner display MDP/pipe/framebuffer parameters documented.](https://github.com/semmmlee/UniXNU-xueying/blob/529c30e9a72c0dbd1e4e06bbac5757547533190b/docs/HARDWARE.md)
+- `source`: [Wave-3.1 enables dpu-scanout=2, sheng-dpu-scanout=2, fb-half=2, ca-triple-buffer=1, and log-display=1.](https://github.com/semmmlee/UniXNU-xueying/blob/f66e9ad21a877754d6b4add785aad53f1db3b2ba/board.toml)
+- `source`: [Wave-3 probes native\_touch\_probe\(\), sheng\_buttons\_probe\(\), and native\_hid\_input\_probe\(\) verified on hardware.](https://github.com/semmmlee/UniXNU-xueying/blob/f66e9ad21a877754d6b4add785aad53f1db3b2ba/package/LegacyDisplayProbe.cpp)
 
 ## Input {#input}
 
-`planned`
+`implemented`
+
+Components: `QcomGeniSpi`, `ShengHidInput`, `ShengNovatekTouch`.
 
 ### Hardware and dependencies {#input-inputs}
 
-- Inner touchscreen: Goodix GT9966 over SPI \(QUPv3/GENI SE4, GPIO 44..47\). Physical power and volume buttons.
+- Inner touchscreen: Goodix GT9966 over SPI \(QUP1 SE4 spi@a90000, GPIO 44..47, ldob4 1800 mV, AVDD GPIO 10, RESET GPIO 24, IRQ GPIO 25, 22680x24400 panel coords, max 12 MHz\). Physical buttons: PMK8550 PON \(bit 7 Power, bit 6 RESIN VolUp\) and PM8550 GPIO 6 \(bit 0 active-low VolDown\).
 
 ### Configuration {#input-configuration}
 
-- board.toml \[adt.buttons\] defines hold, voldown, volup, home-button-type = 2. No touch driver component is selected yet.
+- board.toml \[components\] includes QcomGeniSpi and ShengHidInput \(embedded in build-gop-legacy-display-27.py\); kernel\_args enable offline-hid-input=1, offline-hid-home=1, touch=4, touch-hid=1, touch-split=1, buttons=1, log-input=1.
+- scripts/build-xueying-source-drivers.py compiles pinned NativeHidInput.cpp and GeniSpi.c with local GoodixGt9966.c, TouchProbe.cpp, and ButtonProbe.cpp without ShengNovatekTouch.
 
 ### Procedure {#input-procedure}
 
-- Use a USB-C hub with wired USB keyboard/mouse for initial bring-up.
-- Later, confirm exact GT9966 SPI bus, interrupt/reset GPIOs, and PMIC supply from dumped xueying DTS and implement a clean XNU HID touch driver using QcomGeniSpi.
+- Build Wave-3 on the M4 Mac to compile and PAC-audit NativeHidInput against scripts/hid-device-26C5035r.json.
+- Test unfolded inner touchscreen response \(adjust touch-flip=N if axes need rotation/mirroring\) and Power/VolUp/VolDown buttons on macOS 27.3.
 
 ### Development findings {#input-findings}
 
-- Verified in live CPH2551 DTB: inner touch is /soc/qcom,qupv3\_1\_geni\_se@ac0000/spi@a90000/goodix\_gt9966@0 \(goodix-gt9966, status=ok\); cover touch is /soc/qcom,qupv3\_2\_geni\_se@8c0000/spi@888000/goodix\_gt9916@0. ShengNovatekTouch is NOT compatible.
-- The touch diagnostic headers do not supply a Goodix input driver.
+- Verified in live CPH2551 DTB: inner touch is /soc/qcom,qupv3\_1\_geni\_se@ac0000/spi@a90000/goodix\_gt9966@0 \(goodix-gt9966, status=ok, max-num-support=10, panel-coords 22680x24400\); ShengNovatekTouch is NOT compatible.
+- Verified in live CPH2551 DTB: /soc/qcom,spmi@c42d000/qcom,pmk8550@0/pon\_hlos@1300/resin maps to linux,code 0x73 \(KEY\_VOLUMEUP\) and /soc/gpio\_keys/vol\_up \(PM8550 GPIO 6\) maps to linux,code 0x72 \(KEY\_VOLUMEDOWN\), so ButtonProbe defaults gVolumeSwap = 1.
+- Wave-3 hardware log \(0ea8f04, slot 270\): GT9966 and PMIC buttons both worked on hardware, but the level-low IRQ gate skipped 95.3% of falling-edge GPIO 25 pulses \(irq n=16682, reads=783, strokes stuck 133-166s\) and axes were rotated 90 deg CCW relative to landscape.
+- Wave-3.1 removes the level-low gate in TouchProbe.cpp \(waking cleanly on falling-edge IRQs with 16 ms down fallback\) and defaults gFlip = 5 \(90 deg CW: \(32767 - y, x\)\).
 
 ### Completion criteria {#input-completion}
 
@@ -303,92 +327,143 @@ Components: `GopFramebuffer`.
 
 ### Current limits {#input-limits}
 
-- No GT9966 XNU touch driver exists yet; ShengNovatekTouch is intentionally excluded.
+- Wave-3.1 falling-edge IRQ fix and gFlip=5 await M4 Mac rebuild and hardware test.
 
 ### Next action {#input-next_action}
 
-- Extract GT9966 DTS node, IRQ/reset GPIOs, and rail names from the OnePlus Open Android DT.
+- Rebuild Wave-3.1 on the M4 Mac and verify responsive 90 deg CW touch tracking in SHLOG001.
 
 ### Evidence {#input-evidence}
 
-Collect evidence using the next action.
+- `source`: [Clean BSD-2-Clause-Patent Goodix Berlin SPI protocol core verified on hardware \(625 frames decoded in Wave-3\).](https://github.com/semmmlee/UniXNU-xueying/blob/f66e9ad21a877754d6b4add785aad53f1db3b2ba/package/GoodixGt9966.c)
+- `source`: [Wave-3.1 fixes falling-edge GPIO 25 pulse handling and sets default gFlip = 5 \(90 deg CW\).](https://github.com/semmmlee/UniXNU-xueying/blob/f66e9ad21a877754d6b4add785aad53f1db3b2ba/package/TouchProbe.cpp)
+- `source`: [PMK8550/PM8550 buttons verified on hardware \(volume HUD appeared in Wave-3\).](https://github.com/semmmlee/UniXNU-xueying/blob/f66e9ad21a877754d6b4add785aad53f1db3b2ba/package/ButtonProbe.cpp)
 
 ## GPU {#gpu}
 
-`planned`
+`implemented`
 
 Components: `Adreno740`, `NativeMetal`, `Sm8550Platform`, `AdrenoPM4`, `AdrenoFirmware`.
 
 ### Hardware and dependencies {#gpu-inputs}
 
-- Qualcomm Adreno 740 \(0x03D00000\), GMU 740.1 \(0x03D6A000\), GPU SMMU \(0x03DA0000\), OnePlus-signed a740\_zap.mbn extracted from device vendor firmware.
+- Qualcomm Adreno 740 \(0x03D00000\), GMU 740.1 \(0x03D6A000 / live DTB gmu@3d69000\), GPU SMMU \(0x03DA0000\), gpu\_micro\_code\_region@9b09a000+0x2000, OnePlus-signed a740\_zap.mbn \(12088 B, SHA-256 e9c73115... supplied out-of-tree via XUEYING\_GPU\_ZAP\).
 
 ### Configuration {#gpu-configuration}
 
-- Adreno740 + NativeMetal selected \(gpu\_backend = native\); Sm8550Platform, AdrenoPM4, AdrenoFirmware, and ArmSmmu4K pulled in as dependencies.
+- Adreno740 + NativeMetal selected \(gpu\_backend = native\); board.toml runs fetch-sheng-dts.py, fetch-adreno-inputs.py, prepare-sheng-gmu.py, prepare-sheng-gpu-smmu.py, prepare-sheng-gmu-votes.py, build-adreno740-kits.py, build-adreno740-accelerator.py, and build-gop-legacy-display-27.py.
+- kernel\_args enable gpu-power=9, gpu-metal=1, fb-gpu=1, fb-bgra=1, gpu-dcvs=1, gpu-addon=1.
 
 ### Procedure {#gpu-procedure}
 
-- Pull OnePlus-signed a740\_zap.\* from the device's /vendor/firmware \(never commit it\).
-- After Stage-A framebuffer boot works, enable GPU archive recipes and verify GMU HFI boot and NativeMetal rendering.
+- Pass XUEYING\_GPU\_ZAP=/path/to/a740\_zap.mbn on the M4 Mac during package.sh \(binary never enters Git\).
+- Boot Wave-2 via fastboot boot and verify GMU cold start, PAS 13 ZAP authentication, and NativeMetal desktop acceleration.
 
 ### Development findings {#gpu-findings}
 
-- OnePlus Open uses the same SM8550 Adreno 740 silicon as sheng and aston; OEM-signed a740\_zap.\* binaries have been backed up locally outside Git.
-- The source archive adds the Adreno submission, GMU context, SMMU and PM4 implementations before staging the accelerator. No Xiaomi firmware or board-specific voltage tables are embedded.
+- Verified in live CPH2551 DTB: gpu\_micro\_code\_region@9b09a000+0x2000, kgsl-smmu@3da0000, and gmu@3d69000 match SM8550 reference addresses identically.
+- scripts/build-adreno740-kits.py embeds shared GMU/SQE firmware plus OnePlus Open's own a740\_zap.mbn verified against scripts/data/xueying-gpu-inputs.json.
 
 ### Completion criteria {#gpu-completion}
 
-- Adreno 740 initializes with HFI votes, completes PM4 submissions over 4 KiB SMMU mappings, and presents via NativeMetal.
+- Adreno 740 initializes with HFI votes, authenticates ZAP via TrustZone, completes PM4 submissions over 4 KiB SMMU mappings, and accelerates macOS 27.3 UI via NativeMetal.
 
 ### Current limits {#gpu-limits}
 
-- Not yet wired into board archive recipes or tested on hardware; ZAP firmware must be extracted from device.
+- Wave-2 GPU build has passed static checks on Windows and awaits M4 Mac build and hardware boot.
 
 ### Next action {#gpu-next_action}
 
-- Validate OnePlus-specific power, firmware and display handoff on hardware before enabling acceleration.
+- Transfer 12 KB a740\_zap.mbn to M4 Mac, build Wave-2, and verify accelerated macOS 27.3 desktop.
 
 ### Evidence {#gpu-evidence}
 
-- `source`: [SM8550 gpu, gmu, and gpu\_smmu nodes enabled from sm8550.dtsi.](https://github.com/semmmlee/UniXNU-xueying/blob/529c30e9a72c0dbd1e4e06bbac5757547533190b/dts/xueying.dts)
+- `source`: [GMU/SQE/ZAP firmware embedding wired using scripts/data/xueying-gpu-inputs.json \(no binary in Git\).](https://github.com/semmmlee/UniXNU-xueying/blob/f66e9ad21a877754d6b4add785aad53f1db3b2ba/scripts/build-adreno740-kits.py)
+- `source`: [Adreno 740 GMU/SQE/ZAP/NativeMetal power &amp; bring-up probe added.](https://github.com/semmmlee/UniXNU-xueying/blob/f66e9ad21a877754d6b4add785aad53f1db3b2ba/package/GpuPowerProbe.cpp)
 
 ## Network {#network}
 
-`planned`
+`implemented`
+
+Components: `Ath12kWifi`, `QcaBluetooth`.
 
 ### Hardware and dependencies {#network-inputs}
 
-- Qualcomm WCN7850 Wi-Fi 6E \(PCIe0\) and Bluetooth 5.3 \(GENI UART\), PMK8550 GPIO3 32.768 kHz sleep\_clk, device board data / firmware extracted independently.
+- Qualcomm WCN7850 Wi-Fi 6E \(PCIe0, PERST GPIO 94, CLKREQ GPIO 95, WAKE GPIO 96, WLAN\_EN GPIO 80\) and Bluetooth 5.3 \(BT\_EN GPIO 81, SW\_CTRL GPIO 82, UART 0x898000\), PMK8550 GPIO3 32.768 kHz sleep\_clk.
 
 ### Configuration {#network-configuration}
 
-- dts/xueying.dts declares wlan \(qcom,wcn7850\) and bluetooth \(qcom,wcn7850-bt\) ADT nodes. Ath12kWifi and QcaBluetooth are deferred until post-Stage-A bring-up.
+- Wave-2 enables Ath12kWifi \(wifi=5, awdl=1\) + QcaBluetooth \(bluetooth=1\) + ShengEthernet \(en0, ethernet=1\). board.toml configures wifi\_tool/bluetooth\_tool for macos27 using pinned upstream firmware manifests \(no OEM binaries in Git\).
 
 ### Procedure {#network-procedure}
 
-- Verify PCIe0 rails, PERST/wake GPIOs, and PMK8550 GPIO3 32.768 kHz sleep\_clk enablement before enabling Ath12kWifi.
+- Build Wave-2 on the M4 Mac \(build-wifi-userspace.py and build-bluetooth-userspace.py stage pinned firmware and signed daemons into the GPU addon\).
+- Boot Wave-2 and verify WCN7850 Wi-Fi 6E and Bluetooth 5.3 initialization.
 
 ### Development findings {#network-findings}
 
-- On OnePlus Open, WCN7850 requires PMK8550 GPIO3 32.768 kHz sleep\_clk to avoid firmware credit stalls \(documented in oneplus-open-windows\).
-- The source storage recipe uses the Wi-Fi and Bluetooth firmware interfaces without bundling OEM firmware.
+- Verified in live CPH2551 DTB: PCIe0 uses GPIO 94/95/96, iommu-map maps SID 0x1401 \(identical to NativeUfs.cpp:1048\), bt\_qca6490 uses WLAN\_EN GPIO 80, BT\_EN GPIO 81, SW\_CTRL GPIO 82.
+- Wave-2 hardware log \(28b5953\): Bluetooth 5.3 works fully \(state=2 error=0 phase=7, 5766 BLE scan reports\). Wi-Fi PCIe0 enumerated \(id=011317cb, ep=110717cb\) and stopped at \[wifi-mhi\] step=-11 only because sheng-wifi=5 was missing from board.toml.
+- Wave-3 adds sheng-wifi=5 to allocate the 64 MiB apps\_smmu DMA window for WCN7850.
 
 ### Completion criteria {#network-completion}
 
-- WCN7850 enumerates, loads firmware, associates over 802.11ax, and Bluetooth discovers BLE devices.
+- en0 unblocks clocksyncd, WCN7850 associates over 802.11ax, and Bluetooth discovers BLE devices.
 
 ### Current limits {#network-limits}
 
-- Deferred until Stage-A boot, storage, display, and USB are working.
+- Bluetooth 5.3 hardware-verified; WCN7850 Wi-Fi 6E DMA fix \(sheng-wifi=5\) awaits Wave-3 hardware boot.
 
 ### Next action {#network-next_action}
 
-- Extract WCN7850 board-2.bin/firmware metadata from device vendor image after Stage-A boot.
+- Build Wave-3 on the M4 Mac and verify \[wifi-mhi\] proceeds past step=-11 on hardware.
 
 ### Evidence {#network-evidence}
 
-Collect evidence using the next action.
+- `source`: [Added sheng-wifi=5 alongside wifi=5 after verifying PCIe0 iommu-map stream ID 0x1401 in xueying\_live.dtb.](https://github.com/semmmlee/UniXNU-xueying/blob/f66e9ad21a877754d6b4add785aad53f1db3b2ba/board.toml)
+- `source`: [QcaBluetooth hardware-verified on CPH2551 with 5766 BLE scan reports.](https://github.com/semmmlee/UniXNU-xueying/blob/f66e9ad21a877754d6b4add785aad53f1db3b2ba/package/BluetoothProbe.cpp)
+
+## usb {#usb}
+
+`implemented`
+
+Components: `QcomDwc3`.
+
+### Hardware and dependencies {#usb-inputs}
+
+- SM8550 DWC3 core \(0x0A600000\), Synopsys eUSB2 HS PHY \(0x088E3000\), PM8550B eUSB2 repeater \(SPMI SID 7, 0xFD00\), USB QMP PHY \(0x088E8000\).
+
+### Configuration {#usb-configuration}
+
+- QcomDwc3 adapted for OnePlus Open: qcom,param-override-seq tuning from xueying\_live.dtb \(&\#123;0x51,0x0e&\#125;,&\#123;0x53,0x06&\#125;,&\#123;0x54,0x03&\#125;,&\#123;0x57,0x06&\#125;\), Xiaomi PS5169 retimer \(i2c@a80000 addr 0x28 is NXP NFC qcom,sn-nci on xueying\) and orientation GPIO 11 removed, symmetric USB 2.0 High-Speed host enabled with usb=1 and UCSI.
+
+### Procedure {#usb-procedure}
+
+- Build QcomDwc3 against usb-xdci-26C5035r.json and usb-xhci-26C5035r.json inside build-gop-legacy-display-27.py.
+- Boot with a USB-C mouse/keyboard attached and confirm IOUSBHostHIDDevice enumeration on the macOS 27.3 desktop.
+
+### Development findings {#usb-findings}
+
+- Verified in live CPH2551 DTB: /soc/qcom,spmi@c42d000/qcom,pm8550b@7/eusb2-repeater@fd00 uses qcom,param-override-seq &lt;0xe 0x51 0x6 0x53 0x3 0x54 0x6 0x57&gt;, and /soc/qcom,qupv3\_1\_geni\_se@ac0000/i2c@a80000/nq@28 is NXP NFC \(qcom,sn-nci\), not a PS5169 retimer.
+- Disabling superSpeedInit\(\) keeps bring-up safe on symmetric USB 2.0 High-Speed for HID mouse/keyboard without touching NFC I2C or Xiaomi GPIOs.
+- PMIC\_RTR\_ADSP\_APPS routes charger, UCSI and DP owners. USB\_OTG\_VBUS\_REGULATOR\_ENABLE requires a firmware event, a source-role USB partner and fresh dual-gauge data. A failed xHCI start no longer marks host applied.
+
+### Completion criteria {#usb-completion}
+
+- USB-C mouse/keyboard enumerates reliably under AppleUSBXHCI and moves the cursor on the macOS 27.3 desktop.
+
+### Current limits {#usb-limits}
+
+- USB data stays at High Speed. Power requests are conditional on the Open PMIC protocol. Measure VBUS and verify enumeration on hardware.
+
+### Next action {#usb-next_action}
+
+- Check both plug orientations, hot-unplug, OTG shutdown and powered dock operation.
+
+### Evidence {#usb-evidence}
+
+- `source`: [PM8550B repeater tuning updated to match xueying\_live.dtb.](https://github.com/semmmlee/UniXNU-xueying/blob/f66e9ad21a877754d6b4add785aad53f1db3b2ba/drivers/QcomDwc3/QcomEusb2Phy.h)
+- `source`: [Removed Xiaomi PS5169 retimer \(NXP NFC conflict on i2c@a80000\) and forced safe USB 2.0 HS path.](https://github.com/semmmlee/UniXNU-xueying/blob/f66e9ad21a877754d6b4add785aad53f1db3b2ba/drivers/QcomDwc3/QcomDwc3.cpp)
 
 ## Audio {#audio}
 
@@ -400,7 +475,7 @@ Collect evidence using the next action.
 
 ### Configuration {#audio-configuration}
 
-- Deferred; NativeIOA2Audio is not selected yet.
+- Read-only TFA9873 probe with battery worker. NativeIOA2Audio is not selected.
 
 ### Procedure {#audio-procedure}
 
@@ -410,6 +485,8 @@ Collect evidence using the next action.
 
 - Verified in live CPH2551 DTB: i2c@a98000/tfa98xx@&\#123;34,35,36&\#125; \(nxp,tfa98xx, status=ok\). Amplifier 0x36 \(top-right\) is wired 180 degrees out of phase relative to 0x34 and 0x35 and requires sign inversion.
 - ShengAudioAbi.h supplies declarations only. No audio output has been verified.
+- ADSP and GLINK use the Open reserved region. Wave4Battery reads TFA9873 revision words only. The host test covers four-slot Q31 packing with polarity inversion on 0x36.
+- The read-only amplifier probe shares Wave4Battery.cpp and depends on the complete IOKit platform provider type at compile time.
 
 ### Completion criteria {#audio-completion}
 
@@ -417,11 +494,11 @@ Collect evidence using the next action.
 
 ### Current limits {#audio-limits}
 
-- Deferred; not implemented for xueying yet.
+- No speaker playback. Board calibration, protected amplifier programming and the AudioReach TDM path remain pending.
 
 ### Next action {#audio-next_action}
 
-- Document exact I2C/reset/ADSP routing from dumped xueying DTS after Stage-A boot.
+- Collect revision words, stock amplifier profiles and calibration data privately. Validate the playback graph and protection before unmuting.
 
 ### Evidence {#audio-evidence}
 
@@ -429,7 +506,7 @@ Collect evidence using the next action.
 
 ## Power {#power}
 
-`planned`
+`implemented`
 
 ### Hardware and dependencies {#power-inputs}
 
@@ -446,7 +523,9 @@ Collect evidence using the next action.
 ### Development findings {#power-findings}
 
 - OnePlus Open uses dual ZY0602 battery fuel gauges \(unlike single-gauge straight phones\).
-- ShengPowerPolicy.h is available to the diagnostic sources. Suspend remains disabled.
+- Added ShengPowerPolicy.cpp defining sheng\_power\_mode and IOPMrootDomain PM settings for Wave-2 CpuFreq/GpuPower/WifiNet probes; suspend remains disabled.
+- Read ZY0602 registers at 0x55 on 0x880000 and 0x98c000. The macOS power source uses 69:31 weighting and registers after both gauges validate.
+- Wave4Battery includes IOPlatformExpert.h so the compiler can convert the platform provider to IOService for attach and detach.
 
 ### Completion criteria {#power-completion}
 
@@ -454,15 +533,15 @@ Collect evidence using the next action.
 
 ### Current limits {#power-limits}
 
-- Power management and sleep are disabled during initial bring-up.
+- Fuel gauge and power-role behavior need hardware verification. Suspend stays disabled.
 
 ### Next action {#power-next_action}
 
-- Keep sleep disabled through Stage-A and Stage-B bring-up.
+- Cross-check both raw readings, mode and weighted SOC against stock telemetry.
 
 ### Evidence {#power-evidence}
 
-Collect evidence using the next action.
+- `source`: [Provides sheng\_power\_mode and IOPMrootDomain PM settings controller for Wave-2 kernel link.](https://github.com/semmmlee/UniXNU-xueying/blob/f66e9ad21a877754d6b4add785aad53f1db3b2ba/package/ShengPowerPolicy.cpp)
 
 ## video {#video}
 
@@ -558,7 +637,9 @@ Components: `XnuPrelink`.
 
 - scripts/package.sh is copied verbatim from UniXNU/templates/package.sh as required by UniXNU packaging rules.
 - A Linux job checks the macOS package inputs before requesting the macOS host. The separate root disk stays local.
-- The 26C5035r XnuPrelink fixture requires \_unixnu\_kernel\_stack\_shift. Follow UniXNU-sheng stack\_init to derive it from the final allocation mask, keeping the original 16 KiB alignment and including guard pages for 4 KiB.
+- Wave-2 \(28b5953 + boot-init.img\) passed all arm64e PAC vtable checks and booted to the live macOS 27.3 desktop on hardware.
+- Wave-3 adds scripts/build-xueying-source-drivers.py, scripts/hid-device-26C5035r.json, and embeds ShengHidInput \(Goodix GT9966 + ButtonProbe + GeniSpi\) inside build-gop-legacy-display-27.py; check-package.py updated to verify all Wave-3 inputs.
+- The package source check includes ADSP, GENI, PMIC, UCSI, QMP and external display sources. The display archive checks the external PAC vtable against 26C5035r.
 
 ### Completion criteria {#packaging-completion}
 
@@ -566,16 +647,16 @@ Components: `XnuPrelink`.
 
 ### Current limits {#packaging-limits}
 
-- Run 14 passed the final kernel link but stopped during prelink. Full image creation and device boot remain unconfirmed.
+- Wave-3 changes have passed static checks on Windows and await incremental rebuild on the rented M4 Mac with private XUEYING\_GPU\_ZAP.
 
 ### Next action {#packaging-next_action}
 
-- Confirm kernel, firmware and payload build together on the macOS host.
+- Pull origin/main on the M4 Mac, run incremental Wave-3 rebuild reusing UniXNU/out/, and test fastboot boot \(no data-reset=1\).
 
 ### Evidence {#packaging-evidence}
 
-- `source`: [Standard UniXNU device packaging script installed.](https://github.com/semmmlee/UniXNU-xueying/blob/529c30e9a72c0dbd1e4e06bbac5757547533190b/scripts/package.sh)
-- `source`: [Board kit metadata created for xueying.](https://github.com/semmmlee/UniXNU-xueying/blob/529c30e9a72c0dbd1e4e06bbac5757547533190b/package/Kit.toml)
+- `source`: [Wave-3 builder adds HID/GT9966/buttons build and PAC vtable audit against hid-device-26C5035r.json.](https://github.com/semmmlee/UniXNU-xueying/blob/f66e9ad21a877754d6b4add785aad53f1db3b2ba/scripts/build-gop-legacy-display-27.py)
+- `source`: [Expanded preflight checks for Wave-3 input files, scripts, archive ordering, and &lt;= 1000B cmdline.](https://github.com/semmmlee/UniXNU-xueying/blob/f66e9ad21a877754d6b4add785aad53f1db3b2ba/scripts/check-package.py)
 
 ## Diagnostics {#diagnostics}
 
@@ -598,6 +679,7 @@ Components: `XnuPrelink`.
 - Documented differences between xueying, sheng, and aston in docs/HARDWARE.md so bring-up debugging starts from verified facts.
 - BootLog and the associated diagnostics are sourced through the device package for the storage build.
 - Use single-line BootLog imports for the UniXNU weak defaults generator and omit Sheng-only control sysctls and PMU sampling without their providers. BootOptional.h supplies typed fallbacks for the static link, with unsupported GOP handoff.
+- USB logging is independent of battery publication. DP, PMIC and amplifier identity rows supplement raw battery and ADSP rows.
 
 ### Completion criteria {#diagnostics-completion}
 
@@ -613,6 +695,6 @@ Components: `XnuPrelink`.
 
 ### Evidence {#diagnostics-evidence}
 
-- `source`: [OnePlus Open hardware dossier and SM8550 diff table written.](https://github.com/semmmlee/UniXNU-xueying/blob/529c30e9a72c0dbd1e4e06bbac5757547533190b/docs/HARDWARE.md)
+- `source`: [OnePlus Open hardware dossier and SM8550 diff table written.](https://github.com/semmmlee/UniXNU-xueying/blob/f66e9ad21a877754d6b4add785aad53f1db3b2ba/docs/HARDWARE.md)
 
 </div>

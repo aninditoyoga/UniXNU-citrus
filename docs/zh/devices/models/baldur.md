@@ -5,3 +5,4 @@
 | 仓库 | 设备页面 | 文档 | SoC |
 | --- | --- | --- | --- |
 | [buhuisi/UniXNU-baldur](https://github.com/buhuisi/UniXNU-baldur) | [Lenovo Legion Tab Y700 Gen 5 \(TB323FU / baldur, SM8850P\): iPadOS 27.0.1 bring-up merging y700g5-macos UEFI/storage with UniXNU-wuji iPadOS 27 support](/zh/devices/baldur) | 适配记录 | SM8850P |
+| [PiPiGaui/UniXNU-baldur](https://github.com/PiPiGaui/UniXNU-baldur) | [Lenovo Legion Tab Y700 Gen 5 \(TB323FU / baldur, SM8850P\): iPadOS 27.0.1 bring-up merging y700g5-macos UEFI/storage with UniXNU-wuji iPadOS 27 support \(PiPiGaui\)](/zh/devices/baldur-pipigaui) | 适配记录 | SM8850P |

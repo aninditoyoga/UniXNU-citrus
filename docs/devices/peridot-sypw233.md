@@ -6,7 +6,7 @@
 
 Xiaomi Poco F6 / Redmi Turbo 3 \(peridot, SM8635\) iOS 27.0.1 bring-up. This repository contains board configuration, SM8635/Cliffs kit sources, temporary fastboot diagnostics and porting notes. A bootable iOS desktop has not been verified.
 
-Source record: [porting.toml](https://github.com/sypw233/UniXNU-peridot/blob/8621122982e6ff54099fbc3cc2d4bad23f41687e/porting.toml), `8621122982e6ff54099fbc3cc2d4bad23f41687e`.
+Source record: [porting.toml](https://github.com/sypw233/UniXNU-peridot/blob/52826befd089af2fdb422920933b6052684af1ea/porting.toml), `52826befd089af2fdb422920933b6052684af1ea`.
 
 This page is generated from the device record.
 
@@ -48,17 +48,17 @@ Components: `SoftwareAES`, `AppleKeyStoreState`.
 
 - Read https://unixnu.com/porting/device-repository and https://unixnu.com/porting/records before changing the board record.
 - Run python3 scripts/porting-record.py check --device ../UniXNU-peridot from the paired UniXNU checkout.
-- Use the sypw233/UniXNU peridot/ios27 branch at commit c4fa069eb446fe6b7ae8b3d704bceed696e8dc80 for complete builds; official UniXNU/UniXNU main remains the read-only upstream.
+- Use the sypw233/UniXNU peridot/ios27 branch at commit b9ce261e28fb696816e49a01a4e57ab3ee2cc415 for complete builds; official UniXNU/UniXNU main remains the read-only upstream.
 
 ### Development findings {#configuration-findings}
 
 - Tables merge in ARM64, SoC, OS and device order. Arrays replace inherited values, so board.toml lists the complete component, fragment, archive and patch-series selections it needs.
 - The board keeps the iOS 27.0.1 24A446 profile explicit because it targets the D17AP arm64e ABI while the hardware device tree remains peridot SM8635.
-- feeds.toml pins UniXNU-sm8550-common at a9f45dc60c035084b95463781538380f4c3606c9. unixnu.lock records the resolved source snapshot from the development build, including XNU ac9718fb1af618d5ce8678d0dc6e8a58f252216f.
+- feeds.toml pins UniXNU-sm8550-common at a9f45dc60c035084b95463781538380f4c3606c9 and ShengUfs at 99d8bcd3e43dd24fc3c8437c67b5d4cc71ab94d0. unixnu.lock matches both source pins and records the resolved XNU snapshot.
 - \[adt.chosen.bytes\] system-volume-auth-blob is the 208-byte payload of the official 24A446 SystemVolume root-hash input and is pinned by SHA-256 aee231007968443effb4018000499430ecb1bba9a3f88cf7de6848ccbca5b148.
 - BNCH is present only as an AppleImage4 structural property. The board does not invent root-snapshot-name, boot-nonce, apfs-preboot-uuid or a static boot-manifest-hash.
 - GitHub Actions calls the reusable official Porting record workflow. The repository carries the unixnu topic so the catalog can discover the published commit.
-- Component snapshots under drivers/ and kits/XnuPrelink/ override the base submodules; feeds.toml records their origin commits in comments.
+- Component snapshots under drivers/ and kits/XnuPrelink/ override the base submodules. XnuPrelink is synced from UniXNU/XnuPrelink 0ac4483f0ae82dda136c6fb831e43ddeb7924c30 with the peridot D17AP 24A446 fixture retained.
 - board.toml \[payload\] pmgr\_arg = sheng-pmgr tells payload.py which PMGR boot argument the board bridge in package/PeridotPower.cpp reads.
 
 ### Completion criteria {#configuration-completion}
@@ -68,7 +68,7 @@ Components: `SoftwareAES`, `AppleKeyStoreState`.
 
 ### Current limits {#configuration-limits}
 
-- The shared ios-27.0.1-24A446 profile, shared XNU patches and unixnu hooks live on the paired sypw233/UniXNU peridot/ios27 branch at c4fa069eb446fe6b7ae8b3d704bceed696e8dc80, not in this repository. An unmodified official UniXNU main cannot reproduce the full image on its own.
+- The shared ios-27.0.1-24A446 profile, shared XNU patches and unixnu hooks live on the paired sypw233/UniXNU peridot/ios27 branch at b9ce261e28fb696816e49a01a4e57ab3ee2cc415, not in this repository. An unmodified official UniXNU main cannot reproduce the full image on its own.
 - No build or hardware result is claimed for this extracted repository snapshot. Source implementation status does not mean the current tree boots or enters a desktop.
 
 ### Next action {#configuration-next_action}
@@ -77,9 +77,9 @@ Components: `SoftwareAES`, `AppleKeyStoreState`.
 
 ### Evidence {#configuration-evidence}
 
-- `source`: [Device identity, component selection, ordered kernel archives, root-auth payload pin, payload arguments and boot image format.](https://github.com/sypw233/UniXNU-peridot/blob/8621122982e6ff54099fbc3cc2d4bad23f41687e/board.toml)
-- `source`: [Recorded source revisions from the development build snapshot.](https://github.com/sypw233/UniXNU-peridot/blob/8621122982e6ff54099fbc3cc2d4bad23f41687e/unixnu.lock)
-- `source`: [Board kernel options for source storage, volatile RAM Data, touch, display, GPU and diagnostics.](https://github.com/sypw233/UniXNU-peridot/blob/8621122982e6ff54099fbc3cc2d4bad23f41687e/configs/peridot_defconfig)
+- `source`: [Device identity, component selection, ordered kernel archives, root-auth payload pin, payload arguments and boot image format.](https://github.com/sypw233/UniXNU-peridot/blob/52826befd089af2fdb422920933b6052684af1ea/board.toml)
+- `source`: [Recorded source revisions from the development build snapshot.](https://github.com/sypw233/UniXNU-peridot/blob/52826befd089af2fdb422920933b6052684af1ea/unixnu.lock)
+- `source`: [Board kernel options for source storage, volatile RAM Data, touch, display, GPU and diagnostics.](https://github.com/sypw233/UniXNU-peridot/blob/52826befd089af2fdb422920933b6052684af1ea/configs/peridot_defconfig)
 
 ## Firmware and boot {#firmware}
 
@@ -125,9 +125,9 @@ Components: `DarwinBoot`.
 
 ### Evidence {#firmware-evidence}
 
-- `source`: [Platform staging, SEC entry patch and optional vendor archive extraction.](https://github.com/sypw233/UniXNU-peridot/blob/8621122982e6ff54099fbc3cc2d4bad23f41687e/scripts/apply-peridot-firmware.py)
-- `source`: [Peridot Mu-Silicium platform package description.](https://github.com/sypw233/UniXNU-peridot/blob/8621122982e6ff54099fbc3cc2d4bad23f41687e/scripts/firmware/Platforms/Xiaomi/peridotPkg/peridot.dsc)
-- `source`: [Peridot DarwinBoot snapshot containing the arm64e v0 MH\_FILESET member parser fix.](https://github.com/sypw233/UniXNU-peridot/blob/8621122982e6ff54099fbc3cc2d4bad23f41687e/drivers/DarwinBoot/DarwinBootPkg/DarwinBoot.dsc)
+- `source`: [Platform staging, SEC entry patch and optional vendor archive extraction.](https://github.com/sypw233/UniXNU-peridot/blob/52826befd089af2fdb422920933b6052684af1ea/scripts/apply-peridot-firmware.py)
+- `source`: [Peridot Mu-Silicium platform package description.](https://github.com/sypw233/UniXNU-peridot/blob/52826befd089af2fdb422920933b6052684af1ea/scripts/firmware/Platforms/Xiaomi/peridotPkg/peridot.dsc)
+- `source`: [Peridot DarwinBoot snapshot containing the arm64e v0 MH\_FILESET member parser fix.](https://github.com/sypw233/UniXNU-peridot/blob/52826befd089af2fdb422920933b6052684af1ea/drivers/DarwinBoot/DarwinBootPkg/DarwinBoot.dsc)
 
 ## CPU and interrupts {#cpu}
 
@@ -169,8 +169,8 @@ Components: `ArmDTPlatform`, `ArmCpu`.
 
 ### Evidence {#cpu-evidence}
 
-- `source`: [SM8635 CPU and platform resource descriptions used by peridot.](https://github.com/sypw233/UniXNU-peridot/blob/8621122982e6ff54099fbc3cc2d4bad23f41687e/dts/sm8635.dtsi)
-- `source`: [Board CPU inventory helper.](https://github.com/sypw233/UniXNU-peridot/blob/8621122982e6ff54099fbc3cc2d4bad23f41687e/scripts/peridot_cpu.py)
+- `source`: [SM8635 CPU and platform resource descriptions used by peridot.](https://github.com/sypw233/UniXNU-peridot/blob/52826befd089af2fdb422920933b6052684af1ea/dts/sm8635.dtsi)
+- `source`: [Board CPU inventory helper.](https://github.com/sypw233/UniXNU-peridot/blob/52826befd089af2fdb422920933b6052684af1ea/scripts/peridot_cpu.py)
 
 ## Memory and DMA {#memory}
 
@@ -197,6 +197,7 @@ Components: `ArmSmmu4K`.
 
 - The board kit contains SM8635-specific GPU SMMU, LLCC and memory-pool helpers instead of relying on SM8550 address assumptions.
 - The payload reserves an 80 MiB FAT volume and declares no persistent Data. RAM Data used by the diagnostics is volatile.
+- dts/peridot.dts keeps an empty top-level reserved-memory parent so the bootimg DTB patch can append splash\_region under it; this adds no reserved range of its own.
 - Development notes discuss 43-bit user VA and 4 KiB shared-region patches in the shared iOS profile. Those shared patches are not owned by this repository and are not claimed as verified memory qualification here.
 
 ### Completion criteria {#memory-completion}
@@ -213,9 +214,9 @@ Components: `ArmSmmu4K`.
 
 ### Evidence {#memory-evidence}
 
-- `source`: [Peridot board memory and hardware resource description.](https://github.com/sypw233/UniXNU-peridot/blob/8621122982e6ff54099fbc3cc2d4bad23f41687e/dts/peridot.dts)
-- `source`: [SM8635 GPU SMMU helper implementation.](https://github.com/sypw233/UniXNU-peridot/blob/8621122982e6ff54099fbc3cc2d4bad23f41687e/package/ShengGpuSmmu.c)
-- `source`: [Board GPU memory-pool helper implementation.](https://github.com/sypw233/UniXNU-peridot/blob/8621122982e6ff54099fbc3cc2d4bad23f41687e/package/GpuMemoryPool.cpp)
+- `source`: [Peridot board memory and hardware resource description.](https://github.com/sypw233/UniXNU-peridot/blob/52826befd089af2fdb422920933b6052684af1ea/dts/peridot.dts)
+- `source`: [SM8635 GPU SMMU helper implementation.](https://github.com/sypw233/UniXNU-peridot/blob/52826befd089af2fdb422920933b6052684af1ea/package/ShengGpuSmmu.c)
+- `source`: [Board GPU memory-pool helper implementation.](https://github.com/sypw233/UniXNU-peridot/blob/52826befd089af2fdb422920933b6052684af1ea/package/GpuMemoryPool.cpp)
 
 ## Storage and root {#storage}
 
@@ -244,6 +245,7 @@ Components: `ShengUfs`, `VirtioMmioBlock`, `VerifiedRoot`, `RamBlock`.
 ### Development findings {#storage-findings}
 
 - The device package carries peridot-specific BootLog, boot-process trace, diagnostic export and SourceStorage sources. In the assembled tree it is linked as kits/peridot and the storage build script prefers those files over the base package for unchanged files.
+- scripts/build-sheng-source-storage.py prefers the exact scripts/policies/&lt;profile&gt; directory named by UNIXNU\_OS\_PROFILE and falls back to the build-ID glob, so the format 2 release resolves the pinned ios-27.0.1-24A446 policy directory from a clean tree.
 - The policy directory contains 544-byte signed headers, the 395-byte owner anchor and host verification metadata. OS and SystemOS verification files describe host-only image checks and explicitly record boot\_root\_authenticated = false and hardware\_tested = false.
 - A correct 208-byte SystemVolume root-hash payload is an input check. It does not prove sealed-system manifest transport, personalized Image4 validation, OS or SystemOS mount, or desktop startup.
 - The board kit includes bounded diagnostic UFS log I/O and snapshot structures. These are diagnostic interfaces and do not establish that persistent Data works.
@@ -263,9 +265,9 @@ Components: `ShengUfs`, `VirtioMmioBlock`, `VerifiedRoot`, `RamBlock`.
 
 ### Evidence {#storage-evidence}
 
-- `source`: [Source UFS runtime, policy reader and board package selection.](https://github.com/sypw233/UniXNU-peridot/blob/8621122982e6ff54099fbc3cc2d4bad23f41687e/scripts/build-sheng-source-storage.py)
-- `source`: [Source storage, strict root trust, RAM Data and cache options.](https://github.com/sypw233/UniXNU-peridot/blob/8621122982e6ff54099fbc3cc2d4bad23f41687e/configs/peridot_defconfig)
-- `source`: [Host-only verification metadata for the OS policy header and owner anchor. It records boot\_root\_authenticated = false and hardware\_tested = false.](https://github.com/sypw233/UniXNU-peridot/blob/8621122982e6ff54099fbc3cc2d4bad23f41687e/scripts/policies/ios-27.0.1-24A446/OS/verification.json)
+- `source`: [Source UFS runtime, policy reader and board package selection.](https://github.com/sypw233/UniXNU-peridot/blob/52826befd089af2fdb422920933b6052684af1ea/scripts/build-sheng-source-storage.py)
+- `source`: [Source storage, strict root trust, RAM Data and cache options.](https://github.com/sypw233/UniXNU-peridot/blob/52826befd089af2fdb422920933b6052684af1ea/configs/peridot_defconfig)
+- `source`: [Host-only verification metadata for the OS policy header and owner anchor. It records boot\_root\_authenticated = false and hardware\_tested = false.](https://github.com/sypw233/UniXNU-peridot/blob/52826befd089af2fdb422920933b6052684af1ea/scripts/policies/ios-27.0.1-24A446/OS/verification.json)
 
 ## Display {#display}
 
@@ -309,9 +311,9 @@ Components: `GopFramebuffer`.
 
 ### Evidence {#display-evidence}
 
-- `source`: [Board legacy display archive builder for the D17AP 24A446 ABI.](https://github.com/sypw233/UniXNU-peridot/blob/8621122982e6ff54099fbc3cc2d4bad23f41687e/scripts/build-gop-legacy-display.py)
-- `source`: [Peridot iOS 27 legacy display support implementation.](https://github.com/sypw233/UniXNU-peridot/blob/8621122982e6ff54099fbc3cc2d4bad23f41687e/package/LegacyDisplaySupport27.cpp)
-- `source`: [Device source snapshot for the peridot GopFramebuffer override.](https://github.com/sypw233/UniXNU-peridot/blob/8621122982e6ff54099fbc3cc2d4bad23f41687e/drivers/GopFramebuffer/LICENSE)
+- `source`: [Board legacy display archive builder for the D17AP 24A446 ABI.](https://github.com/sypw233/UniXNU-peridot/blob/52826befd089af2fdb422920933b6052684af1ea/scripts/build-gop-legacy-display.py)
+- `source`: [Peridot iOS 27 legacy display support implementation.](https://github.com/sypw233/UniXNU-peridot/blob/52826befd089af2fdb422920933b6052684af1ea/package/LegacyDisplaySupport27.cpp)
+- `source`: [Device source snapshot for the peridot GopFramebuffer override.](https://github.com/sypw233/UniXNU-peridot/blob/52826befd089af2fdb422920933b6052684af1ea/drivers/GopFramebuffer/LICENSE)
 
 ## Input {#input}
 
@@ -353,8 +355,8 @@ Components: `QcomGeniSpi`.
 
 ### Evidence {#input-evidence}
 
-- `source`: [Goodix Berlin touch protocol implementation.](https://github.com/sypw233/UniXNU-peridot/blob/8621122982e6ff54099fbc3cc2d4bad23f41687e/package/GoodixBerlin.c)
-- `source`: [Peridot touch board integration and probe.](https://github.com/sypw233/UniXNU-peridot/blob/8621122982e6ff54099fbc3cc2d4bad23f41687e/package/TouchProbe.cpp)
+- `source`: [Goodix Berlin touch protocol implementation.](https://github.com/sypw233/UniXNU-peridot/blob/52826befd089af2fdb422920933b6052684af1ea/package/GoodixBerlin.c)
+- `source`: [Peridot touch board integration and probe.](https://github.com/sypw233/UniXNU-peridot/blob/52826befd089af2fdb422920933b6052684af1ea/package/TouchProbe.cpp)
 
 ## GPU {#gpu}
 
@@ -398,9 +400,9 @@ Components: `Adreno740`, `AdrenoMetal`, `AdrenoFirmware`, `AdrenoPM4`, `AirNir`,
 
 ### Evidence {#gpu-evidence}
 
-- `source`: [SM8635 GPU GMU board implementation.](https://github.com/sypw233/UniXNU-peridot/blob/8621122982e6ff54099fbc3cc2d4bad23f41687e/package/ShengGmu.c)
-- `source`: [Board GPU firmware and kit archive builder.](https://github.com/sypw233/UniXNU-peridot/blob/8621122982e6ff54099fbc3cc2d4bad23f41687e/scripts/build-adreno740-kits.py)
-- `source`: [Peridot GPU input metadata and pins.](https://github.com/sypw233/UniXNU-peridot/blob/8621122982e6ff54099fbc3cc2d4bad23f41687e/scripts/data/peridot-gpu-inputs.json)
+- `source`: [SM8635 GPU GMU board implementation.](https://github.com/sypw233/UniXNU-peridot/blob/52826befd089af2fdb422920933b6052684af1ea/package/ShengGmu.c)
+- `source`: [Board GPU firmware and kit archive builder.](https://github.com/sypw233/UniXNU-peridot/blob/52826befd089af2fdb422920933b6052684af1ea/scripts/build-adreno740-kits.py)
+- `source`: [Peridot GPU input metadata and pins.](https://github.com/sypw233/UniXNU-peridot/blob/52826befd089af2fdb422920933b6052684af1ea/scripts/data/peridot-gpu-inputs.json)
 
 ## Network {#network}
 
@@ -511,8 +513,8 @@ Collect evidence using the next action.
 
 ### Evidence {#power-evidence}
 
-- `source`: [Peridot read-only EPSS and PMGR registration bridge.](https://github.com/sypw233/UniXNU-peridot/blob/8621122982e6ff54099fbc3cc2d4bad23f41687e/package/PeridotPower.cpp)
-- `source`: [Board power archive builder.](https://github.com/sypw233/UniXNU-peridot/blob/8621122982e6ff54099fbc3cc2d4bad23f41687e/scripts/build-peridot-power.py)
+- `source`: [Peridot read-only EPSS and PMGR registration bridge.](https://github.com/sypw233/UniXNU-peridot/blob/52826befd089af2fdb422920933b6052684af1ea/package/PeridotPower.cpp)
+- `source`: [Board power archive builder.](https://github.com/sypw233/UniXNU-peridot/blob/52826befd089af2fdb422920933b6052684af1ea/scripts/build-peridot-power.py)
 
 ## Image assembly {#packaging}
 
@@ -528,8 +530,11 @@ Components: `XnuPrelink`.
 ### Configuration {#packaging-configuration}
 
 - board.toml \[kernel\] lists ordered archives for CoreCrypto, libpthread, ArmDTPlatform, ArmCpu, SoftwareAES, Adreno740, legacy display, source storage, touch, power and the fileset reference kernel.
+- The peridot kernel stubs archive supplies weak defaults only for optional providers absent from the pinned component set. File-backed UFS reads fan out through the real single-read implementation, and cached writes use the real forced-write path instead of reporting unsupported persistence as success.
+- configs/peridot\_defconfig force-loads the source-storage and peridot stub archives. board.toml \[arch\] declares 4096-byte CPU pages so XnuPrelink emits a 4 KiB-compatible fileset.
 - kernel.patch\_series applies arch, SoC, OS and device series in that order. patches/xnu/series contains the device series after the shared profiles.
 - board.toml \[payload\] defines an 80 MiB PERIDOTES diagnostic volume, panic\_screen = false and system-volume-auth inputs. \[bootimg\] defines the temporary Android boot image parameters.
+- board.toml \[package\] points to the sibling UniXNU fork and maps ios-27.0.1-24A446 to peridot\_defconfig. scripts/package.sh is copied unchanged from the core template.
 
 ### Procedure {#packaging-procedure}
 
@@ -542,6 +547,12 @@ Components: `XnuPrelink`.
 - The board packages temporary fastboot boot images for diagnostics. persistent\_data = false, panic\_screen = false and no flash path are intentional safety constraints.
 - The build scripts record image, payload, kernel and input digests so each device attempt can be tied to its build inputs.
 - The legacy WSL script is preserved for a prepared development checkout and is not a standalone command in this repository. The format 2 commands in README are the documented entry point.
+- The kernel root-auth guard reads UNIXNU\_DEVICE/board.toml first, so the target-local XNU build validates the source board instead of searching only the old monorepo ancestry.
+- The package workflow fixes the personal core branch and Mu-Silicium commit, stages the licensed vendor archive from a repository secret, and uploads only one-day Actions artifacts with contents: read permission.
+- The XnuPrelink snapshot was updated to the page-size-aware 0ac4483 implementation while retaining the peridot D17AP 24A446 symbol fixture.
+- A clean RELEASE host package with core b9ce261e28fb696816e49a01a4e57ab3ee2cc415 produced boot.img \(85,450,752 bytes, SHA-256 5718e15e7b5d87d2dcef0b9976d87fcb5eb8bfe288b0c49a4eb10ce3494ea5b5\), payload.img \(83,886,080 bytes, SHA-256 e3dcf47ac93573b7bd2b8e99b1071c09a9007065baea10cb6e3476d622032a38\), kernel.macho \(78,692,352 bytes, SHA-256 d025c72de95b9a4b33ec1cf23dc3e6d125978233ed8c1b002aff1e7296fe98e3\) and package.manifest.json \(14,074 bytes, SHA-256 5cf0b42da1bf5830fc76573a03ef89890e71d1ea87f4ce7b17a047fab0fda865\).
+- The recorded build used UNIXNU\_UNIQUE\_CHIP\_ID=00000001 as a reproducible host packaging placeholder. A device-bound image needs the target device's real 8-hex-digit unique chip ID.
+- Two 2026-12-23 device attempts with the exact RELEASE boot.img completed live OKAYperidot probes, image downloads and boot requests. Camera exposure -6 and, after setting Android brightness 255 and keeping the screen awake, camera exposure -2 both produced only dark frames and an unchanged BootLog. No XNU execution or desktop result is claimed. Verified non-writing fastboot reboots restored Android slot B.
 
 ### Completion criteria {#packaging-completion}
 
@@ -549,18 +560,25 @@ Components: `XnuPrelink`.
 
 ### Current limits {#packaging-limits}
 
-- No clean build result is recorded yet for this repository paired with the pinned core branch.
+- The exact RELEASE package has two device attempts with no attributable execution evidence. It remains implemented rather than device-verified.
 - Only temporary fastboot boot validation is in scope. Flash support and persistent installation are not claimed.
 
 ### Next action {#packaging-next_action}
 
-- Run the documented build commands from a clean core branch checkout paired with this repository and record command, tool versions, output hashes and host result.
+- Run a fresh OKAYperidot live-session probe, build with the target device's real unique chip ID, boot temporarily and record attributable persistent BootLog and independent camera evidence before changing any area to device-verified.
 
 ### Evidence {#packaging-evidence}
 
-- `source`: [Temporary diagnostic image assembly and digest checks.](https://github.com/sypw233/UniXNU-peridot/blob/8621122982e6ff54099fbc3cc2d4bad23f41687e/scripts/build-peridot-entry.py)
-- `source`: [Development checkout build workflow for kernel, payload and diagnostic image artifacts.](https://github.com/sypw233/UniXNU-peridot/blob/8621122982e6ff54099fbc3cc2d4bad23f41687e/scripts/build-peridot-wsl.sh)
-- `source`: [Ordered kernel archives, payload configuration, boot image format and root-auth input pin.](https://github.com/sypw233/UniXNU-peridot/blob/8621122982e6ff54099fbc3cc2d4bad23f41687e/board.toml)
+- `source`: [Temporary diagnostic image assembly and digest checks.](https://github.com/sypw233/UniXNU-peridot/blob/52826befd089af2fdb422920933b6052684af1ea/scripts/build-peridot-entry.py)
+- `host`: [The pinned core commit built the DEVELOPMENT kernel and completed 4 KiB fileset prelink; kernel/kernel.macho SHA-256 was d025c72de95b9a4b33ec1cf23dc3e6d125978233ed8c1b002aff1e7296fe98e3.](https://github.com/sypw233/UniXNU-peridot/blob/52826befd089af2fdb422920933b6052684af1ea/scripts/peridot-kernel-stubs.c)
+  Command: <code>UNIXNU_OUT=/home/sypw/.cache/peridot27/port/out python3 ../UniXNU-fork/unixnu build kernel -D /mnt/f/other_project/UniXNU-peridot</code>. Revision: `b9ce261e28fb696816e49a01a4e57ab3ee2cc415`.
+- `source`: [Canonical device release entry copied unchanged from the UniXNU template.](https://github.com/sypw233/UniXNU-peridot/blob/52826befd089af2fdb422920933b6052684af1ea/scripts/package.sh)
+- `host`: [Clean RELEASE host packaging with core b9ce261e28fb696816e49a01a4e57ab3ee2cc415 succeeded in WSL/Linux: boot.img 85,450,752 bytes SHA-256 5718e15e7b5d87d2dcef0b9976d87fcb5eb8bfe288b0c49a4eb10ce3494ea5b5; payload.img 83,886,080 bytes SHA-256 e3dcf47ac93573b7bd2b8e99b1071c09a9007065baea10cb6e3476d622032a38; kernel.macho 78,692,352 bytes SHA-256 d025c72de95b9a4b33ec1cf23dc3e6d125978233ed8c1b002aff1e7296fe98e3; package.manifest.json 14,074 bytes SHA-256 5cf0b42da1bf5830fc76573a03ef89890e71d1ea87f4ce7b17a047fab0fda865. Host build only; no device boot claim.](https://github.com/sypw233/UniXNU-peridot/blob/52826befd089af2fdb422920933b6052684af1ea/scripts/package.sh)
+  Command: <code>UNIXNU_UNIQUE_CHIP_ID=00000001 scripts/package.sh --os ios-27.0.1-24A446 --page-size 4k --gpu-backend m2v --unixnu ../UniXNU-fork --uefi /mnt/f/other_project/UniXNU/peridot-ios27/refer/Mu-Silicium --data-ramdisk .local-inputs/data/peridot-24A446.dbr --target RELEASE</code>. Revision: `014d12043345994f0026fbeb861fee49dcf4f875`.
+- `device`: [The exact RELEASE boot.img completed live OKAYperidot probes, 85,450,752-byte downloads and boot requests with OKAY acknowledgements in two attempts. Camera exposure -6 and a second run at exposure -2 after setting Android brightness to 255 both produced only dark frames, ADB did not return within 120 seconds, and the post-recovery BootLog was unchanged. Verified fastboot reboots restored Android slot B. No XNU execution, root mount or desktop result is claimed.](https://github.com/sypw233/UniXNU-peridot/blob/52826befd089af2fdb422920933b6052684af1ea/docs/device-tests/20261223-format2-release-5718e15e7b.md)
+  Command: <code>python -u out/captures/20261223-170925-5718e15e7b-bright/run_test.py</code>. Revision: `014d12043345994f0026fbeb861fee49dcf4f875`.
+- `source`: [Development checkout build workflow for kernel, payload and diagnostic image artifacts.](https://github.com/sypw233/UniXNU-peridot/blob/52826befd089af2fdb422920933b6052684af1ea/scripts/build-peridot-wsl.sh)
+- `source`: [Ordered kernel archives, payload configuration, boot image format and root-auth input pin.](https://github.com/sypw233/UniXNU-peridot/blob/52826befd089af2fdb422920933b6052684af1ea/board.toml)
 
 ## Diagnostics {#diagnostics}
 
@@ -580,7 +598,7 @@ Components: `XnuPrelink`.
 
 ### Procedure {#diagnostics-procedure}
 
-- Use python -m pytest -q tests/peridot/test\_fastboot.py for the bounded fastboot state machine and probe tests. These tests mock USB devices and do not contact hardware.
+- Use python -m unittest discover -s tests/peridot -p 'test\_\*.py' for the host test suite. These tests mock USB and storage interfaces and do not contact hardware.
 - After a temporary boot, recover only the persistent unixnu BootLog through rooted Android ADB and require pre-boot baseline, boot ID, window header and parser checks before attribution.
 - Stop all clients and follow the documented hub-port or physical recovery path after a stalled fastboot interface. Record the command, endpoint state, probe result and recovery path in the capture directory.
 
@@ -608,8 +626,8 @@ Components: `XnuPrelink`.
 
 ### Evidence {#diagnostics-evidence}
 
-- `source`: [Bounded WinUSB fastboot claim, exact OKAYperidot probe, stale-session state machine and one-shot temporary boot path.](https://github.com/sypw233/UniXNU-peridot/blob/8621122982e6ff54099fbc3cc2d4bad23f41687e/scripts/peridot_fastboot.py)
-- `source`: [Evidence source selection with persistent log primary and separately recorded complete-frame and cropped grid fallbacks.](https://github.com/sypw233/UniXNU-peridot/blob/8621122982e6ff54099fbc3cc2d4bad23f41687e/scripts/peridot_evidence.py)
-- `source`: [Host unit tests for live-session probing, stale interface refusal, response parsing and temporary boot behavior.](https://github.com/sypw233/UniXNU-peridot/blob/8621122982e6ff54099fbc3cc2d4bad23f41687e/tests/peridot/test_fastboot.py)
+- `source`: [Bounded WinUSB fastboot claim, exact OKAYperidot probe, stale-session state machine and one-shot temporary boot path.](https://github.com/sypw233/UniXNU-peridot/blob/52826befd089af2fdb422920933b6052684af1ea/scripts/peridot_fastboot.py)
+- `source`: [Evidence source selection with persistent log primary and separately recorded complete-frame and cropped grid fallbacks.](https://github.com/sypw233/UniXNU-peridot/blob/52826befd089af2fdb422920933b6052684af1ea/scripts/peridot_evidence.py)
+- `source`: [Host unit tests for live-session probing, stale interface refusal, response parsing and temporary boot behavior.](https://github.com/sypw233/UniXNU-peridot/blob/52826befd089af2fdb422920933b6052684af1ea/tests/peridot/test_fastboot.py)
 
 </div>

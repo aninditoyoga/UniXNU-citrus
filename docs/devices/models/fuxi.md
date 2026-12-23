@@ -18,10 +18,11 @@ Browse device documentation and porting records from each repository.
 | [mpcnature/unixnu-fuxi](https://github.com/mpcnature/unixnu-fuxi) | [Xiaomi 13 \(mpcnature\)](/devices/fuxi-mpcnature) | Porting record | SM8550 |
 | [Mrioosts/UniXNU-fuxi](https://github.com/Mrioosts/UniXNU-fuxi) | [Xiaomi 13 \(fuxi\) SM8550 bring-up \(Mrioosts\)](/devices/fuxi-mrioosts) | Porting record | SM8550 |
 | [OddlyLabs/unixnu-fuxi](https://github.com/OddlyLabs/unixnu-fuxi) | [Xiaomi 13 \(OddlyLabs\)](/devices/fuxi-oddlylabs) | Porting record | SM8550 |
-| [SadNutWall/unixnu-fuxi](https://github.com/SadNutWall/unixnu-fuxi) | [Xiaomi 13 \(SadNutWall\)](/devices/fuxi-sadnutwall) | Repository link | SM8550 |
+| [SadNutWall/UniXNU-fuxi](https://github.com/SadNutWall/UniXNU-fuxi) | [Xiaomi 13 \(SadNutWall\)](/devices/fuxi-sadnutwall) | Porting record | SM8550 |
 | [Sohytrs/UniXNU-fuxi](https://github.com/Sohytrs/UniXNU-fuxi) | [Xiaomi 13 \(Sohytrs\)](/devices/fuxi-sohytrs) | Repository link | SM8550 |
 | [Star-mailaz/fuxi-ios16-device](https://github.com/Star-mailaz/fuxi-ios16-device) | [Xiaomi 13 \(Star-mailaz\)](/devices/fuxi-star-mailaz) | Record pending | SM8550 |
 | [UNIXNU-FUXI/unixnu-fuxi](https://github.com/UNIXNU-FUXI/unixnu-fuxi) | [Xiaomi 13 \(UNIXNU-FUXI\)](/devices/fuxi-unixnu-fuxi) | Record pending | SM8550 |
+| [UniXNU/UniXNU-fuxi](https://github.com/UniXNU/UniXNU-fuxi) | [Xiaomi 13 \(fuxi\) SM8550 \(UniXNU\)](/devices/fuxi-unixnu) | Porting record | SM8550 |
 | [XRC111/unixnu-fuxi](https://github.com/XRC111/unixnu-fuxi) | [Xiaomi 13 \(XRC111\)](/devices/fuxi-xrc111) | Porting record | SM8550 |
 | [Xyvern08371/UniXNU-sheng](https://github.com/Xyvern08371/UniXNU-sheng) | [Xiaomi 13 \(SM8550\) \(Xyvern08371\)](/devices/fuxi-xyvern08371) | Repository link | SM8550 |
 | [yigezhong011-ops/unixnu-fuxi](https://github.com/yigezhong011-ops/unixnu-fuxi) | [Xiaomi 13 \(yigezhong011-ops\)](/devices/fuxi-yigezhong011-ops) | Porting record | SM8550 |
