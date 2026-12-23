@@ -6,7 +6,7 @@
 
 XREAL Android XR Puck \(Aura\), Qualcomm SXR2330P. visionOS 27.2.1 \(24N124\) reaches the Home View over DisplayPort, tethered: RAM-booted with fastboot boot, root and Data served by a host over USB. Android stays the default boot.
 
-源记录: [porting.toml](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/576106f0e04b5ff8d8614a001e5d6d695d27b4e1/porting.toml), `576106f0e04b5ff8d8614a001e5d6d695d27b4e1`.
+源记录: [porting.toml](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/4606286e5b89f39e36c34e02d04bbcc662abeec3/porting.toml), `4606286e5b89f39e36c34e02d04bbcc662abeec3`.
 
 本页按设备记录自动生成。
 
@@ -51,6 +51,7 @@ XREAL Android XR Puck \(Aura\), Qualcomm SXR2330P. visionOS 27.2.1 \(24N124\) re
 - No prelink bindings exist for a RealityDevice kernelcache, so the kernel side stays on 24A446 while userspace is 24N124.
 - visionOS daemons need visionOS's own sandbox collections: scripts/patch-sandbox-collections.py puts them in the payload's kernel.
 - visionOS offers environments on a board it takes for a virtual device only with the feature flag RealityEnvironment/ShowEnvironmentsOnSimulator; niobe-feature-flags.patch writes it into Data before launchd starts \(niobe-feature-flags=0 leaves it out\).
+- locationd crash-looped until the feature flag CoreLocation/CLAutoCohort was switched off; the same patch writes it.
 - Kernel flags in axrpuck\_defconfig may not point at files an archive builder stages: the first pass of a new output tree compiles before those builders run.
 
 ### 完成条件 {#configuration-completion}
@@ -68,9 +69,9 @@ XREAL Android XR Puck \(Aura\), Qualcomm SXR2330P. visionOS 27.2.1 \(24N124\) re
 
 ### 证据 {#configuration-evidence}
 
-- `source`: [Component, archive, prelink and identity selection.](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/576106f0e04b5ff8d8614a001e5d6d695d27b4e1/board.toml)
-- `source`: [Replaces the sandbox profile collections with 24N124's.](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/576106f0e04b5ff8d8614a001e5d6d695d27b4e1/scripts/patch-sandbox-collections.py)
-- `source`: [A kernel build from an empty output tree passed under visionos-27.2.1-24N124 on 2026-12-22, without warnings in the kernel passes' output.](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/576106f0e04b5ff8d8614a001e5d6d695d27b4e1/configs/axrpuck_defconfig)
+- `source`: [Component, archive, prelink and identity selection.](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/4606286e5b89f39e36c34e02d04bbcc662abeec3/board.toml)
+- `source`: [Replaces the sandbox profile collections with 24N124's.](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/4606286e5b89f39e36c34e02d04bbcc662abeec3/scripts/patch-sandbox-collections.py)
+- `source`: [A kernel build from an empty output tree passed under visionos-27.2.1-24N124 on 2026-12-22, without warnings in the kernel passes' output.](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/4606286e5b89f39e36c34e02d04bbcc662abeec3/configs/axrpuck_defconfig)
 
 ## 固件与启动 {#firmware}
 
@@ -109,7 +110,7 @@ XREAL Android XR Puck \(Aura\), Qualcomm SXR2330P. visionOS 27.2.1 \(24N124\) re
 
 ### 证据 {#firmware-evidence}
 
-- `source`: [First firmware boots, payload discovery and the Android chainload.](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/576106f0e04b5ff8d8614a001e5d6d695d27b4e1/reports/bringup-2026-12-16.md)
+- `source`: [First firmware boots, payload discovery and the Android chainload.](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/4606286e5b89f39e36c34e02d04bbcc662abeec3/reports/bringup-2026-12-16.md)
 
 ## CPU 与中断 {#cpu}
 
@@ -146,7 +147,7 @@ XREAL Android XR Puck \(Aura\), Qualcomm SXR2330P. visionOS 27.2.1 \(24N124\) re
 
 ### 证据 {#cpu-evidence}
 
-- `source`: [CPU topology and PSCI enable method.](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/576106f0e04b5ff8d8614a001e5d6d695d27b4e1/dts/axrpuck.dts)
+- `source`: [CPU topology and PSCI enable method.](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/4606286e5b89f39e36c34e02d04bbcc662abeec3/dts/axrpuck.dts)
 
 ## 内存与 DMA {#memory}
 
@@ -158,7 +159,7 @@ XREAL Android XR Puck \(Aura\), Qualcomm SXR2330P. visionOS 27.2.1 \(24N124\) re
 
 ### 配置 {#memory-configuration}
 
-- owned\_memory\_size 0x100000000 \(4 GiB\), placed by DarwinBoot in the largest conventional run.
+- owned\_memory\_size 0x170000000 \(5.75 GiB\), placed by DarwinBoot in the largest conventional run.
 - Private apps SMMU domains for the display and USB masters.
 
 ### 操作步骤 {#memory-procedure}
@@ -168,6 +169,8 @@ XREAL Android XR Puck \(Aura\), Qualcomm SXR2330P. visionOS 27.2.1 \(24N124\) re
 ### 开发经验 {#memory-findings}
 
 - Reading some no-map carve-outs resets the SoC, so XNU must not touch unlisted regions.
+- 4 GiB ran out while backboardd compiled its shaders again after a Turnip change; with 5.75 GiB no process is killed for memory.
+- A larger window shrinks the kernel's three equal address ranges, and every GPU buffer is mapped in the shared data range; niobe-kmem-shared-range.patch gives that range 5 GiB.
 
 ### 完成条件 {#memory-completion}
 
@@ -175,15 +178,16 @@ XREAL Android XR Puck \(Aura\), Qualcomm SXR2330P. visionOS 27.2.1 \(24N124\) re
 
 ### 当前范围 {#memory-limits}
 
-- XNU owns 4 GiB of the 16 GiB.
+- XNU owns 5.75 GiB of the 16 GiB; with 4 KiB pages its bootstrap tables map 6 GiB at most.
 
 ### 下一步 {#memory-next_action}
 
-- Grow the XNU window.
+- Let XNU adopt memory outside its window.
 
 ### 证据 {#memory-evidence}
 
-- `source`: [Board SMMU domains.](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/576106f0e04b5ff8d8614a001e5d6d695d27b4e1/package/AxrpuckSmmu.cpp)
+- `source`: [Board SMMU domains.](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/4606286e5b89f39e36c34e02d04bbcc662abeec3/package/AxrpuckSmmu.cpp)
+- `source`: [Kernel map split that leaves room for GPU buffers.](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/4606286e5b89f39e36c34e02d04bbcc662abeec3/patches/xnu-12377/niobe-kmem-shared-range.patch)
 
 ## 存储与根卷 {#storage}
 
@@ -207,6 +211,7 @@ XREAL Android XR Puck \(Aura\), Qualcomm SXR2330P. visionOS 27.2.1 \(24N124\) re
 
 - Any flash write path is a brick risk without EDL, so UniXNU never touches UFS.
 - APFS mounts the sealed 24N124 System volume unmodified.
+- Display pictures share the bridge's USB link; at 3840x1200 they come from a buffer allocated when the display mode changes, not from the bridge's memory.
 
 ### 完成条件 {#storage-completion}
 
@@ -223,7 +228,7 @@ XREAL Android XR Puck \(Aura\), Qualcomm SXR2330P. visionOS 27.2.1 \(24N124\) re
 
 ### 证据 {#storage-evidence}
 
-- `source`: [Starts the USB block bridge before root matching.](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/576106f0e04b5ff8d8614a001e5d6d695d27b4e1/patches/xnu-12377/niobe-usb-block-start.patch)
+- `source`: [Starts the USB block bridge before root matching.](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/4606286e5b89f39e36c34e02d04bbcc662abeec3/patches/xnu-12377/niobe-usb-block-start.patch)
 
 ## 显示 {#display}
 
@@ -237,7 +242,7 @@ XREAL Android XR Puck \(Aura\), Qualcomm SXR2330P. visionOS 27.2.1 \(24N124\) re
 
 ### 配置 {#display-configuration}
 
-- adsp=2 ucsi=1 dp=4: the DPU scans a 1920x1080 60 Hz RGB framebuffer out over DisplayPort; compositor swaps are copied into it by the CPU.
+- adsp=2 ucsi=1 dp=4: the DPU scans a 60 Hz RGB framebuffer out over DisplayPort, 1920x1080 for a monitor or 3840x1200 side by side for the glasses \(chosen from the EDID at start-up\); compositor swaps are copied into it by the CPU.
 
 ### 操作步骤 {#display-procedure}
 
@@ -248,6 +253,8 @@ XREAL Android XR Puck \(Aura\), Qualcomm SXR2330P. visionOS 27.2.1 \(24N124\) re
 - Full-frame scanout needs RPMh bandwidth votes; without them the DPU underflows and CPU memory throughput collapses.
 - The bootloader leaves UBWC and CDP state in DMA0 that must be cleared for a linear framebuffer.
 - The compositor starts only with stand-ins for the headset's display services and the virtual RealityDevice product ID.
+- RealityKit fills the second eye's slice only through vertex amplification.
+- backboardd's sandbox maps no library from /usr/libexec, so the stereo library lives in the Metal driver's bundle.
 
 ### 完成条件 {#display-completion}
 
@@ -255,16 +262,17 @@ XREAL Android XR Puck \(Aura\), Qualcomm SXR2330P. visionOS 27.2.1 \(24N124\) re
 
 ### 当前范围 {#display-limits}
 
-- Mono 1080p60 on a monitor; the glasses' side-by-side mode is not driven.
-- Copies are not synchronized with scanout, so frames can tear.
+- 60 Hz only on the glasses.
+- What is plugged in at start-up decides the mode; changing it needs a restart.
+- The monitor has not been rechecked since pictures are flipped instead of copied.
 
 ### 下一步 {#display-next_action}
 
-- Drive the glasses at 3840x1200 side by side.
+- Drive the glasses at 72 and 90 Hz \(YUV 4:2:2\).
 
 ### 证据 {#display-evidence}
 
-- `source`: [DisplayPort bring-up, bandwidth votes and DPU scanout.](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/576106f0e04b5ff8d8614a001e5d6d695d27b4e1/package/AxrpuckDp.cpp)
+- `source`: [DisplayPort bring-up, bandwidth votes and DPU scanout.](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/4606286e5b89f39e36c34e02d04bbcc662abeec3/package/AxrpuckDp.cpp)
 
 ## 输入 {#input}
 
@@ -293,17 +301,17 @@ XREAL Android XR Puck \(Aura\), Qualcomm SXR2330P. visionOS 27.2.1 \(24N124\) re
 
 ### 当前范围 {#input-limits}
 
-- No head, eye or hand tracking.
+- Head tracking on the glasses is rotation only; no eye or hand tracking.
 - The top button has no equivalent.
 
 ### 下一步 {#input-next_action}
 
-- Read the glasses' IMU for head tracking.
+- Add head position \(6DoF\).
 
 ### 证据 {#input-evidence}
 
-- `source`: [HID pointer service.](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/576106f0e04b5ff8d8614a001e5d6d695d27b4e1/package/AxrpuckTouchHid.cpp)
-- `source`: [Button polling and Crown mapping.](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/576106f0e04b5ff8d8614a001e5d6d695d27b4e1/package/AxrpuckButtons.cpp)
+- `source`: [HID pointer service.](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/4606286e5b89f39e36c34e02d04bbcc662abeec3/package/AxrpuckTouchHid.cpp)
+- `source`: [Button polling and Crown mapping.](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/4606286e5b89f39e36c34e02d04bbcc662abeec3/package/AxrpuckButtons.cpp)
 
 ## GPU {#gpu}
 
@@ -326,7 +334,7 @@ XREAL Android XR Puck \(Aura\), Qualcomm SXR2330P. visionOS 27.2.1 \(24N124\) re
 - Pages returned to the default cacheable attribute left stale command words in memory; write-combine is re-asserted before each submission.
 - visionOS's sandbox refuses the driver's user client to apps unless the grant also covers mapping its memory.
 - RealityKit builds materials with argument buffers only if the Metal device answers supportsArgumentBuffers.
-- White Sands opens and fades in with immersion, but its textures \(249 MiB\) run out of GPU memory, so only the backdrop is drawn.
+- The White Sands environment draws completely since 2026-12-22. It needed a 1 GiB GPU window for RealityEnvironment, VK\_KHR\_fragment\_shader\_barycentric in Turnip, and constant samplers merged by branches in the shader translator.
 
 ### 完成条件 {#gpu-completion}
 
@@ -343,7 +351,7 @@ XREAL Android XR Puck \(Aura\), Qualcomm SXR2330P. visionOS 27.2.1 \(24N124\) re
 
 ### 证据 {#gpu-evidence}
 
-- `source`: [Board glue of the Adreno830 driver.](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/576106f0e04b5ff8d8614a001e5d6d695d27b4e1/package/AxrpuckGpuBoard.cpp)
+- `source`: [Board glue of the Adreno830 driver.](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/4606286e5b89f39e36c34e02d04bbcc662abeec3/package/AxrpuckGpuBoard.cpp)
 
 ## 网络 {#network}
 
@@ -380,7 +388,7 @@ XREAL Android XR Puck \(Aura\), Qualcomm SXR2330P. visionOS 27.2.1 \(24N124\) re
 
 ### 证据 {#network-evidence}
 
-- `source`: [USB host bring-up on port 0.](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/576106f0e04b5ff8d8614a001e5d6d695d27b4e1/package/AxrpuckUsbHost.cpp)
+- `source`: [USB host bring-up on port 0.](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/4606286e5b89f39e36c34e02d04bbcc662abeec3/package/AxrpuckUsbHost.cpp)
 
 ## 音频 {#audio}
 
@@ -393,6 +401,7 @@ XREAL Android XR Puck \(Aura\), Qualcomm SXR2330P. visionOS 27.2.1 \(24N124\) re
 ### 配置 {#audio-configuration}
 
 - aud=1 loads a CoreAudio driver with one 48 kHz output that measures the mix and discards it.
+- dpaud=1 \(with adsp=2 ucsi=1 dp=4\) plays it over DisplayPort through the audio DSP, dpaud=2 a 30 s test tone first.
 
 ### 操作步骤 {#audio-procedure}
 
@@ -408,15 +417,17 @@ XREAL Android XR Puck \(Aura\), Qualcomm SXR2330P. visionOS 27.2.1 \(24N124\) re
 
 ### 当前范围 {#audio-limits}
 
-- No audible output.
+- About 80 ms behind the picture, not reported to CoreAudio.
+- Sound does not come back after the display is replugged.
 
 ### 下一步 {#audio-next_action}
 
-- Route audio to DisplayPort through the ADSP.
+- Play media in an app; report the output latency.
 
 ### 证据 {#audio-evidence}
 
-- `source`: [Null-sink CoreAudio driver.](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/576106f0e04b5ff8d8614a001e5d6d695d27b4e1/hal/AxrpuckAudio/README.md)
+- `source`: [Null-sink CoreAudio driver.](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/4606286e5b89f39e36c34e02d04bbcc662abeec3/hal/AxrpuckAudio/README.md)
+- `source`: [DisplayPort playback through the ADSP: 48000 frames/s for nine minutes, no stall; the test tone was heard on the monitor and visionOS's own sound was recorded from the port.](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/4606286e5b89f39e36c34e02d04bbcc662abeec3/package/AxrpuckDpAudio.cpp)
 
 ## 电源 {#power}
 
@@ -453,7 +464,7 @@ XREAL Android XR Puck \(Aura\), Qualcomm SXR2330P. visionOS 27.2.1 \(24N124\) re
 
 ### 证据 {#power-evidence}
 
-- `source`: [Temperature sensors and fan control.](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/576106f0e04b5ff8d8614a001e5d6d695d27b4e1/package/AxrpuckThermal.cpp)
+- `source`: [Temperature sensors and fan control.](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/4606286e5b89f39e36c34e02d04bbcc662abeec3/package/AxrpuckThermal.cpp)
 
 ## 镜像组装 {#packaging}
 
@@ -502,6 +513,7 @@ XREAL Android XR Puck \(Aura\), Qualcomm SXR2330P. visionOS 27.2.1 \(24N124\) re
 
 ### 配置 {#diagnostics-configuration}
 
+- niobe-top=8 reports the busiest threads, free memory and the largest processes every 30 s.
 - qcom-usb-debug=1 streams the kernel log over a USB serial port; qcom-usb-ctl=1 accepts control commands from the host, including screenshots and reset.
 
 ### 操作步骤 {#diagnostics-procedure}
@@ -512,6 +524,7 @@ XREAL Android XR Puck \(Aura\), Qualcomm SXR2330P. visionOS 27.2.1 \(24N124\) re
 
 - DRAM does not survive a reset, so a log must leave the device before one.
 - niobe-panic-reset=1 drains the log and resets after a panic.
+- Screenshots follow the display mode: the USB side takes a new framebuffer when the glasses' 3840x1200 one replaces the firmware's.
 
 ### 完成条件 {#diagnostics-completion}
 
@@ -527,6 +540,6 @@ XREAL Android XR Puck \(Aura\), Qualcomm SXR2330P. visionOS 27.2.1 \(24N124\) re
 
 ### 证据 {#diagnostics-evidence}
 
-- `source`: [Log drain and PSCI reset after a panic.](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/576106f0e04b5ff8d8614a001e5d6d695d27b4e1/patches/xnu-12377/niobe-panic-psci-reset.patch)
+- `source`: [Log drain and PSCI reset after a panic.](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/4606286e5b89f39e36c34e02d04bbcc662abeec3/patches/xnu-12377/niobe-panic-psci-reset.patch)
 
 </div>

@@ -1,0 +1,615 @@
+# Xiaomi Poco F6 / Redmi Turbo 3 \(sypw233\)
+
+[sypw233/UniXNU-peridot](https://github.com/sypw233/UniXNU-peridot)
+
+<div v-pre>
+
+Xiaomi Poco F6 / Redmi Turbo 3 \(peridot, SM8635\) iOS 27.0.1 bring-up. This repository contains board configuration, SM8635/Cliffs kit sources, temporary fastboot diagnostics and porting notes. A bootable iOS desktop has not been verified.
+
+Source record: [porting.toml](https://github.com/sypw233/UniXNU-peridot/blob/8621122982e6ff54099fbc3cc2d4bad23f41687e/porting.toml), `8621122982e6ff54099fbc3cc2d4bad23f41687e`.
+
+This page is generated from the device record.
+
+| Area | Status |
+| --- | --- |
+| [Configuration](#configuration) | `implemented` |
+| [Firmware and boot](#firmware) | `implemented` |
+| [CPU and interrupts](#cpu) | `implemented` |
+| [Memory and DMA](#memory) | `implemented` |
+| [Storage and root](#storage) | `implemented` |
+| [Display](#display) | `implemented` |
+| [Input](#input) | `implemented` |
+| [GPU](#gpu) | `implemented` |
+| [Network](#network) | `planned` |
+| [Audio](#audio) | `planned` |
+| [Power](#power) | `implemented` |
+| [Image assembly](#packaging) | `implemented` |
+| [Diagnostics](#diagnostics) | `implemented` |
+
+## Configuration {#configuration}
+
+`implemented`
+
+Components: `SoftwareAES`, `AppleKeyStoreState`.
+
+### Hardware and dependencies {#configuration-inputs}
+
+- Xiaomi Poco F6 / Redmi Turbo 3 \(peridot\) with Qualcomm SM8635 and the D17AP iOS 27.0.1 24A446 arm64e kernel ABI.
+- Official iOS 27.0.1 24A446 IPSW inputs, the SM8550 shared support currently selected by board.soc\_source, and the component names present in the official UniXNU catalog.
+
+### Configuration {#configuration-configuration}
+
+- board.toml uses schema\_version = 2, board.name = peridot, board.soc = SM8635, board.kit = peridot, board.soc\_source = sm8550 and board.os\_profile = ios-27.0.1-24A446.
+- configs/peridot\_defconfig selects source CoreCrypto 14, source libpthread, ArmDTPlatform, ArmCpu, source UFS storage diagnostics, volatile RAM Data, Peridot touch, Native Legacy Display and Native Adreno paths.
+- The selected catalog components are ArmDTPlatform, ArmCpu, SoftwareAES, GopFramebuffer, QcomGeniSpi, AppleKeyStoreState, XnuPrelink, DarwinBoot, VerifiedRoot, AirNir, ShengUfs, RamBlock, Adreno740, AdrenoMetal, AdrenoFirmware, AdrenoPM4 and ArmSmmu4K.
+- SM8635 board operations are board-kit code under package/, linked as kits/peridot in the assembled tree. They are compiled through \[kernel\].archives rather than registered as a new shared catalog component.
+
+### Procedure {#configuration-procedure}
+
+- Read https://unixnu.com/porting/device-repository and https://unixnu.com/porting/records before changing the board record.
+- Run python3 scripts/porting-record.py check --device ../UniXNU-peridot from the paired UniXNU checkout.
+- Use the sypw233/UniXNU peridot/ios27 branch at commit c4fa069eb446fe6b7ae8b3d704bceed696e8dc80 for complete builds; official UniXNU/UniXNU main remains the read-only upstream.
+
+### Development findings {#configuration-findings}
+
+- Tables merge in ARM64, SoC, OS and device order. Arrays replace inherited values, so board.toml lists the complete component, fragment, archive and patch-series selections it needs.
+- The board keeps the iOS 27.0.1 24A446 profile explicit because it targets the D17AP arm64e ABI while the hardware device tree remains peridot SM8635.
+- feeds.toml pins UniXNU-sm8550-common at a9f45dc60c035084b95463781538380f4c3606c9. unixnu.lock records the resolved source snapshot from the development build, including XNU ac9718fb1af618d5ce8678d0dc6e8a58f252216f.
+- \[adt.chosen.bytes\] system-volume-auth-blob is the 208-byte payload of the official 24A446 SystemVolume root-hash input and is pinned by SHA-256 aee231007968443effb4018000499430ecb1bba9a3f88cf7de6848ccbca5b148.
+- BNCH is present only as an AppleImage4 structural property. The board does not invent root-snapshot-name, boot-nonce, apfs-preboot-uuid or a static boot-manifest-hash.
+- GitHub Actions calls the reusable official Porting record workflow. The repository carries the unixnu topic so the catalog can discover the published commit.
+- Component snapshots under drivers/ and kits/XnuPrelink/ override the base submodules; feeds.toml records their origin commits in comments.
+- board.toml \[payload\] pmgr\_arg = sheng-pmgr tells payload.py which PMGR boot argument the board bridge in package/PeridotPower.cpp reads.
+
+### Completion criteria {#configuration-completion}
+
+- Device identity in board.toml and porting.toml matches, the porting record check reports all structured areas, and every source pin resolves against the supported UniXNU base.
+- The pinned core branch and device component snapshots reproduce the image, and shared changes are upstreamed before claiming a build from unmodified official main.
+
+### Current limits {#configuration-limits}
+
+- The shared ios-27.0.1-24A446 profile, shared XNU patches and unixnu hooks live on the paired sypw233/UniXNU peridot/ios27 branch at c4fa069eb446fe6b7ae8b3d704bceed696e8dc80, not in this repository. An unmodified official UniXNU main cannot reproduce the full image on its own.
+- No build or hardware result is claimed for this extracted repository snapshot. Source implementation status does not mean the current tree boots or enters a desktop.
+
+### Next action {#configuration-next_action}
+
+- Pair this repository with the pinned core branch commit, run defconfig, fetch, status, tree and the porting record check, then record the resulting build output and hashes.
+
+### Evidence {#configuration-evidence}
+
+- `source`: [Device identity, component selection, ordered kernel archives, root-auth payload pin, payload arguments and boot image format.](https://github.com/sypw233/UniXNU-peridot/blob/8621122982e6ff54099fbc3cc2d4bad23f41687e/board.toml)
+- `source`: [Recorded source revisions from the development build snapshot.](https://github.com/sypw233/UniXNU-peridot/blob/8621122982e6ff54099fbc3cc2d4bad23f41687e/unixnu.lock)
+- `source`: [Board kernel options for source storage, volatile RAM Data, touch, display, GPU and diagnostics.](https://github.com/sypw233/UniXNU-peridot/blob/8621122982e6ff54099fbc3cc2d4bad23f41687e/configs/peridot_defconfig)
+
+## Firmware and boot {#firmware}
+
+`implemented`
+
+Components: `DarwinBoot`.
+
+### Hardware and dependencies {#firmware-inputs}
+
+- Mu-Silicium peridotPkg platform description, Resources/Configs/peridot.toml and the stock peridot firmware DTB.
+- A locally supplied vendor DXE archive for complete firmware. The archive is proprietary and is not tracked by this repository.
+
+### Configuration {#firmware-configuration}
+
+- board.toml \[firmware\] selects config peridot, DSC Platforms/Xiaomi/peridotPkg/peridot.dsc and FD Build/peridotPkg/&\#123;target&\#125;\_CLANGPDB/FV/SILICIUM\_UEFI.fd.
+- firmware.preflight is scripts/apply-peridot-firmware.py. The script copies the board platform files into Mu-Silicium, patches the SEC entry argument handoff and extracts Binaries/peridot.tar.gz when present.
+- bootimg.image uses header\_version = 0 and pagesize = 4096. sync\_initrd recomputes stale vendor initrd cells and the splash\_region reserved-memory node is appended to the boot DTB.
+
+### Procedure {#firmware-procedure}
+
+- Stage the vendor DXE archive at scripts/firmware/Binaries/peridot.tar.gz with SHA-256 1b461f8ad7fd8058ceb5e0b77ea9bea79e4f10f82f3f82a02da376b890cda982.
+- Run scripts/apply-peridot-firmware.py --uefi ../Mu-Silicium before building firmware, or let the UniXNU firmware preflight invoke it with UNIXNU\_UEFI set.
+
+### Development findings {#firmware-findings}
+
+- The peridot platform description is tracked as source. The 2,899,125-byte vendor DXE archive is excluded by .gitignore and listed in proprietary-files.txt.
+- apply-peridot-firmware.py tolerates a missing vendor archive and still copies the platform description, but a complete firmware build then lacks those vendor DXE binaries.
+- Historical board bring-up recorded that header v0 with 4096-byte pages is the accepted boot image format. That observation is not revalidated by this repository snapshot.
+- The device DarwinBoot snapshot carries the arm64e v0 MH\_FILESET member parser fix. This is a source change only; it is not yet tied to a fresh firmware build or device boot.
+
+### Completion criteria {#firmware-completion}
+
+- A pinned Mu-Silicium checkout receives the peridot platform description and approved local firmware inputs, builds the intended FD, and the firmware publishes the framebuffer and loads DarwinBoot with documented memory handoff.
+
+### Current limits {#firmware-limits}
+
+- No firmware build result or fresh device boot is recorded for this standalone snapshot.
+- The vendor DXE archive is intentionally absent. The DarwinBoot parser fix is carried as a device snapshot; a complete firmware build still needs the prepared Mu-Silicium checkout.
+
+### Next action {#firmware-next_action}
+
+- Pin the reviewed Mu-Silicium revision, stage the licensed vendor archive locally, build the FD with the device DarwinBoot snapshot and record the resulting hashes and boot observations.
+
+### Evidence {#firmware-evidence}
+
+- `source`: [Platform staging, SEC entry patch and optional vendor archive extraction.](https://github.com/sypw233/UniXNU-peridot/blob/8621122982e6ff54099fbc3cc2d4bad23f41687e/scripts/apply-peridot-firmware.py)
+- `source`: [Peridot Mu-Silicium platform package description.](https://github.com/sypw233/UniXNU-peridot/blob/8621122982e6ff54099fbc3cc2d4bad23f41687e/scripts/firmware/Platforms/Xiaomi/peridotPkg/peridot.dsc)
+- `source`: [Peridot DarwinBoot snapshot containing the arm64e v0 MH\_FILESET member parser fix.](https://github.com/sypw233/UniXNU-peridot/blob/8621122982e6ff54099fbc3cc2d4bad23f41687e/drivers/DarwinBoot/DarwinBootPkg/DarwinBoot.dsc)
+
+## CPU and interrupts {#cpu}
+
+`implemented`
+
+Components: `ArmDTPlatform`, `ArmCpu`.
+
+### Hardware and dependencies {#cpu-inputs}
+
+- SM8635 CPU topology, GIC and timer resources, PSCI method and the peridot device tree.
+- ArmDTPlatform and ArmCpu from the official UniXNU component catalog.
+
+### Configuration {#cpu-configuration}
+
+- board.toml sets \[payload\] native\_cpu\_owner = true and selects ArmDTPlatform and ArmCpu.
+- dts/sm8635.dtsi supplies the SM8635 SoC nodes used by the board device tree. scripts/peridot\_cpu.py contains board CPU inventory helpers.
+
+### Procedure {#cpu-procedure}
+
+- Inspect dts/sm8635.dtsi and dts/peridot.dts with the board configuration before enabling additional CPUs or interrupt features.
+- Use the paired core branch and the device snapshots for full kernel assembly.
+
+### Development findings {#cpu-findings}
+
+- The board uses the generic ArmDTPlatform and ArmCpu implementations with native\_cpu\_owner enabled for Qualcomm CPU nodes.
+- CPU inventory and power experiments are diagnostics. Selecting ArmCpu does not establish that every SM8635 core has completed SMP bring-up.
+
+### Completion criteria {#cpu-completion}
+
+- Every enabled CPU reaches its entry checkpoint, timer and IPI handling work on each enabled core, and the observed topology matches the board DTS.
+
+### Current limits {#cpu-limits}
+
+- Full multi-core qualification is not established by this record. CPU power management is limited to read-only diagnostics described in the power area.
+
+### Next action {#cpu-next_action}
+
+- Rebuild the kernel from the pinned shared base and capture attributable per-CPU entry and timer observations before changing the CPU completion level.
+
+### Evidence {#cpu-evidence}
+
+- `source`: [SM8635 CPU and platform resource descriptions used by peridot.](https://github.com/sypw233/UniXNU-peridot/blob/8621122982e6ff54099fbc3cc2d4bad23f41687e/dts/sm8635.dtsi)
+- `source`: [Board CPU inventory helper.](https://github.com/sypw233/UniXNU-peridot/blob/8621122982e6ff54099fbc3cc2d4bad23f41687e/scripts/peridot_cpu.py)
+
+## Memory and DMA {#memory}
+
+`implemented`
+
+Components: `ArmSmmu4K`.
+
+### Hardware and dependencies {#memory-inputs}
+
+- SM8635 DRAM and reserved-memory layout, GPU and SMMU register resources, LLCC and memory-pool policy.
+- ArmSmmu4K from the official catalog and the board SMMU and pool helpers in package/.
+
+### Configuration {#memory-configuration}
+
+- dts/peridot.dts describes board reserved-memory regions and hardware resources. package/ShengGpuSmmu.c, Sm7675Llcc.h, GpuMemoryPool.cpp and KernelAdapters.cpp implement SM8635 GPU SMMU, cache and memory-pool helpers.
+- board.toml \[payload.adt\] sets owned\_memory\_size = 0x80000000, packed\_data\_ramdisk = true and persistent\_data = false.
+
+### Procedure {#memory-procedure}
+
+- Review dts/peridot.dts together with board.toml \[payload.adt\] and \[bootimg.dtb\_node\] before changing any reserved-memory range.
+- Treat GPU SMMU and pool code as experimental until a clean build and device observation identify every owned DMA range.
+
+### Development findings {#memory-findings}
+
+- The board kit contains SM8635-specific GPU SMMU, LLCC and memory-pool helpers instead of relying on SM8550 address assumptions.
+- The payload reserves an 80 MiB FAT volume and declares no persistent Data. RAM Data used by the diagnostics is volatile.
+- Development notes discuss 43-bit user VA and 4 KiB shared-region patches in the shared iOS profile. Those shared patches are not owned by this repository and are not claimed as verified memory qualification here.
+
+### Completion criteria {#memory-completion}
+
+- All handoff and reserved regions are accounted for, each DMA engine uses an owned translation context, and cache and ownership rules match hardware observations.
+
+### Current limits {#memory-limits}
+
+- Memory ownership and SMMU behavior have not been revalidated from this standalone snapshot. No persistent Data guarantee is made.
+
+### Next action {#memory-next_action}
+
+- Audit every peridot reserved-memory range and SMMU stream ID against hardware documentation and device observations using the pinned core branch.
+
+### Evidence {#memory-evidence}
+
+- `source`: [Peridot board memory and hardware resource description.](https://github.com/sypw233/UniXNU-peridot/blob/8621122982e6ff54099fbc3cc2d4bad23f41687e/dts/peridot.dts)
+- `source`: [SM8635 GPU SMMU helper implementation.](https://github.com/sypw233/UniXNU-peridot/blob/8621122982e6ff54099fbc3cc2d4bad23f41687e/package/ShengGpuSmmu.c)
+- `source`: [Board GPU memory-pool helper implementation.](https://github.com/sypw233/UniXNU-peridot/blob/8621122982e6ff54099fbc3cc2d4bad23f41687e/package/GpuMemoryPool.cpp)
+
+## Storage and root {#storage}
+
+`implemented`
+
+Components: `ShengUfs`, `VirtioMmioBlock`, `VerifiedRoot`, `RamBlock`.
+
+### Hardware and dependencies {#storage-inputs}
+
+- SM8635 UFS controller, PHY, clocks, resets, power domains and SMMU ownership, plus the peridot unixnu partition geometry.
+- Pinned IOStorageFamily, verified-root policy inputs, official 24A446 OS and SystemOS root-hash inputs, and volatile RAM Data.
+
+### Configuration {#storage-configuration}
+
+- configs/peridot\_defconfig enables XNU\_SOURCE\_STORAGE, XNU\_SOURCE\_STORAGE\_DIAG, XNU\_NATIVE\_RAM\_BLOCK, owner cache and data mounts, owner boot manifest and union SystemOS.
+- The defconfig sets XNU\_OWNER\_ROOT\_TRUST=n so an Apple root-authentication failure is not accepted through the owner fallback during temporary fastboot validation.
+- The local RAM Data volume UUID is CB57576B-CA86-4AE9-960C-88E4849B7B9A. board.toml \[payload.adt\] keeps persistent\_data = false.
+- scripts/build-sheng-source-storage.py builds the source UFS runtime and policy handoff. Its device copy searches the device package first so board diagnostics can override generic package files.
+
+### Procedure {#storage-procedure}
+
+- Validate the root-auth input with scripts/validate-peridot-root-auth.py and keep SystemOS separate from the OS system-volume-auth-blob.
+- Prepare the signed policy headers under scripts/policies/ios-27.0.1-24A446 and keep full Apple images and Data seeds outside Git.
+- Only test storage writes on the dedicated unixnu partition. Do not write Android userdata or persist a diagnostic image.
+
+### Development findings {#storage-findings}
+
+- The device package carries peridot-specific BootLog, boot-process trace, diagnostic export and SourceStorage sources. In the assembled tree it is linked as kits/peridot and the storage build script prefers those files over the base package for unchanged files.
+- The policy directory contains 544-byte signed headers, the 395-byte owner anchor and host verification metadata. OS and SystemOS verification files describe host-only image checks and explicitly record boot\_root\_authenticated = false and hardware\_tested = false.
+- A correct 208-byte SystemVolume root-hash payload is an input check. It does not prove sealed-system manifest transport, personalized Image4 validation, OS or SystemOS mount, or desktop startup.
+- The board kit includes bounded diagnostic UFS log I/O and snapshot structures. These are diagnostic interfaces and do not establish that persistent Data works.
+
+### Completion criteria {#storage-completion}
+
+- UFS registers, link, SMMU stream and block capacity match the board, the authenticated OS and SystemOS volumes publish with the expected identities, root authentication succeeds and any claimed persistent Data survives reboot inside its assigned region.
+
+### Current limits {#storage-limits}
+
+- No OS or SystemOS root mount, persistent Data write or desktop startup is verified by this standalone snapshot. RAM Data is volatile.
+- The policy headers are metadata inputs only. Full signed images, Data seeds and device captures remain local proprietary inputs.
+
+### Next action {#storage-next_action}
+
+- With shared profile and package changes pinned, reproduce a clean source-storage build, then capture an attributable persistent BootLog showing the exact OS and SystemOS publication and root-auth result before raising the status.
+
+### Evidence {#storage-evidence}
+
+- `source`: [Source UFS runtime, policy reader and board package selection.](https://github.com/sypw233/UniXNU-peridot/blob/8621122982e6ff54099fbc3cc2d4bad23f41687e/scripts/build-sheng-source-storage.py)
+- `source`: [Source storage, strict root trust, RAM Data and cache options.](https://github.com/sypw233/UniXNU-peridot/blob/8621122982e6ff54099fbc3cc2d4bad23f41687e/configs/peridot_defconfig)
+- `source`: [Host-only verification metadata for the OS policy header and owner anchor. It records boot\_root\_authenticated = false and hardware\_tested = false.](https://github.com/sypw233/UniXNU-peridot/blob/8621122982e6ff54099fbc3cc2d4bad23f41687e/scripts/policies/ios-27.0.1-24A446/OS/verification.json)
+
+## Display {#display}
+
+`implemented`
+
+Components: `GopFramebuffer`.
+
+### Hardware and dependencies {#display-inputs}
+
+- UEFI GOP framebuffer handoff, peridot panel and backlight resources, and the D17AP 24A446 legacy framebuffer ABI.
+- GopFramebuffer from the official component catalog and the board display sources under package/.
+
+### Configuration {#display-configuration}
+
+- configs/peridot\_defconfig selects XNU\_NATIVE\_LEGACY\_DISPLAY and keeps the peridot board kit display sources enabled.
+- scripts/legacy-display-d17ap-24A446.json pins the observed D17AP 24A446 class slots, caller diversity and kernelcache digest used by build-gop-legacy-display.py.
+- package/LegacyDisplayProbe.cpp and LegacyDisplaySupport27.cpp provide the board display probe and support code.
+
+### Procedure {#display-procedure}
+
+- Run scripts/check-legacy-display-abi.py before rebuilding the display archive after an OS or component update.
+- Use the original development checkout and its prepared XNU object metadata to rebuild the archive. Treat display frames as diagnostics, not proof of desktop startup.
+
+### Development findings {#display-findings}
+
+- The board uses the legacy display path for the D17AP 24A446 ABI and a fail-closed original-binding scheme rather than patching original kext instructions.
+- The device GopFramebuffer snapshot comes from Allenwdk/GopFramebuffer main 2848d67262707487eabdfc2eca4a84da49348bd2 and overrides the base catalog submodule during tree assembly.
+- Camera frames and progress grids are diagnostic outputs. A decoded frame or completed decoder process does not independently prove a kernel fault or a successful iOS boot.
+
+### Completion criteria {#display-completion}
+
+- A known frame appears with correct geometry and colors, userland presentation reaches the panel and backlight control is verified on hardware.
+
+### Current limits {#display-limits}
+
+- No current device display or desktop result is recorded for this standalone snapshot.
+
+### Next action {#display-next_action}
+
+- Rebuild against the pinned shared display ABI and capture attributable persistent logs together with retained camera frames before claiming a display milestone.
+
+### Evidence {#display-evidence}
+
+- `source`: [Board legacy display archive builder for the D17AP 24A446 ABI.](https://github.com/sypw233/UniXNU-peridot/blob/8621122982e6ff54099fbc3cc2d4bad23f41687e/scripts/build-gop-legacy-display.py)
+- `source`: [Peridot iOS 27 legacy display support implementation.](https://github.com/sypw233/UniXNU-peridot/blob/8621122982e6ff54099fbc3cc2d4bad23f41687e/package/LegacyDisplaySupport27.cpp)
+- `source`: [Device source snapshot for the peridot GopFramebuffer override.](https://github.com/sypw233/UniXNU-peridot/blob/8621122982e6ff54099fbc3cc2d4bad23f41687e/drivers/GopFramebuffer/LICENSE)
+
+## Input {#input}
+
+`implemented`
+
+Components: `QcomGeniSpi`.
+
+### Hardware and dependencies {#input-inputs}
+
+- Peridot Goodix Berlin touch controller, SPI wiring, reset and interrupt GPIOs, and touch firmware or board configuration.
+- QcomGeniSpi from the official component catalog and the peridot device patch series.
+
+### Configuration {#input-configuration}
+
+- configs/peridot\_defconfig enables XNU\_PERIDOT\_TOUCH. scripts/build-peridot-touch.py compiles GoodixBerlin.c, QcomGeniSpi and TouchProbe.cpp into libPeridotTouch.a.
+- patches/xnu/device/peridot-touch-probe.patch is listed in the device patch series after the arch, SoC and OS series.
+
+### Procedure {#input-procedure}
+
+- Build the touch archive from an assembled XNU tree that already contains a completed kernel object record.
+- Inspect touch behavior through persistent logs or retained camera evidence without claiming a desktop milestone from input packets alone.
+
+### Development findings {#input-findings}
+
+- The board kit owns the Goodix Berlin protocol code, TouchBoard mapping and TouchProbe integration. The device patch series contains the peridot touch probe hook.
+- Input support is source-complete for the board diagnostic path. Touch qualification on a booted iOS desktop remains pending.
+
+### Completion criteria {#input-completion}
+
+- Touch contacts and buttons reach the intended iOS input stack with correct coordinates, and interaction on a running desktop is verified on hardware.
+
+### Current limits {#input-limits}
+
+- No desktop interaction or complete touch qualification is verified by this repository snapshot.
+
+### Next action {#input-next_action}
+
+- After a bootable display path exists, rebuild the touch archive against the pinned kernel ABI and record attributable touch input observations.
+
+### Evidence {#input-evidence}
+
+- `source`: [Goodix Berlin touch protocol implementation.](https://github.com/sypw233/UniXNU-peridot/blob/8621122982e6ff54099fbc3cc2d4bad23f41687e/package/GoodixBerlin.c)
+- `source`: [Peridot touch board integration and probe.](https://github.com/sypw233/UniXNU-peridot/blob/8621122982e6ff54099fbc3cc2d4bad23f41687e/package/TouchProbe.cpp)
+
+## GPU {#gpu}
+
+`implemented`
+
+Components: `Adreno740`, `AdrenoMetal`, `AdrenoFirmware`, `AdrenoPM4`, `AirNir`, `Sm8550Platform`.
+
+### Hardware and dependencies {#gpu-inputs}
+
+- Adreno 735 / SM8635 Cliffs GPU, GMU, ZAP and SQE firmware, GPU OPP table, SMMU streams and power votes.
+- Adreno740, AdrenoMetal, AdrenoFirmware, AdrenoPM4, ArmSmmu4K and AirNir from the official catalog. Sm8550Platform is the catalog dependency inherited through Adreno740.
+
+### Configuration {#gpu-configuration}
+
+- board.toml \[gpu\] records the Adreno735 model, register bases, SMMU stream IDs, UBWC parameters, power levels and pinned GMU, SQE and ZAP firmware hashes.
+- configs/peridot\_defconfig enables XNU\_NATIVE\_ADRENO. Board sources under package/ implement SM8635 GMU, command database, SMMU and power diagnostics.
+- scripts/data/peridot-gpu-inputs.json and scripts/prepare-peridot-gmu.py prepare board firmware and generated GPU inputs. scripts/build-adreno740-kits.py and build-adreno740-accelerator.py assemble the board archives.
+
+### Procedure {#gpu-procedure}
+
+- Stage firmware hashes matching board.toml \[gpu.firmware\_pins\] locally. Do not commit vendor firmware blobs.
+- Build against the Adreno740 and AdrenoMetal snapshots under drivers/ and the XnuPrelink snapshot under kits/XnuPrelink.
+
+### Development findings {#gpu-findings}
+
+- The board kit targets Adreno 735 with the shared A7XX GMU path but supplies SM8635-specific SMMU, LLCC, command database and power behavior.
+- AdrenoMetal is still selected by this development board for legacy GPU experiments. It is a deprecated catalog path and does not establish a working Metal desktop.
+- GPU power, GMU, SMMU and memory-pool code is implemented as experimental bring-up source. No GPU submission, render or desktop result is claimed for this snapshot.
+
+### Completion criteria {#gpu-completion}
+
+- GPU firmware starts, submissions and fences retire correctly through owned SMMU mappings, a known render completes and userland presentation works on hardware.
+
+### Current limits {#gpu-limits}
+
+- The peridot component revisions are carried as device snapshots. GPU and Metal desktop behavior is unverified.
+
+### Next action {#gpu-next_action}
+
+- Reproduce the board GPU archives from a clean tree with the device snapshots and collect attributable device evidence before raising the status.
+
+### Evidence {#gpu-evidence}
+
+- `source`: [SM8635 GPU GMU board implementation.](https://github.com/sypw233/UniXNU-peridot/blob/8621122982e6ff54099fbc3cc2d4bad23f41687e/package/ShengGmu.c)
+- `source`: [Board GPU firmware and kit archive builder.](https://github.com/sypw233/UniXNU-peridot/blob/8621122982e6ff54099fbc3cc2d4bad23f41687e/scripts/build-adreno740-kits.py)
+- `source`: [Peridot GPU input metadata and pins.](https://github.com/sypw233/UniXNU-peridot/blob/8621122982e6ff54099fbc3cc2d4bad23f41687e/scripts/data/peridot-gpu-inputs.json)
+
+## Network {#network}
+
+`planned`
+
+### Hardware and dependencies {#network-inputs}
+
+- Peridot Wi-Fi, Bluetooth and optional cellular hardware, firmware, transport and power resources have not been inventoried for this device repository.
+
+### Configuration {#network-configuration}
+
+- No network or cellular component is selected in board.toml. No network runtime or baseband service is implemented by this repository snapshot.
+
+### Procedure {#network-procedure}
+
+- Keep network bring-up deferred while the boot chain cannot reach a usable desktop. Inventory hardware from official board sources before selecting any network component.
+
+### Development findings {#network-findings}
+
+- Network and cellular support is outside the current temporary fastboot validation scope. The absence of a selected component is intentional.
+
+### Completion criteria {#network-completion}
+
+- A selected network implementation scans, associates, configures addresses and passes sustained traffic with pinned firmware. Cellular additionally requires modem, SIM, registration and data-session evidence.
+
+### Current limits {#network-limits}
+
+- Wi-Fi, Bluetooth and cellular are not implemented or verified here.
+
+### Next action {#network-next_action}
+
+- After desktop bring-up, inventory the exact peridot wireless and modem hardware and choose reusable upstream components or record them as planned board work.
+
+### Evidence {#network-evidence}
+
+Collect evidence using the next action.
+
+## Audio {#audio}
+
+`planned`
+
+### Hardware and dependencies {#audio-inputs}
+
+- Peridot audio DSP, speaker, headset and microphone routing, clocks, firmware and amplifier resources have not been inventoried for this repository.
+
+### Configuration {#audio-configuration}
+
+- No audio component or board audio service is selected in board.toml or configs/peridot\_defconfig.
+
+### Procedure {#audio-procedure}
+
+- Defer audio implementation until the kernel and desktop path progress. Inventory codec and DSP resources from attributable board sources first.
+
+### Development findings {#audio-findings}
+
+- Audio is intentionally unimplemented in the current bring-up scope.
+
+### Completion criteria {#audio-completion}
+
+- Each declared playback and capture route carries the selected format through start and stop on hardware.
+
+### Current limits {#audio-limits}
+
+- No audio route is implemented or verified here.
+
+### Next action {#audio-next_action}
+
+- After desktop bring-up, inventory the peridot DSP and codec topology and select a reusable upstream audio component or record the missing driver work.
+
+### Evidence {#audio-evidence}
+
+Collect evidence using the next action.
+
+## Power {#power}
+
+`implemented`
+
+### Hardware and dependencies {#power-inputs}
+
+- SM8635 EPSS frequency domains, PMIC and RPMh resources, GPU power votes and the ApplePMGR family ABI used during diagnostics.
+
+### Configuration {#power-configuration}
+
+- configs/peridot\_defconfig enables XNU\_SHENG\_PMGR. package/PeridotPower.cpp and scripts/build-peridot-power.py build the peridot PMGR bridge archive.
+- package/ShengGmuVotes.c and GpuPowerBoard.h implement board GPU vote and power probe helpers. scripts/peridot-power-resources.py inspects Android resource observations for comparison.
+
+### Procedure {#power-procedure}
+
+- Treat power resources and EPSS tables as read-only observations unless a separate reviewed change establishes ownership and writes.
+- Build the board power archive only from the original development checkout until the shared PMGR profile and component changes are upstreamed.
+
+### Development findings {#power-findings}
+
+- PeridotPower provides a read-only EPSS and PMGR registration diagnostic bridge. It does not vote frequencies, change regulators or establish complete sleep and resume support.
+- EPSS frequency domains and RPMh ownership observed in Android cannot be treated as permission for XNU to write those resources.
+
+### Completion criteria {#power-completion}
+
+- Declared power controls and battery readings match hardware observations, and every claimed sleep or resume transition restores dependent peripherals.
+
+### Current limits {#power-limits}
+
+- Only diagnostic PMGR registration and read-only resource inspection are implemented. Regulator control, frequency scaling, thermal policy and sleep are not verified.
+
+### Next action {#power-next_action}
+
+- Preserve read-only power observations, finish root and desktop bring-up, then design any write path with explicit hardware ownership evidence.
+
+### Evidence {#power-evidence}
+
+- `source`: [Peridot read-only EPSS and PMGR registration bridge.](https://github.com/sypw233/UniXNU-peridot/blob/8621122982e6ff54099fbc3cc2d4bad23f41687e/package/PeridotPower.cpp)
+- `source`: [Board power archive builder.](https://github.com/sypw233/UniXNU-peridot/blob/8621122982e6ff54099fbc3cc2d4bad23f41687e/scripts/build-peridot-power.py)
+
+## Image assembly {#packaging}
+
+`implemented`
+
+Components: `XnuPrelink`.
+
+### Hardware and dependencies {#packaging-inputs}
+
+- XnuPrelink, XNU source, official 24A446 kernelcache, D17AP ABI inputs, peridot device tree and the local prepared WSL or macOS toolchain.
+- Board kernel archives, patch series and diagnostic payload options in board.toml.
+
+### Configuration {#packaging-configuration}
+
+- board.toml \[kernel\] lists ordered archives for CoreCrypto, libpthread, ArmDTPlatform, ArmCpu, SoftwareAES, Adreno740, legacy display, source storage, touch, power and the fileset reference kernel.
+- kernel.patch\_series applies arch, SoC, OS and device series in that order. patches/xnu/series contains the device series after the shared profiles.
+- board.toml \[payload\] defines an 80 MiB PERIDOTES diagnostic volume, panic\_screen = false and system-volume-auth inputs. \[bootimg\] defines the temporary Android boot image parameters.
+
+### Procedure {#packaging-procedure}
+
+- Use the format 2 commands in README with the paired core branch. The legacy scripts/build-peridot-wsl.sh workflow expects a prepared development checkout and cache; scripts/build-peridot-media.sh rebuilds host artifacts without touching the device.
+- Use scripts/build-peridot-entry.py to package a temporary diagnostic image and verify the system-volume-auth payload digest before packaging.
+- Transfer only through the verified live fastboot session and boot temporarily. Do not flash or persist the diagnostic image.
+
+### Development findings {#packaging-findings}
+
+- The board packages temporary fastboot boot images for diagnostics. persistent\_data = false, panic\_screen = false and no flash path are intentional safety constraints.
+- The build scripts record image, payload, kernel and input digests so each device attempt can be tied to its build inputs.
+- The legacy WSL script is preserved for a prepared development checkout and is not a standalone command in this repository. The format 2 commands in README are the documented entry point.
+
+### Completion criteria {#packaging-completion}
+
+- A clean pinned base builds the kernel, payload and boot image, all pinned input digests match, the bootloader accepts only the temporary boot request and attributable logs identify the expected image and source revision.
+
+### Current limits {#packaging-limits}
+
+- No clean build result is recorded yet for this repository paired with the pinned core branch.
+- Only temporary fastboot boot validation is in scope. Flash support and persistent installation are not claimed.
+
+### Next action {#packaging-next_action}
+
+- Run the documented build commands from a clean core branch checkout paired with this repository and record command, tool versions, output hashes and host result.
+
+### Evidence {#packaging-evidence}
+
+- `source`: [Temporary diagnostic image assembly and digest checks.](https://github.com/sypw233/UniXNU-peridot/blob/8621122982e6ff54099fbc3cc2d4bad23f41687e/scripts/build-peridot-entry.py)
+- `source`: [Development checkout build workflow for kernel, payload and diagnostic image artifacts.](https://github.com/sypw233/UniXNU-peridot/blob/8621122982e6ff54099fbc3cc2d4bad23f41687e/scripts/build-peridot-wsl.sh)
+- `source`: [Ordered kernel archives, payload configuration, boot image format and root-auth input pin.](https://github.com/sypw233/UniXNU-peridot/blob/8621122982e6ff54099fbc3cc2d4bad23f41687e/board.toml)
+
+## Diagnostics {#diagnostics}
+
+`implemented`
+
+### Hardware and dependencies {#diagnostics-inputs}
+
+- Persistent unixnu BootLog, optional camera frames, fastboot endpoint state, capture metadata and matching source or image symbols.
+- Windows WinUSB or libusb access for the peridot fastboot interface and rooted Android ADB for read-only log recovery.
+
+### Configuration {#diagnostics-configuration}
+
+- scripts/peridot\_fastboot.py claims the standard 255/66/3 interface with endpoints 0x01 and 0x81, sends getvar:product once and requires the exact OKAYperidot response before a session is usable.
+- Any timeout, pipe error, short write or response, unexpected product or failed endpoint claim marks the session stale-fastboot. The script does not retry a command after an ambiguous response.
+- scripts/peridot-timed-test.py uses the live-session probe and does not fall back to an SDK fastboot client on a stalled interface.
+- scripts/peridot\_evidence.py selects an attributable persistent BootLog as primary evidence. If recovery, change detection or attribution fails, it tries complete-frame grid decoding before the legacy crop when metadata supports it and records each attempt separately in evidence.json.
+
+### Procedure {#diagnostics-procedure}
+
+- Use python -m pytest -q tests/peridot/test\_fastboot.py for the bounded fastboot state machine and probe tests. These tests mock USB devices and do not contact hardware.
+- After a temporary boot, recover only the persistent unixnu BootLog through rooted Android ADB and require pre-boot baseline, boot ID, window header and parser checks before attribution.
+- Stop all clients and follow the documented hub-port or physical recovery path after a stalled fastboot interface. Record the command, endpoint state, probe result and recovery path in the capture directory.
+
+### Development findings {#diagnostics-findings}
+
+- fastboot devices only proves USB enumeration. A listed serial or successful single write does not prove that bulk and control transfers are usable.
+- Too many links, no link, Status read failed, ERROR\_GEN\_FAILURE, ERROR\_SEM\_TIMEOUT and EPIPE on this bootloader interface are treated as device-side transport stalls rather than a connection-count limit.
+- Persistent BootLog is the primary source only when attribution checks pass. Camera frames are retained for every configured test and remain available for manual replay. Votes from persistent logs, complete-frame grids and cropped grids are never combined.
+- A completed grid decoder process only means decoding finished. It does not independently prove a kernel fault or successful iOS boot.
+- Scripts use a caller-supplied serial or PERIDOT\_SERIAL instead of a personal device serial. Recovery helpers stop after a bounded probe and do not loop commands on a stalled endpoint.
+- Format 2 keeps board diagnostic sources under package/. The assembled tree links that device package as kits/peridot/, so the archive build sees the existing board headers and implementations without registering a custom catalog component.
+
+### Completion criteria {#diagnostics-completion}
+
+- Each claimed milestone has a reproducible host or device command, matching source and image revision, attributable persistent log or clearly separated fallback report, and an accessible result.
+
+### Current limits {#diagnostics-limits}
+
+- This repository snapshot contains diagnostic tooling and unit tests, not device capture logs. It does not claim that persistent log flushing, panic commit, automatic reset or desktop entry has been fixed.
+- Running USB live log output from iOS is not implemented. The main flow still ends the temporary boot, returns to Android and reads the persistent window.
+
+### Next action {#diagnostics-next_action}
+
+- Run the host test suite in a clean environment, then use a fresh verified OKAYperidot session for the next approved temporary boot and retain its attributable logs and frames.
+
+### Evidence {#diagnostics-evidence}
+
+- `source`: [Bounded WinUSB fastboot claim, exact OKAYperidot probe, stale-session state machine and one-shot temporary boot path.](https://github.com/sypw233/UniXNU-peridot/blob/8621122982e6ff54099fbc3cc2d4bad23f41687e/scripts/peridot_fastboot.py)
+- `source`: [Evidence source selection with persistent log primary and separately recorded complete-frame and cropped grid fallbacks.](https://github.com/sypw233/UniXNU-peridot/blob/8621122982e6ff54099fbc3cc2d4bad23f41687e/scripts/peridot_evidence.py)
+- `source`: [Host unit tests for live-session probing, stale interface refusal, response parsing and temporary boot behavior.](https://github.com/sypw233/UniXNU-peridot/blob/8621122982e6ff54099fbc3cc2d4bad23f41687e/tests/peridot/test_fastboot.py)
+
+</div>

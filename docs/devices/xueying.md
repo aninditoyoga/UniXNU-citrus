@@ -6,7 +6,7 @@
 
 Format 2 UniXNU port for OnePlus Open \(CPH2551 / xueying, SM8550\) targeting macOS 27.3 \(26C5035r, Mac17,11\) on unfolded inner display \(2440x2268\) with a dedicated 150 GiB unixnu GPT partition.
 
-Source record: [porting.toml](https://github.com/semmmlee/UniXNU-xueying/blob/177afab813ab3122f5699b2e5c6aacff1a164834/porting.toml), `177afab813ab3122f5699b2e5c6aacff1a164834`.
+Source record: [porting.toml](https://github.com/semmmlee/UniXNU-xueying/blob/529c30e9a72c0dbd1e4e06bbac5757547533190b/porting.toml), `529c30e9a72c0dbd1e4e06bbac5757547533190b`.
 
 This page is generated from the device record.
 
@@ -53,6 +53,7 @@ Components: `AppleKeyStoreState`.
 - User targets macOS 27.3 \(26C5035r, Mac17,11\) on the unfolded 2440x2268 inner display.
 - OnePlus Open board codename is xueying \(OP5973L1 / CPH2551; sibling OPPO Find N3 PHN110\).
 - The device remains xueying. Its package is mounted at kits/sheng for the arm64e storage adapter. The boot image limit is 192 MiB under \[bootimg\].
+- The package preflight exercises the optional interfaces and sequential store reads. Limit IPSW concurrency to 16 and surface all kernel linker symbol names on failure.
 
 ### Completion criteria {#configuration-completion}
 
@@ -68,8 +69,8 @@ Components: `AppleKeyStoreState`.
 
 ### Evidence {#configuration-evidence}
 
-- `source`: [Format 2 board configuration updated to macos-27.3-26C5035r \(Mac17,11\) default.](https://github.com/semmmlee/UniXNU-xueying/blob/177afab813ab3122f5699b2e5c6aacff1a164834/board.toml)
-- `source`: [Pinned UniXNU-sm8550-common source commit.](https://github.com/semmmlee/UniXNU-xueying/blob/177afab813ab3122f5699b2e5c6aacff1a164834/feeds.toml)
+- `source`: [Format 2 board configuration updated to macos-27.3-26C5035r \(Mac17,11\) default.](https://github.com/semmmlee/UniXNU-xueying/blob/529c30e9a72c0dbd1e4e06bbac5757547533190b/board.toml)
+- `source`: [Pinned UniXNU-sm8550-common source commit.](https://github.com/semmmlee/UniXNU-xueying/blob/529c30e9a72c0dbd1e4e06bbac5757547533190b/feeds.toml)
 
 ## Firmware and boot {#firmware}
 
@@ -110,7 +111,7 @@ Components: `DarwinBoot`.
 
 ### Evidence {#firmware-evidence}
 
-- `source`: [FD base/size updated to 0xA7100000/0x300000 matching dumped OEM uefiplat.cfg window.](https://github.com/semmmlee/UniXNU-xueying/blob/177afab813ab3122f5699b2e5c6aacff1a164834/uefi-overlay/Resources/Configs/xueying.toml)
+- `source`: [FD base/size updated to 0xA7100000/0x300000 matching dumped OEM uefiplat.cfg window.](https://github.com/semmmlee/UniXNU-xueying/blob/529c30e9a72c0dbd1e4e06bbac5757547533190b/uefi-overlay/Resources/Configs/xueying.toml)
 
 ## CPU and interrupts {#cpu}
 
@@ -151,7 +152,7 @@ Components: `ArmDTPlatform`, `ArmCpu`.
 
 ### Evidence {#cpu-evidence}
 
-- `source`: [SM8550 E/P cluster tags configured for cpu0-cpu7.](https://github.com/semmmlee/UniXNU-xueying/blob/177afab813ab3122f5699b2e5c6aacff1a164834/dts/xueying.dts)
+- `source`: [SM8550 E/P cluster tags configured for cpu0-cpu7.](https://github.com/semmmlee/UniXNU-xueying/blob/529c30e9a72c0dbd1e4e06bbac5757547533190b/dts/xueying.dts)
 
 ## Memory and DMA {#memory}
 
@@ -191,7 +192,7 @@ Components: `ArmSmmu4K`.
 
 ### Evidence {#memory-evidence}
 
-- `source`: [Silicon-verified CPH2551 memory map and carveouts reconciled against live DTB and uefiplat.cfg.](https://github.com/semmmlee/UniXNU-xueying/blob/177afab813ab3122f5699b2e5c6aacff1a164834/docs/HARDWARE.md)
+- `source`: [Silicon-verified CPH2551 memory map and carveouts reconciled against live DTB and uefiplat.cfg.](https://github.com/semmmlee/UniXNU-xueying/blob/529c30e9a72c0dbd1e4e06bbac5757547533190b/docs/HARDWARE.md)
 
 ## Storage and root {#storage}
 
@@ -217,6 +218,7 @@ Components: `ShengUfs`, `VirtioMmioBlock`, `VerifiedRoot`, `RamBlock`.
 
 - Dedicated 150.00 GiB unixnu GPT partition created cleanly without wiping Android userdata \(25s boot, Magisk intact\).
 - The host builder reconstructs OS, SystemOS and App block tables from the selected IPSW and checks them against the shipped headers before assembling the unixnu image.
+- Drop the Sheng userdata benchmark. Serve RamBlock readv through bounded NativeUfs store reads, stopping at the first failure.
 
 ### Completion criteria {#storage-completion}
 
@@ -232,7 +234,7 @@ Components: `ShengUfs`, `VirtioMmioBlock`, `VerifiedRoot`, `RamBlock`.
 
 ### Evidence {#storage-evidence}
 
-- `source`: [Verified sda15 unixnu LBAs \(84491008..123812607, 4096 B/sector\) recorded.](https://github.com/semmmlee/UniXNU-xueying/blob/177afab813ab3122f5699b2e5c6aacff1a164834/board.toml)
+- `source`: [Verified sda15 unixnu LBAs \(84491008..123812607, 4096 B/sector\) recorded.](https://github.com/semmmlee/UniXNU-xueying/blob/529c30e9a72c0dbd1e4e06bbac5757547533190b/board.toml)
 
 ## Display {#display}
 
@@ -271,7 +273,7 @@ Components: `GopFramebuffer`.
 
 ### Evidence {#display-evidence}
 
-- `source`: [Inner display MDP/pipe/framebuffer parameters documented.](https://github.com/semmmlee/UniXNU-xueying/blob/177afab813ab3122f5699b2e5c6aacff1a164834/docs/HARDWARE.md)
+- `source`: [Inner display MDP/pipe/framebuffer parameters documented.](https://github.com/semmmlee/UniXNU-xueying/blob/529c30e9a72c0dbd1e4e06bbac5757547533190b/docs/HARDWARE.md)
 
 ## Input {#input}
 
@@ -349,7 +351,7 @@ Components: `Adreno740`, `NativeMetal`, `Sm8550Platform`, `AdrenoPM4`, `AdrenoFi
 
 ### Evidence {#gpu-evidence}
 
-- `source`: [SM8550 gpu, gmu, and gpu\_smmu nodes enabled from sm8550.dtsi.](https://github.com/semmmlee/UniXNU-xueying/blob/177afab813ab3122f5699b2e5c6aacff1a164834/dts/xueying.dts)
+- `source`: [SM8550 gpu, gmu, and gpu\_smmu nodes enabled from sm8550.dtsi.](https://github.com/semmmlee/UniXNU-xueying/blob/529c30e9a72c0dbd1e4e06bbac5757547533190b/dts/xueying.dts)
 
 ## Network {#network}
 
@@ -542,7 +544,7 @@ Components: `XnuPrelink`.
 
 ### Hardware and dependencies {#packaging-inputs}
 
-- UniXNU scripts/package.sh template, XnuPrelink kit, empty device patch series placeholder, and board kit metadata.
+- UniXNU scripts/package.sh template, XnuPrelink kit, XNU 12377 device patch series, and board kit metadata.
 
 ### Configuration {#packaging-configuration}
 
@@ -556,6 +558,7 @@ Components: `XnuPrelink`.
 
 - scripts/package.sh is copied verbatim from UniXNU/templates/package.sh as required by UniXNU packaging rules.
 - A Linux job checks the macOS package inputs before requesting the macOS host. The separate root disk stays local.
+- The 26C5035r XnuPrelink fixture requires \_unixnu\_kernel\_stack\_shift. Follow UniXNU-sheng stack\_init to derive it from the final allocation mask, keeping the original 16 KiB alignment and including guard pages for 4 KiB.
 
 ### Completion criteria {#packaging-completion}
 
@@ -563,7 +566,7 @@ Components: `XnuPrelink`.
 
 ### Current limits {#packaging-limits}
 
-- Not yet executed on Linux or macOS host; Windows host lacks Python 3.11+, LLVM, dtc, and mtools.
+- Run 14 passed the final kernel link but stopped during prelink. Full image creation and device boot remain unconfirmed.
 
 ### Next action {#packaging-next_action}
 
@@ -571,8 +574,8 @@ Components: `XnuPrelink`.
 
 ### Evidence {#packaging-evidence}
 
-- `source`: [Standard UniXNU device packaging script installed.](https://github.com/semmmlee/UniXNU-xueying/blob/177afab813ab3122f5699b2e5c6aacff1a164834/scripts/package.sh)
-- `source`: [Board kit metadata created for xueying.](https://github.com/semmmlee/UniXNU-xueying/blob/177afab813ab3122f5699b2e5c6aacff1a164834/package/Kit.toml)
+- `source`: [Standard UniXNU device packaging script installed.](https://github.com/semmmlee/UniXNU-xueying/blob/529c30e9a72c0dbd1e4e06bbac5757547533190b/scripts/package.sh)
+- `source`: [Board kit metadata created for xueying.](https://github.com/semmmlee/UniXNU-xueying/blob/529c30e9a72c0dbd1e4e06bbac5757547533190b/package/Kit.toml)
 
 ## Diagnostics {#diagnostics}
 
@@ -594,6 +597,7 @@ Components: `XnuPrelink`.
 
 - Documented differences between xueying, sheng, and aston in docs/HARDWARE.md so bring-up debugging starts from verified facts.
 - BootLog and the associated diagnostics are sourced through the device package for the storage build.
+- Use single-line BootLog imports for the UniXNU weak defaults generator and omit Sheng-only control sysctls and PMU sampling without their providers. BootOptional.h supplies typed fallbacks for the static link, with unsupported GOP handoff.
 
 ### Completion criteria {#diagnostics-completion}
 
@@ -609,6 +613,6 @@ Components: `XnuPrelink`.
 
 ### Evidence {#diagnostics-evidence}
 
-- `source`: [OnePlus Open hardware dossier and SM8550 diff table written.](https://github.com/semmmlee/UniXNU-xueying/blob/177afab813ab3122f5699b2e5c6aacff1a164834/docs/HARDWARE.md)
+- `source`: [OnePlus Open hardware dossier and SM8550 diff table written.](https://github.com/semmmlee/UniXNU-xueying/blob/529c30e9a72c0dbd1e4e06bbac5757547533190b/docs/HARDWARE.md)
 
 </div>

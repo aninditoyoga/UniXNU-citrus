@@ -156,13 +156,13 @@ Follow [Build and boot](/building), [porting steps](/porting/steps) and [log cap
 | [Sony Xperia 1 II](/devices/models/pdx203) | pdx203 | SM8250 | 2 |
 | [Sony XQ-DQ72 / PDX-234: Android-preserving UEFI candidate, menu/root deployment not yet qualified](/devices/models/pdx234) | pdx234 | SM8550 | 1 |
 | [Motorola moto g53 5G \(XT2335, SM4350 holi\): iOS 26 without PAC](/devices/models/penang) | penang | SM4350 | 1 |
-| [Redmi Turbo 3 / Poco F6](/devices/models/peridot) | peridot | SM8635 | 4 |
+| [Redmi Turbo 3 / Poco F6](/devices/models/peridot) | peridot | SM8635 | 5 |
 | [Xiaomi Mi MIX 3 Palace Museum Edition \(perseus\), SDM845, 10 GB RAM, 1080x2340](/devices/models/perseus) | perseus | SDM845 | 1 |
 | [OnePlus Ace Pro \(PGP110/SM8475\): UniXNU bring-up](/devices/models/pgp110) | pgp110 | SM8475 | 1 |
 | [OPPO Find X7 Ultra \(PHY120\)](/devices/models/phy120) | phy120 | SM8650 | 1 |
 | [Xiaomi Pad 8 Pro](/devices/models/piano) | piano | SM8750 | 5 |
 | [Redmi K30 5G](/devices/models/picasso) | picasso | SM7250 | 9 |
-| [Xiaomi Pad 6](/devices/models/pipa) | pipa | SM8250 | 6 |
+| [Xiaomi Pad 6](/devices/models/pipa) | pipa | SM8250 | 7 |
 | [OnePlus Ace 3 \(PJE110\)](/devices/models/pje110) | pje110 |  | 1 |
 | [HUAWEI MateBook E 2019 \(SDM850\)](/devices/models/planck) | planck | SDM845 | 1 |
 | [OPPO Find X9 Ultra](/devices/models/pma120) | pma120 | SM8850 | 1 |
