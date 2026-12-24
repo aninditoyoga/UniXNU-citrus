@@ -6,7 +6,7 @@
 
 REDMI K90 \(annibale, SM8750, Adreno 830\) UniXNU port. Default profile is iOS 27.2.1 \(24B156, iPhone18,2/V54AP\), 4 KiB CPU page tables. Kernel reaches arm\_init; early-boot panic work and driver bring-up are in progress.
 
-源记录: [porting.toml](https://github.com/AnnibaleK90-RunIOS/UniXNU-annibale/blob/0f209cec70cf8c501eb114e169081316306e3729/porting.toml), `0f209cec70cf8c501eb114e169081316306e3729`.
+源记录: [porting.toml](https://github.com/AnnibaleK90-RunIOS/UniXNU-annibale/blob/0c13c5bda095458b2449739c4d470c895e9669f2/porting.toml), `0c13c5bda095458b2449739c4d470c895e9669f2`.
 
 本页按设备记录自动生成。
 
@@ -64,6 +64,8 @@ REDMI K90 \(annibale, SM8750, Adreno 830\) UniXNU port. Default profile is iOS 2
 - 2026-12-24: switched the CPU page size to 4 KiB after 16 KiB kernels stalled immediately after SCTLR\_EL1.M; the working HackiOS K90 kernel builds 4K TCR granules \(T0SZ=T1SZ=26, TG0=TG1=4K\). 4K UniXNU reaches arm\_init and then panics at the prelinked corecrypto kmod\_info.start PAC check \(PAC failure from kernel with IA key branching to x8 at \_source\_corecrypto14\_bootstrap+0x84\). The 4K prelink adds four allowed stub sites to policies/bringup-prelink-policy.json.
 - 2026-12-24: target switched from iPadOS 27.0.1 \(24A446\) to iOS 27.2.1 \(24B156, iPhone18,2/V54AP\). os-profiles/ios-27.2.1-24B156 is carried in this device repository; board.toml uses os:configs/ios.config, payload.adt.chip\_id=0x8150 and payload.runtime.build=24B156. XnuPrelink now carries the reviewed 24B156 fileset fixture and conservative matcher \(strict, no --allow-missing\); the 24A446 regression policy is no longer applied to this target.
 - 2026-12-24: iOS 27.2.1 kernel builds after fixing the bootstrap pass for source-corecrypto \(prng\_random.o omits the source provider in XNU\_BOOTSTRAP=1 and is rebuilt in the real pass\); XnuPrelink 24B156 gained --page-size support. Prelink still reports 668 unresolved kext-facing references, so the device board overrides the profile extra\_args with --allow-missing for the bring-up image: boot.img 31,141,888 bytes sha256 d948e8d3bc7365a0d4d91fb9d4918c91823317d0534bd7db935f5ff9d73fcb6c.
+- 2026-12-24: iOS 27.2.1 bring-up runs with 4 KiB CPU pages; XnuPrelink's 24B156 fixture now carries reviewed identities for \_PE\_parse\_boot\_argn, \_IOMalloc, \_IOFree and \_lck\_mtx\_alloc\_init, leaving no stubbed kernel imports in com.apple.kec.corecrypto. Prelink is still allow-missing \(559 unresolved kext-facing references\); device runs reach early-boot fileset panics while the reviewed map is extended.
+- 2026-12-24: board.toml payload.kernel\_args now passes use\_contiguous\_hint=0. With 4 KiB CPU pages and native-4k-block-split.patch, arm\_vm\_prot\_finalize\(\) asserts at arm\_vm\_init.c:1109 because the kernel \_\_TEXT mapping sits inside \_\_PRELINK\_TEXT and carried the contiguous hint bit; disabling the hint path fixes it without a kernel rebuild. Boot image rebuilt sha256 5b42c1728c9b2f33ac0b32fc5d2d1c19010de9b33f6832218a53ad5255d4db66.
 
 ### 完成条件 {#configuration-completion}
 
@@ -116,6 +118,7 @@ REDMI K90 \(annibale, SM8750, Adreno 830\) UniXNU port. Default profile is iOS 2
 - 2026-12-23: payload.adt owned\_memory\_size lowered from 0x340000000 \(13 GiB\) to 0x300000000 \(12 GiB\) after DarwinBoot returned EFI\_OUT\_OF\_RESOURCES in AllocateWindow; the 32 MiB kernel-base alignment offset left the 13 GiB window short of the measured free run. Boot image rebuilt with sha256 5b7c4902...
 - 2026-12-23: with payload.adt owned\_memory\_size=0x80000000 \(2 GiB\) DarwinBoot reaches 'Exiting boot services' and hands off to XNU; the firmware also carries the SPMI PMIC keypad \(PWR=Enter, VOL+=Up, VOL-=Down\) so the UniXNU menu and Tools are operable.
 - 2026-12-23: payload.screen enabled via payload.panic\_screen=true \(entry probe patched with patch-xnu-entry-probe.py --panic-screen --no-reset\); boot.img sha256 312fa4f3... built with LLVM 19 llvm-nm and the fixed seal-source-crypto-kernel kernel-args argument.
+- 2026-12-24: board.toml payload.kernel\_args now passes use\_contiguous\_hint=0. With 4 KiB CPU pages and native-4k-block-split.patch, arm\_vm\_prot\_finalize\(\) asserts at arm\_vm\_init.c:1109 because the kernel \_\_TEXT mapping sits inside \_\_PRELINK\_TEXT and carried the contiguous hint bit; disabling the hint path fixes it without a kernel rebuild. Boot image rebuilt sha256 5b42c1728c9b2f33ac0b32fc5d2d1c19010de9b33f6832218a53ad5255d4db66.
 
 ### 完成条件 {#firmware-completion}
 
@@ -253,6 +256,7 @@ REDMI K90 \(annibale, SM8750, Adreno 830\) UniXNU port. Default profile is iOS 2
 - 2026-12-23: payload.adt owned\_memory\_size lowered from 0x340000000 \(13 GiB\) to 0x300000000 \(12 GiB\) after DarwinBoot returned EFI\_OUT\_OF\_RESOURCES in AllocateWindow; the 32 MiB kernel-base alignment offset left the 13 GiB window short of the measured free run. Boot image rebuilt with sha256 5b7c4902...
 - 2026-12-23: with payload.adt owned\_memory\_size=0x80000000 \(2 GiB\) DarwinBoot reaches 'Exiting boot services' and hands off to XNU; the firmware also carries the SPMI PMIC keypad \(PWR=Enter, VOL+=Up, VOL-=Down\) so the UniXNU menu and Tools are operable.
 - 2026-12-23: payload.screen enabled via payload.panic\_screen=true \(entry probe patched with patch-xnu-entry-probe.py --panic-screen --no-reset\); boot.img sha256 312fa4f3... built with LLVM 19 llvm-nm and the fixed seal-source-crypto-kernel kernel-args argument.
+- 2026-12-24: board.toml payload.kernel\_args now passes use\_contiguous\_hint=0. With 4 KiB CPU pages and native-4k-block-split.patch, arm\_vm\_prot\_finalize\(\) asserts at arm\_vm\_init.c:1109 because the kernel \_\_TEXT mapping sits inside \_\_PRELINK\_TEXT and carried the contiguous hint bit; disabling the hint path fixes it without a kernel rebuild. Boot image rebuilt sha256 5b42c1728c9b2f33ac0b32fc5d2d1c19010de9b33f6832218a53ad5255d4db66.
 
 ### 完成条件 {#storage-completion}
 
@@ -535,6 +539,7 @@ REDMI K90 \(annibale, SM8750, Adreno 830\) UniXNU port. Default profile is iOS 2
 - 2026-12-23: payload.adt owned\_memory\_size lowered from 0x340000000 \(13 GiB\) to 0x300000000 \(12 GiB\) after DarwinBoot returned EFI\_OUT\_OF\_RESOURCES in AllocateWindow; the 32 MiB kernel-base alignment offset left the 13 GiB window short of the measured free run. Boot image rebuilt with sha256 5b7c4902...
 - 2026-12-23: with payload.adt owned\_memory\_size=0x80000000 \(2 GiB\) DarwinBoot reaches 'Exiting boot services' and hands off to XNU; the firmware also carries the SPMI PMIC keypad \(PWR=Enter, VOL+=Up, VOL-=Down\) so the UniXNU menu and Tools are operable.
 - 2026-12-23: payload.screen enabled via payload.panic\_screen=true \(entry probe patched with patch-xnu-entry-probe.py --panic-screen --no-reset\); boot.img sha256 312fa4f3... built with LLVM 19 llvm-nm and the fixed seal-source-crypto-kernel kernel-args argument.
+- 2026-12-24: board.toml payload.kernel\_args now passes use\_contiguous\_hint=0. With 4 KiB CPU pages and native-4k-block-split.patch, arm\_vm\_prot\_finalize\(\) asserts at arm\_vm\_init.c:1109 because the kernel \_\_TEXT mapping sits inside \_\_PRELINK\_TEXT and carried the contiguous hint bit; disabling the hint path fixes it without a kernel rebuild. Boot image rebuilt sha256 5b42c1728c9b2f33ac0b32fc5d2d1c19010de9b33f6832218a53ad5255d4db66.
 
 ### 完成条件 {#packaging-completion}
 

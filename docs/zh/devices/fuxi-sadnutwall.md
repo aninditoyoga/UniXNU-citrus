@@ -6,7 +6,7 @@
 
 Xiaomi 13 \(fuxi, SM8550\) running iOS 27.0.1 \(24A446, V57AP\) arm64e with 16 KiB CPU / 4 KiB GPU hybrid paging, NativeMetal, locked 120 Hz DPU 9.0 UBWC 4.0 scanout, pure-kernel audio/haptics/camera/sensors/baseband, QcomIris decode+encode, and AppleAuthStore.
 
-源记录: [porting.toml](https://github.com/SadNutWall/UniXNU-fuxi/blob/16bdaf1fa3c9bb8807759ae10ca6c5caaa676df1/porting.toml), `16bdaf1fa3c9bb8807759ae10ca6c5caaa676df1`.
+源记录: [porting.toml](https://github.com/SadNutWall/UniXNU-fuxi/blob/6f1ead6521caa5945047239eea532ef3da8fb4e3/porting.toml), `6f1ead6521caa5945047239eea532ef3da8fb4e3`.
 
 本页按设备记录自动生成。
 
@@ -53,8 +53,15 @@ Xiaomi 13 \(fuxi, SM8550\) running iOS 27.0.1 \(24A446, V57AP\) arm64e with 16 K
 - Migrated board.toml, configs/fuxi\_defconfig, os-profiles/ios-27.0.1-24A446-v57ap/profile.toml, feeds.toml, .gitmodules, and .github/workflows/&\#123;package,symbolicate&\#125;.yml to 100% UniXNU/\* repositories, 16 KiB CPU + 4 KiB GPU hybrid paging, NativeMetal, locked 120 Hz display, pure-kernel drivers, and OOBE-skipping persistent Data.
 - Moved always-on SM8550 parity switches \(board-clock=7, sheng-video=1, thermal=1, cpufreq-boost=1, platform-sleep=1, gpu-owned-coherent=1, vmm-hide, disable-jobs\) into package/BootWatchdogPolicy.c PE\_builtin\_boot\_args\[\] while keeping board.toml kernel\_args under 1000 bytes.
 - Restored the missing pexpert/gen/bootargs.c PE\_builtin\_boot\_args fallback hunk in fuxi-ios27-bringup.patch and added fuxi-owner-skip-launch-constraints.patch \(no-lc=1\) to patches/xnu/series; verified full iOS 27.0.1 SpringBoard Home Screen, Liquid Glass, TSENS thermal \(47-80 C\), GPU DCVS \(680 MHz, 6192 jobs\), touch, and OLED dimming on Xiaomi 13 hardware.
-- Configured V57AP ADT properties for /chosen, /product/audio \(acoustic-id=8023\), /product/haptics \(closed-loop=1\), /product/camera, and /baseband \(mav23\).
+- Configured V57AP ADT properties for /chosen, /product/audio \(acoustic-id=8023\), /product/haptics \(closed-loop=1\), /product/camera, and /baseband \(mav25\).
 - Updated .github/workflows/package.yml to pin uefi-fuxi@979056a2c273549ba3bb467cf479e942b99b6055 and run on the self-hosted unixnu-32g runner with 128-thread resilient IPSW prefetch, persistent local caches \(/Users/unixnu/unixnu-cache/&\#123;out,ipsw,firmware,apple-auth-deps,nativemetal-target,uefi-build,ath12k-deps,iris-deps&\#125;\), one-time firmware/data-seed bootstrap, and CA bundle export.
+- Removed -no\_slto\_panic from board.toml \(\#37\) so single-CPU spinlock timeouts / bus hangs trigger a real XNU panic with frame-pointer trace instead of waiting silently for the 30 s Gunyah watchdog.
+- Added \[adt.defaults.u32\] kern.vm\_compressor = 32 \(VM\_PAGER\_FREEZER\_WITH\_SWAP, matching stock V57AP DeviceTree /defaults\) in board.toml \(\#43\) while preserving boot-arg vm\_compressor= override precedence.
+- Pinned UniXNU/NativeMetal@349bfcfeed21fd55cd4c430c852b0ff76539a725 in .github/workflows/package.yml \(with optional nativemetal\_ref override\) and .gitmodules \(drivers/NativeMetal\) \(\#46\).
+- Added stock V57AP /product/audio actuator-cpms-bgd\_inst and actuator-cpms-bgd\_100ms properties to os-profiles/ios-27.0.1-24A446-v57ap/profile.toml \(\#47\).
+- Aligned /product/camera in os-profiles/ios-27.0.1-24A446-v57ap/profile.toml with stock DeviceTree.v57ap.im4p capabilities \(20x photo zoom, 12x video zoom, front 1080p@60 / 720p@120, rear 1080p@240 slow-mo, HDR/burst/panorama; fixed-focus front/ultrawide remain 0\) \(\#48\).
+- Removed vsync-fixed=1 from board.toml \(869/1000 B, autoreset=0\) and added built-in vsync-fixed=0, wifi-aspm=1, native-ufs-ah8=15, armcpu-psci-idle=2, and armcpu-edge=1 to BootWatchdogPolicy.c PE\_builtin\_boot\_args\[\] \(\#50\).
+- Added scripts/stage-camera-firmware.py to board.toml \[payload.runtime\].firmware\_tools and updated .github/workflows/package.yml firmware cache readiness checks to require both a740\_zap.mbn and CAMERA\_ICP.mbn \(\#51\).
 
 ### 完成条件 {#configuration-completion}
 
@@ -70,7 +77,7 @@ Xiaomi 13 \(fuxi, SM8550\) running iOS 27.0.1 \(24A446, V57AP\) arm64e with 16 K
 
 ### 证据 {#configuration-evidence}
 
-- `source`: [16K/4K hybrid, NativeMetal, locked 120 Hz, LUN 0 userdata, and zero-config HyperOS firmware extraction configured in board.toml.](https://github.com/SadNutWall/UniXNU-fuxi/blob/16bdaf1fa3c9bb8807759ae10ca6c5caaa676df1/board.toml)
+- `source`: [16K/4K hybrid, NativeMetal, locked 120 Hz, LUN 0 userdata, and zero-config HyperOS firmware extraction configured in board.toml.](https://github.com/SadNutWall/UniXNU-fuxi/blob/6f1ead6521caa5945047239eea532ef3da8fb4e3/board.toml)
 
 ## 固件与启动 {#firmware}
 
@@ -96,6 +103,7 @@ Xiaomi 13 \(fuxi, SM8550\) running iOS 27.0.1 \(24A446, V57AP\) arm64e with 16 K
 - Implemented zero-config HyperOS OS3.0.310.0.WMCCNXM streaming extraction \(scripts/download-fuxi-firmware.py and scripts/extract-fuxi-firmware.py\) with SHA-256 verification and automatic cleanup of the .tgz and super.img after extracting &lt;25 MiB of required blobs.
 - Pinned UniXNU/uefi-fuxi@979056a2c273549ba3bb467cf479e942b99b6055 with BootShim/InPlace.S \(text\_off=0, flags=0xa, FD\_CHECKSUM, append\_dtb=false\) and embedded UEFI-chunked ramdisk within the 192 MiB boot.img budget \(max\_image\_bytes = 201326592\).
 - Updated scripts/download-fuxi-firmware.py to use progress-based stall timeouts \(45 s stall / 300 s range cap, 8 retries\) for reliable slow-link range downloads.
+- Pinned and extracted official Xiaomi 13 OS3.0.310.0.WMCCNXM Titan 780 ICP firmware CAMERA\_ICP.mbn \(520,856 B, SHA-256 30da931f0c4371c34e144e072774708537218c999c51de472e02b1d88f1c72f1, PAS\_ID 0x21\) from odm/firmware/CAMERA\_ICP.mbn, added scripts/stage-camera-firmware.py wired into board.toml \[payload.runtime\].firmware\_tools and build-fuxi-runtime.py fingerprint, and hardened already\_extracted\(\) in both extract-fuxi-firmware.py and download-fuxi-firmware.py \(plus package.yml firmware cache probes\) to require every PINNED\_FILES digest so stale runner caches automatically re-download and extract newly pinned blobs \(\#51\).
 
 ### 完成条件 {#firmware-completion}
 
@@ -111,7 +119,7 @@ Xiaomi 13 \(fuxi, SM8550\) running iOS 27.0.1 \(24A446, V57AP\) arm64e with 16 K
 
 ### 证据 {#firmware-evidence}
 
-- `source`: [Zero-config HyperOS OS3.0.310.0.WMCCNXM firmware and sensor-pack extractor implemented.](https://github.com/SadNutWall/UniXNU-fuxi/blob/16bdaf1fa3c9bb8807759ae10ca6c5caaa676df1/scripts/extract-fuxi-firmware.py)
+- `source`: [Zero-config HyperOS OS3.0.310.0.WMCCNXM firmware and sensor-pack extractor implemented.](https://github.com/SadNutWall/UniXNU-fuxi/blob/6f1ead6521caa5945047239eea532ef3da8fb4e3/scripts/extract-fuxi-firmware.py)
 
 ## CPU 与中断 {#cpu}
 
@@ -134,6 +142,8 @@ Xiaomi 13 \(fuxi, SM8550\) running iOS 27.0.1 \(24A446, V57AP\) arm64e with 16 K
 - Aligned CPU frequency scaling, Edge cluster scheduling, CCIDX cache geometry, and PSCI idle hooks \(fuxi-cpu-sched-ccidx.patch, fuxi-psci-idle.patch\) with SM8550 16 KiB kernel parity.
 - Added a 200 ms bounded timeout in reclaimMemBcmInFlight\(\) \(CpuFreqProbe.cpp\) so a stalled memBcm TCS transaction releases sm8550\_apps\_smmu\_lock instead of deadlocking AudioProbe, ModemProbe, BluetoothProbe, and VideoProbe; logged memT timeouts/in-flight state.
 - Synced CpuFreqProbe.cpp and CpuFreqSnapshot.h with UniXNU-sheng \(gMemBcmLock, ACV=8 only at tier&gt;=2, dynamic L3, sheng\_sched\_low\_power, render/game-knee/anti-LMh, quiesceForSleep\), pinned drivers/ArmCpu@cec5600, preserved fuxi 200 ms TCS timeout reclaim and fuxi\_cpufreq\_display\_power/wake, defaulted cpufreq-panel-off-park=0 on iOS, and aligned ThermalPolicy/ThermalLevel/ThermalProbe strictly to MiCode kalama-thermal.dtsi \(DDR 90/5 C unconditional BCM cap, stateful xo-therm 78/8 &amp; 80/10 C folded into ThermalLevel, removed modem CPU/GPU clamp, restored SM8550 silicon trips, GpuDcvsPolicy.h 95/5 C single source of truth; PR \#10\).
+- Cleared APPS RSC DRV 2 IRQ\_ENABLE bit 2 in CpuFreqProbe.cpp initMemBcm\(\) and under AppsSmmuLock before programming shared TCS 2 in sendMemBcmTier\(\) \(\#38\).
+- Wired ThermalPolicy.h sheng\_cpufreq\_heavy\_framing\(\) and sheng\_cpufreq\_mem\_tier\(\) into CpuFreqProbe.cpp \(\#50, keeping CpuFreqSnapshot.h 0-diff vs sheng\) to gate brightQuiet, P/Prime framing lifts, l3IdleQuiet, L3/DDR targets, and 32 ms idle poll while gating activeGpuLoad on real GPU demand \(&gt;= 80 pm\), and exported fuxi\_cpufreq\_snap\_line\(\).
 
 ### 完成条件 {#cpu-completion}
 
@@ -149,7 +159,7 @@ Xiaomi 13 \(fuxi, SM8550\) running iOS 27.0.1 \(24A446, V57AP\) arm64e with 16 K
 
 ### 证据 {#cpu-evidence}
 
-- `source`: [SM8550 3-domain EPSS DVFS and L3/LPDDR5X BCM scaling wired with fuxi handheld thermal policy.](https://github.com/SadNutWall/UniXNU-fuxi/blob/16bdaf1fa3c9bb8807759ae10ca6c5caaa676df1/package/CpuFreqProbe.cpp)
+- `source`: [SM8550 3-domain EPSS DVFS and L3/LPDDR5X BCM scaling wired with fuxi handheld thermal policy.](https://github.com/SadNutWall/UniXNU-fuxi/blob/6f1ead6521caa5945047239eea532ef3da8fb4e3/package/CpuFreqProbe.cpp)
 
 ## 内存与 DMA {#memory}
 
@@ -163,7 +173,7 @@ Xiaomi 13 \(fuxi, SM8550\) running iOS 27.0.1 \(24A446, V57AP\) arm64e with 16 K
 
 ### 配置 {#memory-configuration}
 
-- \[arch\] page\_size = 16384, owned\_memory\_excluded\_ranges = 64, owned\_memory\_outside\_ranges = 64, owned\_memory\_outside\_reserved = \['0xd0000000:0x70000'\], loader\_inputs = true, vm\_compression\_limit = 163840, kernel\_stack\_pages = 2.
+- \[arch\] page\_size = 16384, owned\_memory\_excluded\_ranges = 64, owned\_memory\_outside\_ranges = 64, owned\_memory\_outside\_reserved = \['0xd0000000:0x70000'\], loader\_inputs = true, vm\_compression\_limit = 163840, kern.vm\_compressor = 32 \(VM\_PAGER\_FREEZER\_WITH\_SWAP\), kernel\_stack\_pages = 2.
 
 ### 操作步骤 {#memory-procedure}
 
@@ -174,6 +184,7 @@ Xiaomi 13 \(fuxi, SM8550\) running iOS 27.0.1 \(24A446, V57AP\) arm64e with 16 K
 - Migrated fuxi to 16 KiB CPU + 4 KiB GPU hybrid paging with 64 excluded/outside memory slots and loader\_inputs=true matching SM8550 parity, removing obsolete 4K-only bootstrap-table hacks.
 - Preserved 8 GiB arm64 shared region sizing \(fuxi-shared-region-size.patch\) for V57AP 24A446 dyld\_shared\_cache\_arm64e.
 - Synced AppsSmmuLock.h to UniXNU-sheng weak\_import null-guarded parity.
+- Enabled iOS 27 Memory Freezer parity \(CONFIG\_FREEZE, VM\_PAGER\_FREEZER\_WITH\_SWAP = 32\) in PR \#43 by removing legacy RAM-seed-era vm\_compressor=2 from BootWatchdogPolicy.c, setting \[adt.defaults.u32\] kern.vm\_compressor = 32, preserving vm\_compression\_limit=163840 \(2560 MiB in-core + 640 MiB freezer\_incore\_cseg\_acct = 3200 MiB VA\), and adding fuxi-swapin-io-priority.patch for transient THROTTLE\_LEVEL\_TIER0 Freezer thaw reads on native UFS.
 
 ### 完成条件 {#memory-completion}
 
@@ -189,7 +200,7 @@ Xiaomi 13 \(fuxi, SM8550\) running iOS 27.0.1 \(24A446, V57AP\) arm64e with 16 K
 
 ### 证据 {#memory-evidence}
 
-- `source`: [Xiaomi 13 SM8550 board device tree with memory map, SMMU streams, and peripheral bindings.](https://github.com/SadNutWall/UniXNU-fuxi/blob/16bdaf1fa3c9bb8807759ae10ca6c5caaa676df1/dts/fuxi.dts)
+- `source`: [Xiaomi 13 SM8550 board device tree with memory map, SMMU streams, and peripheral bindings.](https://github.com/SadNutWall/UniXNU-fuxi/blob/6f1ead6521caa5945047239eea532ef3da8fb4e3/dts/fuxi.dts)
 
 ## 存储与根卷 {#storage}
 
@@ -212,6 +223,8 @@ Xiaomi 13 \(fuxi, SM8550\) running iOS 27.0.1 \(24A446, V57AP\) arm64e with 16 K
 ### 开发经验 {#storage-findings}
 
 - Switched storage to upstream UniXNU/ShengUfs targeting 12+256GB LUN 0 userdata directly \(removed custom partition-name fork\) and enabled OOBE-skipping 195 GiB persistent APFS Data.
+- Seeded /private/var/vm \(mode 0755\) in scripts/prepare-fuxi-data-seed.py \(\#43\) and added idempotent boot-time mkdir in BootWatchdogPolicy.c so both fresh and existing persistent data-persist=2 volumes support /private/var/vm/swapfileN for iOS 27 Memory Freezer.
+- Pre-created standard iOS mobile/system container root directories \(containers/Data/InternalDaemon, mobile/Containers/&\#123;Data/Application,Data/InternalDaemon,Data/PluginKitPlugin,Shared/AppGroup,Temp&\#125;\) in scripts/prepare-fuxi-data-seed.py \(\#51\).
 
 ### 完成条件 {#storage-completion}
 
@@ -227,7 +240,7 @@ Xiaomi 13 \(fuxi, SM8550\) running iOS 27.0.1 \(24A446, V57AP\) arm64e with 16 K
 
 ### 证据 {#storage-evidence}
 
-- `source`: [LUN 0 userdata geometry \(3110976..62165000\) and upstream ShengUfs wired.](https://github.com/SadNutWall/UniXNU-fuxi/blob/16bdaf1fa3c9bb8807759ae10ca6c5caaa676df1/board.toml)
+- `source`: [LUN 0 userdata geometry \(3110976..62165000\) and upstream ShengUfs wired.](https://github.com/SadNutWall/UniXNU-fuxi/blob/6f1ead6521caa5945047239eea532ef3da8fb4e3/board.toml)
 
 ## 显示 {#display}
 
@@ -241,7 +254,7 @@ Xiaomi 13 \(fuxi, SM8550\) running iOS 27.0.1 \(24A446, V57AP\) arm64e with 16 K
 
 ### 配置 {#display-configuration}
 
-- vsync=120, vsync-fixed=1, dpu-scanout=2, dpu-ubwc=2, dpu-vblank=1, dpu-layers=4 \(driver default\), ca-triple-buffer=1, fb-gpu=1, fb-bgra=1, fb-half=2, backlight=1, aks=1, aks-sls=3, aks-data-identity=2, aks-keybag=1.
+- vsync=120, vsync-fixed=0 \(CoreAnimation VRR cadence\), dpu-scanout=2, dpu-ubwc=2, dpu-vblank=1, dpu-layers=4 \(driver default\), ca-triple-buffer=1, fb-gpu=1, fb-bgra=1, fb-half=2, backlight=1, aks=1, aks-sls=3, aks-data-identity=2, aks-keybag=1.
 
 ### 操作步骤 {#display-procedure}
 
@@ -257,6 +270,9 @@ Xiaomi 13 \(fuxi, SM8550\) running iOS 27.0.1 \(24A446, V57AP\) arm64e with 16 K
 - Added startAudioPd sub-stage/status and modem/GNSS/xigua/sdx70 boot telemetry to fuxiStallDiagThread in LegacyDisplayProbe.cpp and bumped drivers/QcomDsiDcsDisplay to 117e1ed \(UniXNU/QcomDsiDcsDisplay\#2 default-enabled dpu-vblank/scanout/ubwc/backlight\).
 - Synced GeniI2c.c/.h to full UniXNU-sheng buffered FIFO watermark transfer parity.
 - Pinned drivers/GopFramebuffer@37ef1e2f \(GopFramebuffer\#23: 4-layer DPU frontend with MaxNumLayers=4, IOMFBDisableFlip=true, 64 MiB directPages, ValidatedPlan\[32\], hard -2 UBWC reject, 8-bpp RGhA bounds fix, cursor fast-path, NativeSandboxGrantProcess, v1 zero-regression\) and bumped drivers/QcomDsiDcsDisplay@fa7025fb \(QcomDsiDcsDisplay\#3: SM8550 DPU 9.0 SmartDMA v2.5 REC1, CTL\_LAYER\_EXT4 0x00b8, LM\_0 stages 3..10, VIG0 QoS, CSC10, QSEED4/SW\_PIX\_EXT, removed-pipe cleanup, UBWC 0x12c+0x138 W1C, 3-stage scanout-busy handoff, MiCode m3\_panel\_common.dtsi 8-cmd off &amp; smooth dimming, default 4-layer fuxi\) in PR \#13.
+- Guarded native\_adreno\_preempt\_stats in LegacyDisplayProbe.cpp when GX is IFPC-collapsed \(\#35; verified fw\_fails=0 in fx\_t9\), bumped drivers/QcomDsiDcsDisplay to 45f46e5 \(\#38 / QcomDsiDcsDisplay\#6\) so standby sleep uses reversible HS DCS 0x28/0x29 without Samsung E6 LDO shutdown \(98 01 09 80 / F6 02\) and serializes standby sleep after backlight fade reaches 0, and expanded LegacyDisplayProbe.cpp haptics telemetry to hap=%d\(%d+%d/%d\) \(\#47\).
+- Stopped issuing live GX MMIO reads via native\_adreno\_preempt\_stats\(\) from LegacyDisplayProbe.cpp fuxiStallDiagThread whenever IFPC is wanted or armed, decoupled GPU/Wi-Fi display power transitions off the synchronous IOKit PM workloop via thread\_call\_enter, and added \[fuxi-snap-cpu\], \[fuxi-snap-therm\], \[fuxi-snap-pwr\], backlight stats, and SDX70 power telemetry \(\#50\).
+- Bumped drivers/QcomDsiDcsDisplay to 2ee278cd \(\#51 / QcomDsiDcsDisplay\#7: serialize DSI0 CMD-DMA backlight against DPU9 CTL\_0 kickoffs, clear sticky QCOM\_DSI\_INT\_ERROR BIT 24 and 6 DSI0 W1C status registers, mask polled-only DSI0\_INTR\_CTRL IRQ bits, and pace backlight fadeStep at 16 ms\).
 
 ### 完成条件 {#display-completion}
 
@@ -272,7 +288,7 @@ Xiaomi 13 \(fuxi, SM8550\) running iOS 27.0.1 \(24A446, V57AP\) arm64e with 16 K
 
 ### 证据 {#display-evidence}
 
-- `source`: [16K-aligned V57AP LegacyDisplay, SoftwareAES, and AKS builder aligned with upstream GopFramebuffer.](https://github.com/SadNutWall/UniXNU-fuxi/blob/16bdaf1fa3c9bb8807759ae10ca6c5caaa676df1/scripts/build-fuxi-legacy-display-27.py)
+- `source`: [16K-aligned V57AP LegacyDisplay, SoftwareAES, and AKS builder aligned with upstream GopFramebuffer.](https://github.com/SadNutWall/UniXNU-fuxi/blob/6f1ead6521caa5945047239eea532ef3da8fb4e3/scripts/build-fuxi-legacy-display-27.py)
 
 ## 输入 {#input}
 
@@ -298,6 +314,10 @@ Xiaomi 13 \(fuxi, SM8550\) running iOS 27.0.1 \(24A446, V57AP\) arm64e with 16 K
 - Verified V57AP IOHIDDevice and IOHIDEventService PAC bindings including ambientLightSensorEvent \(0xfffffe000a0e53d8\).
 - Updated native\_hid\_input\_requested in HidInputProbe.cpp to count native\_legacy\_direct\[0\] alongside native\_legacy\_transfer\_calls so DPU9 zero-copy direct scanout satisfies the &gt;= 2 frame HID readiness gate.
 - Bumped drivers/FuxiFtsTouch to f79e121 \(UniXNU/FuxiFtsTouch\#1 default-enabled fuxi-touch=4 with boot-arg opt-out\).
+- Bumped drivers/FuxiFtsTouch to 1d7563e \(\#38\) to use SM8550 active TCS 2 instead of sleep TCS 3, keep TCS 2 IRQ bit 2 cleared, and poll CONTROLLER\_IDLE + CMD\_STATUS\_COMPL.
+- Bumped drivers/QcomPmicHaptics to f215329 \(\#47 / QcomPmicHaptics\#1\) reducing SPMI startup delay from 18 s to 500 ms and calling native\_ioa2\_audio\_publish\_actuator\_ops\(\) immediately upon PM8550B HAP525\_HV ready so Actuator + AHSFirmwareReadyNotifier exist well inside VirtualAudio's 8 s boot window.
+- Wired package/FuxiMmRails.cpp into scripts/build-fuxi-touch-hid-27.py alongside VideoProbe.cpp so shared SM8550 MMCX/MXC/MM1 rails compile into libFuxiTouchHid.a \(\#50\).
+- Bumped drivers/FuxiFtsTouch to 4b712833 \(\#51 / FuxiFtsTouch\#3: interrupt-safe IOSimpleLock for TTW state to prevent priority-inversion livelock\).
 
 ### 完成条件 {#input-completion}
 
@@ -313,7 +333,7 @@ Xiaomi 13 \(fuxi, SM8550\) running iOS 27.0.1 \(24A446, V57AP\) arm64e with 16 K
 
 ### 证据 {#input-evidence}
 
-- `source`: [Pure-kernel touch, HID buttons, and PM8550B LRA haptics integrated with V57AP PAC verification.](https://github.com/SadNutWall/UniXNU-fuxi/blob/16bdaf1fa3c9bb8807759ae10ca6c5caaa676df1/scripts/build-fuxi-touch-hid-27.py)
+- `source`: [Pure-kernel touch, HID buttons, and PM8550B LRA haptics integrated with V57AP PAC verification.](https://github.com/SadNutWall/UniXNU-fuxi/blob/6f1ead6521caa5945047239eea532ef3da8fb4e3/scripts/build-fuxi-touch-hid-27.py)
 
 ## GPU {#gpu}
 
@@ -341,6 +361,10 @@ Xiaomi 13 \(fuxi, SM8550\) running iOS 27.0.1 \(24A446, V57AP\) arm64e with 16 K
 - Added sheng\_scm\_lock/unlock serialization around TrustZone SCM calls in VideoProbe.cpp and synced QcomScm.h with UniXNU-sheng \(QCOM\_SCM\_OWNER\_SIP, QCOM\_SCM\_OWNER\_TRUSTED\_OS, qcom\_scm\_fn\_call, qcom\_scm\_args4\).
 - Restored non-coherent VPU3 cleanToPoc\(\) calls in VideoProbe.cpp \(\#6\), added AppsSmmuLock::ready\(\) + bounded RSC TCS IRQ polling in vote\(\), and added boot/periodic \[fuxi-video\] telemetry across VideoProbe, VideoToolboxProbe, and LegacyDisplayProbe.
 - Pinned UniXNU/Adreno740@f7bcadd \(Adreno740\#41 default native\_adreno\_owned\_coherent=1\), fixed sticky 0x23b13 IFPC checks in GpuIfpc.h \(+ gpu\_ifpc\_host ASan+UBSan test\), wired early-boot serialized AOSS QMP &\#123;class: gpu, res: acd, val: 1&\#125; in AdspProbe.cpp/GpuPowerProbe.cpp with fail-closed ACD gate, defaulted gpu-ifpc/gpu-acd/gpu-owned-coherent ON, and enabled single-file packed NativeAdrenoMetal.bundle/air-cache.nmpack by default in build-fuxi-runtime.py and package.yml \(\#9\).
+- Bumped drivers/Adreno740 to 7bc4d61 \(\#37 / Adreno740\#43: CP\_SET\_MARKER\(0x101\) IFPC disable emitted at start of NativeAdrenoRing::emitPrologue\(\) before context reset, CP\_SMMU\_TABLE\_UPDATE, cache flush, and WFI\) and added dsb sy before releasing SHENG\_GMU\_REG\_KEEPALIVE in GpuIfpc.h and after RBBM\_INT\_CLEAR\_CMD / RBBM\_INT\_0\_MASK writes in GpuPowerProbe.cpp.
+- Fixed GPU DCVS 100 ms x span=3 idle-floor dilution and iOS display\_wake suppression \(\#45\): extracted ShengGpuDcvsSpan / sheng\_gpu\_dcvs\_span\_record\(\) in GpuDcvsPolicy.h \(upstream msm\_gpu\_devfreq.c .polling\_ms = 50 parity, clearing stale prior span slots on &gt;= 50 ms windows and slow-&gt;fast transitions\) and defaulted gpu-dcvs-display-wake to SHENG\_GPU\_DISPLAY\_WAKE\_ALWAYS \(2\) on \!XNU\_TARGET\_OS\_OSX while preserving DESKTOP \(1\) on macOS and all existing floor/idle/boost defaults; verified via gpu\_dcvs\_policy\_host.
+- Pinned UniXNU/NativeMetal@349bfcf \(main &gt;= 6001811: PR \#114 Seatbelt /var stat-before-mkdir fix, PR \#115 skipping blocking iOS F\_FULLFSYNC on runtime shader compiles, and PR \#112 unused helper removal\) in both drivers/NativeMetal and .github/workflows/package.yml \(\#46\).
+- Unstuck Adreno 740 IFPC via sheng\_gpu\_ifpc\_should\_pause\_ex\(\) light-compositor resume \(cur &lt;= L2 &amp;&amp; busy &lt; 80 pm for &gt;= 500 ms\), gated GpuDcvsPolicy.h display\_bound/wake\_active on real demand \(touch \|\| busy &gt;= 80 pm \|\| job &gt;= 4 ms\), mandated ACKed GMU\_OOB\_GPU\_SET under gIfpc.lock before any thread-context GX read/non-WPTR write in sheng\_gpu\_ifpc\_fenced\_mmio\(\)/ringMmioIfpc\(\), latched native\_gpu\_ifpc\_last\_fail\[2\] unconditionally, decoupled fuxi\_gpu\_display\_power\(false\) via thread\_call\_enter, and updated VideoProbe.cpp to acquire/release shared MMCX/MXC/MM1 rails via fuxi\_mm\_rail\_get/put\(FUXI\_MM\_CLIENT\_VIDEO\) \(\#50\).
 
 ### 完成条件 {#gpu-completion}
 
@@ -356,7 +380,7 @@ Xiaomi 13 \(fuxi, SM8550\) running iOS 27.0.1 \(24A446, V57AP\) arm64e with 16 K
 
 ### 证据 {#gpu-evidence}
 
-- `source`: [QcomIris compiled with -DQCOM\_IRIS\_ENABLE\_ENCODER=1 -DQCOM\_IRIS\_HEAP\_TABLES=1 and verified with host ASan+UBSan tests.](https://github.com/SadNutWall/UniXNU-fuxi/blob/16bdaf1fa3c9bb8807759ae10ca6c5caaa676df1/scripts/build-qcom-iris.py)
+- `source`: [QcomIris compiled with -DQCOM\_IRIS\_ENABLE\_ENCODER=1 -DQCOM\_IRIS\_HEAP\_TABLES=1 and verified with host ASan+UBSan tests.](https://github.com/SadNutWall/UniXNU-fuxi/blob/6f1ead6521caa5945047239eea532ef3da8fb4e3/scripts/build-qcom-iris.py)
 
 ## 网络 {#network}
 
@@ -381,6 +405,8 @@ Xiaomi 13 \(fuxi, SM8550\) running iOS 27.0.1 \(24A446, V57AP\) arm64e with 16 K
 - Pinned UniXNU/Ath12kWifi@aa9a1b02 and UniXNU/QcaBluetooth@2e10ce0c as git submodules and updated userspace builders to 16 KiB page signing.
 - Synced WifiProbe.cpp with UniXNU-sheng MSI-wait pSleep\(\) and PCIe ASPM L1 control \(ShengPowerBus.h, wifi-aspm, native\_wifi\_aspm\), and implemented BluetoothProbe.cpp sleepQuiesceOnWorker/sleepResumeOnWorker/sheng\_bt\_sleep\_quiesce UART14 DMA quiesce.
 - Verified wifi\_protocol\_host \(213 checks\), wifi\_state\_machine\_host \(205 checks\), and wifi\_awdl\_host \(42 checks\) under ASan+UBSan.
+- Updated WifiProbe.cpp powerRails\(\) \(\#38\) to enable only TCS 0 IRQ bit \(\(r\[kRscTcs/4\] &amp; \~0x4u\) \| 1u\) without setting shared TCS 2 IRQ bit 2.
+- Enabled wifi-aspm=1 in BootWatchdogPolicy.c and decoupled fuxi\_wifi\_display\_power\(\) off the synchronous IOKit display PM workloop via thread\_call\_enter in WifiNet.cpp while keeping sheng\_wifi\_sleep\_radio\(\) synchronous for platform sleep \(\#50\).
 
 ### 完成条件 {#network-completion}
 
@@ -396,7 +422,7 @@ Xiaomi 13 \(fuxi, SM8550\) running iOS 27.0.1 \(24A446, V57AP\) arm64e with 16 K
 
 ### 证据 {#network-evidence}
 
-- `source`: [Ath12kWifi kernel compilation and Wi-Fi/AWDL host test suites pass.](https://github.com/SadNutWall/UniXNU-fuxi/blob/16bdaf1fa3c9bb8807759ae10ca6c5caaa676df1/scripts/build-ath12k-wifi.py)
+- `source`: [Ath12kWifi kernel compilation and Wi-Fi/AWDL host test suites pass.](https://github.com/SadNutWall/UniXNU-fuxi/blob/6f1ead6521caa5945047239eea532ef3da8fb4e3/scripts/build-ath12k-wifi.py)
 
 ## 音频 {#audio}
 
@@ -421,6 +447,8 @@ Xiaomi 13 \(fuxi, SM8550\) running iOS 27.0.1 \(24A446, V57AP\) arm64e with 16 K
 - Pinned UniXNU/NativeIOA2Audio@5660b0ac with COLLECTION\_SLIDE \(0xfff0\) applied to V57AP IOAudio2Bindings thunks and vtable VA; hardware-verified Speaker startIO and LRA Actuator startIO on iOS 27.0.1.
 - Added startAudioPd\(\) sub-stage tracking \(native\_audio\_stats\[10\]\), 30s bounded gRpcUp wait, and IOLog breadcrumbs after fx\_t3 showed AudioProbe stalled at stage=50 while fastrpcglink-apps-dsp was already up.
 - Pinned UniXNU/QcomCs35l41Audio@8af0d9e \(QcomCs35l41Audio\#1\) verified against live Xiaomi 13 Tutu\_acdb\_cal.acdb / resourcemanager\_kalama\_mtp.xml / DTBO \(GPIO 68 earpiece switch, TDM-LPAIF-RX-SECONDARY 0x0700100E handset 0xB000016A/0x4120 &amp; speakerphone 0xB0000002/0x4433, CODEC\_DMA TX3 0x07001024, I2S&lt;-&gt;TDM 4x32 24b DAI switching, lock-protected cross-thread voice queue\) and wired thin AudioProbe.cpp glue \(PR \#8\).
+- Bumped drivers/NativeIOA2Audio to 7811db0 \(\#47 / NativeIOA2Audio\#3: real AHSFirmwareReadyNotifier : public IOService subclass matching V57AP AudioToolbox IOServiceMatching\("AHSFirmwareReadyNotifier"\) + thread-safe early native\_ioa2\_audio\_publish\_actuator\_ops\(\) preserving running Actuator across later audio endpoint publish\).
+- Raised idle nextAnswer timeout in AudioProbe.cpp serve\(\) from 50 ms to 1000 ms \(wakeLoop\(\) wakes immediately on ring/route changes\) \(\#50\).
 
 ### 完成条件 {#audio-completion}
 
@@ -436,7 +464,7 @@ Xiaomi 13 \(fuxi, SM8550\) running iOS 27.0.1 \(24A446, V57AP\) arm64e with 16 K
 
 ### 证据 {#audio-evidence}
 
-- `source`: [Pure-kernel NativeIOA2Audio + QcomCs35l41Audio + QcomPmicHaptics wiring complete.](https://github.com/SadNutWall/UniXNU-fuxi/blob/16bdaf1fa3c9bb8807759ae10ca6c5caaa676df1/package/AudioProbe.cpp)
+- `source`: [Pure-kernel NativeIOA2Audio + QcomCs35l41Audio + QcomPmicHaptics wiring complete.](https://github.com/SadNutWall/UniXNU-fuxi/blob/6f1ead6521caa5945047239eea532ef3da8fb4e3/package/AudioProbe.cpp)
 
 ## 电源 {#power}
 
@@ -461,6 +489,8 @@ Xiaomi 13 \(fuxi, SM8550\) running iOS 27.0.1 \(24A446, V57AP\) arm64e with 16 K
 - Synced QcomScm.h with UniXNU-sheng QCOM\_SCM\_OWNER\_SIP/TRUSTED\_OS, qcom\_scm\_fn\_call, and qcom\_scm\_args4 helpers.
 - Aligned ThermalPolicy.h, ThermalLevel.h/.cpp, and ThermalProbe.cpp strictly to MiCode kalama-thermal.dtsi / sm8550.dtsi \(PR \#10\): removed invented handheld CPU/GPU curves and duplicate GPU policy helpers, folded stateful pmk8550\_xo\_therm tier into ThermalLevel for both CPU and GPU, and verified thermal\_policy\_host and thermallevel\_host under ASan+UBSan.
 - Aligned single-cell BP4G battery, 67W MiPPS, 50W Qi wireless, USB host guard, and ADC5 xo-therm strictly to live Xiaomi 13 OS3.0.310.0 qti\_battery\_charger.ko and MiCode \(PR \#12\): bumped QcomDwc3@7a21e1b4 \(USB host latch guard on SET\_UOR\) and QcomQshSensors@88f29fdc, fixed 50% SoC halving \(removed BmGauge2\* 0xa6/0xa7, BmSlaveAuthentic 0xa5, and 0xe4 dock collision\), fixed BmCharge mAh unit and prop 11 thermal\_fcc\_ua ceiling, removed sdp\_net\_discharge suppression on Mac USB SDP charging, added BC\_WLS\_STATUS\_GET \(0x34\) + XM\_PROP\_WLSCHARGE\_CONTROL\_LIMIT \(0x47\), fixed XM\_PROP\_PPS\_PTF \(0xde\) and PPS-gated ChargeHostRole, split 0x044 xo-therm from 0x146 cpu-therm with continuous awake polling + sleep/fault clear, and added charge\_auth\_host + fuxi\_adc5\_host ASan+UBSan suites.
+- Decoupled BATT\_CHG\_CTRL\_LIM \(native\_charger\_stats\[10\], 0..15\) from OSThermalPressureLevel in ThermalLevel.h/.cpp \(\#44\) for Xiaomi 13 MiCode parity: \[MONITOR-BAT\] throttles charging current only via ShengChargeThermal.h and no longer latches cool silicon into THERMAL\_LEVEL\_TRAPPING \(3\) while USB-plugged, preserving physical TSENS \(CPU/GPU/CPUSS/OTHER\), pmk8550\_xo\_therm, and battery pack temperature trips \(verified via thermallevel\_host\).
+- Added shared refcounted SM8550 MMCX/MXC/MM1 RPMh helper package/FuxiMmRails.&\#123;h,cpp&\#125; \(serialized under AppsSmmuLock on TCS 2, tested by fuxi\_mm\_rails\_host\) so mmcx.lvl/mxc.lvl/MM1 drop cleanly to 0 whenever QcomIris and FuxiCamera are both idle \(\#50\).
 
 ### 完成条件 {#power-completion}
 
@@ -476,7 +506,7 @@ Xiaomi 13 \(fuxi, SM8550\) running iOS 27.0.1 \(24A446, V57AP\) arm64e with 16 K
 
 ### 证据 {#power-evidence}
 
-- `source`: [Xiaomi 13 10-channel ADC5 Gen3 thermistor table and MiCode thermal ceilings verified by host tests.](https://github.com/SadNutWall/UniXNU-fuxi/blob/16bdaf1fa3c9bb8807759ae10ca6c5caaa676df1/package/FuxiAdc5Therm.h)
+- `source`: [Xiaomi 13 10-channel ADC5 Gen3 thermistor table and MiCode thermal ceilings verified by host tests.](https://github.com/SadNutWall/UniXNU-fuxi/blob/6f1ead6521caa5945047239eea532ef3da8fb4e3/package/FuxiAdc5Therm.h)
 
 ## 镜像组装 {#packaging}
 
@@ -503,6 +533,9 @@ Xiaomi 13 \(fuxi, SM8550\) running iOS 27.0.1 \(24A446, V57AP\) arm64e with 16 K
 - Wired PE\_builtin\_boot\_args fallback in pexpert/gen/bootargs.c and read-only hw.unixnu\_dpu\_ubwc\_scanout allowlist in kern\_newsysctl.c \(fuxi-ios27-bringup.patch\), removed duplicate fuxi-owner-skip-launch-constraints.patch \(already provided by UniXNU zzyc-owner-skip-launch-constraints.patch\), and gated AppSync SpringBoard overlay behind appsync-sb=1 \(default 0\) in fuxi-appsync-runtime.patch while keeping installd/helper/dylib active.
 - Removed the one-shot /private/var/ngpu/ls-store-v3 marker skip in fuxi-staged-apps-union.patch \(\#5\) so com.apple.LaunchServices-\* is cleanly rebuilt on every boot \(matching UniXNU-sheng 506711b; ls-keep=1 opt-out\), permanently fixing Boot \#2+ staged app loss without recreating Data.
 - Pinned UniXNU/AppleAuthStore@63e655a \(\#1: RW\_FPDEC\_BACKEND\_AUTO, disabled.plist-aware fairplayd XPC interpose, Music/MobileStore/Podcasts/atc/videosubscriptionsd/askpermissiond/Passwords roles\) and UniXNU/AppleKeyStoreState@2051df3 \(\#12: iOS 27 selectors 105 &amp; 57\), consolidated the 768 B vmm-hide default directly in fuxi-vmm-present-proc-filter.patch, re-enabled nearbyd/backupd/searchpartyd/maild/financed, and set /product/udid-version=2 \(\#7\).
+- Added board XNU patch patches/xnu/fuxi-rootvnode-union-refcount.patch \(\#42\) to take a balanced vnode\_ref\(original\_os\_root\) under vnode\_getwithref\(\)/vnode\_put\(\) immediately before union-mounting V57SystemCryptex over '/', fixing the reboot\_kernel\(\) -&gt; vfs\_unmountall\(\) -&gt; apfs\_vfsop\_unmount\(\) vnode\_rele\_ext negative-usecount panic captured in fx\_t10/fx\_t11.
+- Added board XNU patch patches/xnu/fuxi-swapin-io-priority.patch \(\#43, verified zero-fuzz/zero-offset on xnu-12377.121.6\) granting transient THROTTLE\_LEVEL\_TIER0 I/O priority to demand c\_seg\_swapin\(\) Freezer thaw reads on native UFS and exporting vm.swapin\_iotier\_boost / vm.swapin\_iotier\_grants unconditionally on iOS.
+- Bumped drivers/AppleAuthStore to b3d40055 \(\#51 / AppleAuthStore\#5: AppStore 0x8BADF00D main-thread fix, genuine JWT media token validation, AMSMescalFairPlay stub/8099 guard, deferred dyld4 swizzling, Seatbelt EPERM Anisette URL fallback, os\_log, and Fake-IP DNS\), added patches/xnu/fuxi-jetpack-cache-sandbox.patch granting Apple-signed JetEngine/Store platform binaries strictly read-only VFS/mmap access to jetpackassetd's InternalDaemon Library/Caches/JetPackCache subtree under stock iOS 27 Sandbox.kext \(fixing AppStore/Music reopen blank white screen across both fresh and persistent Data volumes\), expanded fuxi-vmm-present-proc-filter.patch with jetpackassetd/amsengagementd/accountsd/promotedcontentd/adprivacyd/appstorecomponentsd/clipserviced, and added managedappdistributiond/CategoriesService/SeymourMetricsService/clipserviced/appstorecomponentsd/AppStoreWidgetsExtension/ProductPageExtension + verified AMFI CSIDs to fuxi-apple-auth-store-inject.patch.
 
 ### 完成条件 {#packaging-completion}
 
@@ -518,7 +551,7 @@ Xiaomi 13 \(fuxi, SM8550\) running iOS 27.0.1 \(24A446, V57AP\) arm64e with 16 K
 
 ### 证据 {#packaging-evidence}
 
-- `source`: [Unified 16K runtime addon builder with input-fingerprint cache for NativeMetal, AppleAuthStore, QcomCellularAgent, Wi-Fi/BT, AppSync, and firmware.](https://github.com/SadNutWall/UniXNU-fuxi/blob/16bdaf1fa3c9bb8807759ae10ca6c5caaa676df1/scripts/build-fuxi-runtime.py)
+- `source`: [Unified 16K runtime addon builder with input-fingerprint cache for NativeMetal, AppleAuthStore, QcomCellularAgent, Wi-Fi/BT, AppSync, and firmware.](https://github.com/SadNutWall/UniXNU-fuxi/blob/6f1ead6521caa5945047239eea532ef3da8fb4e3/scripts/build-fuxi-runtime.py)
 - `host`: [Green macos-26 package CI \(b03fd85\): artifact images-ios-27.0.1-24A446-v57ap-16k-12gb \(183,328,409 B\), boot-12gb.img 54,501,376 B \(&lt;= 201,326,592 B\).](https://github.com/UniXNU/UniXNU-fuxi/actions/runs/51335587900)
   Command: <code>gh workflow run package.yml -R UniXNU/UniXNU-fuxi -f use_github_hosted=true -f ram=12gb -f init_data=true</code>. Revision: `b03fd856135d3cf05f6d5005af87ba1e35a71169`.
 
@@ -548,7 +581,10 @@ Xiaomi 13 \(fuxi, SM8550\) running iOS 27.0.1 \(24A446, V57AP\) arm64e with 16 K
 - Added startAudioPd\(\) sub-stage diagnostics \(native\_audio\_stats\[10\]\), CpuFreqProbe memBcm TCS 200 ms timeout telemetry, and fuxi-modem/GNSS/xigua periodic status output in LegacyDisplayProbe.cpp.
 - Updated AdspProbe.cpp fuxiAdspLog\(\) to print gGlink.unknown\_names and per-client GLINK states unconditionally so sensor\_process crash text does not mask PMIC\_RTR\_ADSP\_APPS bring-up diagnostics.
 - Added pre-push regression guards for PE\_builtin\_boot\_args, no duplicate fuxi-owner-skip-launch-constraints.patch, log=1/acm\_fastsim=1/CI\_ENABLE\_MPS=0/ci-mps=0/no-lc=1/gpu-owned-coherent=1, BootLog.c FXUFSLOG, vmm-hide backboardd, and hw.unixnu\_dpu\_ubwc\_scanout.
-- Verified all 7 package/tests/ ASan+UBSan suites and bindfs\_id\_host \(245 checks\).
+- Exported boot\_progress\_panic\_text\[2048\] in BootLog.c \(\#37\) so xnu-panic-screen.c \(-DPANIC\_TEXT\) captures full panic messages + 24 LR return-address frames into FXUFSLOG v2 along with gpu\_dcvs\[3\] and armcpu\_spi\_storm\[2\] \(with 200 ms panic-text wakeup poll\), added abm-helper + baseband urgent keywords to fuxi-logdump.m \(\#39\), and added root-only hw.unixnu\_console\_log sysctl in BootDiagExport.c \(\#41\) routing fuxi-logdump.m FXLOG lines into kernel msgbuf \(FXUFSLOG\) while hashing fuxi-logdump.m in \_runtime\_fingerprint\(\).
+- Removed legacy vm\_compressor=2 from BootWatchdogPolicy.c \(\#43\), ensured idempotent /private/var/vm \(0755\) creation before launchd exec, added weak-imported vm\_compressor\_mode / memorystatus\_freeze\_enabled / vm\_num\_swap\_files / memorystatus\_frozen\_count / memorystatus\_thaw\_count\_since\_boot telemetry to BootWatchdogPolicy.c and BootProcessProbe.c \[fuxi-mem\], and added Memory Freezer regression guards to scripts/pre-push-check.py.
+- Verified all 14 package/tests/ ASan+UBSan suites \(\#50: added fuxi\_mm\_rails\_host plus regression tests in gpu\_ifpc\_host and gpu\_dcvs\_policy\_host\), persisted gpu\_ifpc\_last\_fail\[2\] and backlight\_diag\[5\] in BootLog.c FXUFSLOG, raised BootProcessProbe.c FUXI\_PREV\_SLOTS to 2048 with AppStore/amsaccountsd watched, moved absent-hardware com.apple.aonsensed to always\_disabled\_jobs\[\], and added vsync-fixed=0/wifi-aspm=1/native-ufs-ah8=15/armcpu-psci-idle=2/armcpu-edge=1 guards to scripts/pre-push-check.py.
+- Added pre-push-check.py guards for patches/xnu/fuxi-jetpack-cache-sandbox.patch, jetpackassetd in native\_vmm\_hide\_default, and scripts/stage-camera-firmware.py in board.toml firmware\_tools \(\#51\).
 
 ### 完成条件 {#diagnostics-completion}
 
@@ -564,7 +600,7 @@ Xiaomi 13 \(fuxi, SM8550\) running iOS 27.0.1 \(24A446, V57AP\) arm64e with 16 K
 
 ### 证据 {#diagnostics-evidence}
 
-- `source`: [Automated 7-stage local pre-push verification gate passing cleanly.](https://github.com/SadNutWall/UniXNU-fuxi/blob/16bdaf1fa3c9bb8807759ae10ca6c5caaa676df1/scripts/pre-push-check.py)
+- `source`: [Automated 7-stage local pre-push verification gate passing cleanly.](https://github.com/SadNutWall/UniXNU-fuxi/blob/6f1ead6521caa5945047239eea532ef3da8fb4e3/scripts/pre-push-check.py)
 
 ## camera {#camera}
 
@@ -588,6 +624,7 @@ Xiaomi 13 \(fuxi, SM8550\) running iOS 27.0.1 \(24A446, V57AP\) arm64e with 16 K
 - Passed all 6 FuxiCamera host ASan+UBSan suites and arm64e section-placement verification.
 - Called port-&gt;IOService::registerService\(0\) directly in FuxiVirtualUvcController::HC\_CREATE\_PORTS\(\) to avoid the AppleUSBHostPort::registerService\(\) IOUSBHostFamily \_\_DATA\_CONST fault at 0xfffffff009f6e004 \(far=0x0010000000ec1218\) captured on hardware in IMG\_6888.
 - Pinned drivers/FuxiCamera@777bfe81 \(FuxiCamera\#1: all 4 Xiaomi 13 sensors IMX800/OV13B10/S5K3K1/OV32C aligned 1:1 to MiCode &amp; OS3.0.310.0.WMCCNXM sensormodule/Chromatix/EEPROM binaries, AK7314 VCM AF/MF + CDAF, BU24721/BU24618 safe OIS centering, 5-CCT CCM + 257-knot gamma + BT.601/BT.709 ISP, 30/60 fps AE + 50/60Hz anti-banding, QcomPmicFlash sync hooks\) and drivers/QcomPmicFlash@a192e58e \(QcomPmicFlash\#1: PM8550 MVFLASH 2000 mA combined cap, LMH 0x65 mitigation, OTST1/OTST2 derating &amp; restore, dual-LED CCT split, 4-step iOS Torch, QcomPmicFlash IOService/UserClient + sysctl\), upgraded FuxiUvcProto.h &amp; FuxiVirtualUvc.cpp to full UVC 1.1 CT/PU/Method-2 still/60fps/rear optical zoom switching \(+ fuxi\_uvc\_proto\_host ASan+UBSan\), published IODeviceTree:/arm-io/isp camera-rear/camera-front and /product/camera flash=1 + 60 fps in V57AP profile.toml, and wired sleep/display-power hooks and telemetry in PR \#14.
+- Integrated UniXNU/FuxiCamera@5a85de6 \(PRs \#5-\#9\) in PRs \#48-\#49: full 4-variant OS3.0.310.0 OIS/EIS \(BU24721/BU24618 + 509.89 Hz Hall FIFO\) &amp; 27-mode sensor matrix \(\#5\); 1:1 4-camera Titan 780 concurrency \(VFE0/VFE1/VFE\_LITE0/VFE\_LITE1, CCI0/CCI1 isolation, L14B/BOB1 never-off, lock-free 3-slot per-stream DMA rings\) &amp; Hybrid PDAF \(\#6\); 4-core SWAR Chromatix V3.5.1 ISP + unified single-master N+2 AE + 64x48 multi-zone AWB \(\#7\); full V57AP AppleH16CamIn protocol \(authentic sensor\_ids 0x0904/0x0914/0x0972, seamless 1x/2x ISZ/3.2x S5K3K1 physical Telephoto zoom, 212 B SensorConfig, 16-field 0x010d/SEL 14, 7x int64 Q7.56 SEL 102 LSC poly, 79-slot META/STILL\_META, all CISP 3A/OIS/Flash/Still opcodes, cached SEL 81 IOMemoryMap zero-copy up to 8192x6144 with exact dcache flush\) \(\#8\); QCOM\_CAM\_RO\_DATA placed in \(\_\_DATA,\_\_firmware\) on iOS KERNEL builds \(0 B in \_\_DATA\_CONST,\_\_const across all 13 objects\) \(\#9\); plus LegacyDisplayProbe.cpp diag-ring logging.
 
 ### 完成条件 {#camera-completion}
 
@@ -603,7 +640,7 @@ Xiaomi 13 \(fuxi, SM8550\) running iOS 27.0.1 \(24A446, V57AP\) arm64e with 16 K
 
 ### 证据 {#camera-evidence}
 
-- `source`: [Pure-kernel Virtual UVC 1.1 builder with PAC-verified V57AP IOUSBHostFamily bindings.](https://github.com/SadNutWall/UniXNU-fuxi/blob/16bdaf1fa3c9bb8807759ae10ca6c5caaa676df1/scripts/build-fuxi-uvc.py)
+- `source`: [Pure-kernel Virtual UVC 1.1 builder with PAC-verified V57AP IOUSBHostFamily bindings.](https://github.com/SadNutWall/UniXNU-fuxi/blob/6f1ead6521caa5945047239eea532ef3da8fb4e3/scripts/build-fuxi-uvc.py)
 
 ## sensors {#sensors}
 
@@ -627,6 +664,7 @@ Xiaomi 13 \(fuxi, SM8550\) running iOS 27.0.1 \(24A446, V57AP\) arm64e with 16 K
 - Verified multi-vtable V57AP PAC bindings for QcomQshSensorDevice and QcomQshAlsHidService including IOHIDEvent::ambientLightSensorEvent.
 - Root-caused intermittent battery loss in fx\_t4.bin: when audio recovered and QcomQshSensors RPC activated, missing /sys/devices/soc0/hw\_platform caused sensor\_process \(sns\_registry\_sensor\) to crash and drop PMIC\_RTR\_ADSP\_APPS\(2/0/0/0\). Fixed in UniXNU/QcomQshSensors\#1 \(12b0308\) by seeding read-only SM8550 /sys/devices/soc0 defaults when absent from pack.bin.
 - Bumped drivers/QcomQshSensors to 88f29fdc \(\#2: persist registry dir seeding + forget\_session re-seed, 2 MiB overlay, 24 MHz orient\_stamp, FUXI\_SENSOR\_DEVMOTION, and NativeSandboxGrantProcess='\*' on FUXI\_SENSOR\_ORIENT\) in PR \#12.
+- Bumped drivers/QcomQshSensors to 95e23587 \(\#50 / QcomQshSensors\#4: 400 Hz QTimer camera gyro ring while capping HID dispatch &lt;= 100 Hz\).
 
 ### 完成条件 {#sensors-completion}
 
@@ -642,7 +680,7 @@ Xiaomi 13 \(fuxi, SM8550\) running iOS 27.0.1 \(24A446, V57AP\) arm64e with 16 K
 
 ### 证据 {#sensors-evidence}
 
-- `source`: [V57AP IOHIDEventService PAC fixture extended with verified ambientLightSensorEvent binding.](https://github.com/SadNutWall/UniXNU-fuxi/blob/16bdaf1fa3c9bb8807759ae10ca6c5caaa676df1/scripts/hid-event-service-24A446-v57ap.json)
+- `source`: [V57AP IOHIDEventService PAC fixture extended with verified ambientLightSensorEvent binding.](https://github.com/SadNutWall/UniXNU-fuxi/blob/6f1ead6521caa5945047239eea532ef3da8fb4e3/scripts/hid-event-service-24A446-v57ap.json)
 
 ## baseband {#baseband}
 
@@ -665,6 +703,7 @@ Xiaomi 13 \(fuxi, SM8550\) running iOS 27.0.1 \(24A446, V57AP\) arm64e with 16 K
 - Replaced legacy package/gnss/\* duplicates with unified pure-kernel UniXNU/QcomSdx70Baseband wired through thin package/ModemProbe.cpp adapter covering UFS RMTFS/TFTP, AppsSmmuLock, QcomCs35l41Audio voice callbacks, and GNSS LOC \(0x10\).
 - Root-caused fx\_t4.bin gnss=0/0/0/0, xigua=0/0/0, and Settings -&gt; Cellular trap=-36 hang: QcomSdx70Mpss.cpp mpssWorkerMain\(\) had skipped the SM8550 MPSS cold-boot sequence and QRTR initial HELLO/announce. Fixed in UniXNU/QcomSdx70Baseband\#1 \(3293fe7\) with full DSM/2-owner RMTFS MP\_ASSIGN, RPMh/BCM votes, SMP2P/IPCC, split MDT loading \(modem\_dtb PAS 0x26, modem PAS 4, ipa\_fws PAS 0x0f\), AOSS QMP load\_state, GSI\_STATUS gate, initial QRTR HELLO + hello\_reply\_owed guard + host service announce + lookup, and native\_sdx70\_boot\_stats\[16\]. Updated package/ModemProbe.cpp with modem\_a/modem\_b image/modem.mdt probing and streaming fw stat\_file/read\_range hooks.
 - Pinned UniXNU/QcomSdx70Baseband@e0799e84 \(\#2-\#4: SM8550 IPA v5.5/GSI 3.0 registers/tables &amp; SMEM 497 alloc, 3-service synchronized bootstage 0&lt;-&gt;3, QRTR 128 servers + radioPeers + MarbleSimSlots/MarbleCellularService, No-SIM CARD\_STATE\_ABSENT -&gt; No Service &amp; non-blocking Cellular settings, Mav25 ChipId 0x001F30E1 + unfused 48-byte OEMPkHash + Sahara image 21, atomic streaming Mav25.Release.bbfw + live-ECID IM4M DER preboot stager with first-boot CommCenter sync\) and integrated Mav25 ADT, 8 MiB RMTFS preload, Qualcomm TFTP prefix normalization + 8x1 MiB RAM /readwrite/ overlay, and IPA/radio diagnostics in PR \#11.
+- Bumped drivers/QcomSdx70Baseband to 44c105b \(\#36 / QcomSdx70Baseband\#7: RO-parent mkdir\_p EROFS fix, pre-MPSS IPA v5.5 bring-up, SMP2P ipa-clock-query, SM8550 QSB\_MAX\_READS=0x8c/COMP\_CFG/ROUTE/ep24+22/cold-boot 189 B INIT\_DRIVER; hardware-verified in fx\_t9 with bbfw rc=0 extracted=24 and IPA INIT\_DRIVER+0x35+0x22+0x27+0x23+publishWanRules\(9\)+0x24 acked in 210 ms\), to 4a9a8fe \(\#39 / QcomSdx70Baseband\#8: serialized RSC TCS 2 without IRQ bit 2, WDA dl\_bytes=63 rx limit parity, single V57AP AppleBasebandPCIMAVControl + BHI/MHI services + V57AP IORegistry properties\), and to 8d9ce4c \(\#40 / QcomSdx70Baseband\#9: removed stripped 24-entry slim Mav25.Release.bbfw staging in build-fuxi-runtime.py and prioritized stock OS /usr/standalone/update/Mav25.Release.bbfw containing all 27 entries including qdsp6sw.mbn/bbcfg.mbn/uefi.elf required by BBUEUR25UpdateSource::checkImagesForBootup, plus msgbuf log mirroring\), to 6ffd918 \(\#46 / QcomSdx70Baseband\#10: respawn abm-helper alongside CommCenter after first-boot .bbfw extraction\), and to 2a7c589 \(\#50 / QcomSdx70Baseband\#11: cx.lvl/mss.lvl proxy unvote on SMP2P handover + IRQ-driven worker\).
 
 ### 完成条件 {#baseband-completion}
 
@@ -680,6 +719,6 @@ Xiaomi 13 \(fuxi, SM8550\) running iOS 27.0.1 \(24A446, V57AP\) arm64e with 16 K
 
 ### 证据 {#baseband-evidence}
 
-- `source`: [Thin fuxi board adapter wiring UniXNU/QcomSdx70Baseband to UFS GPT/FAT, AppsSmmuLock, CS35L41 voice, and GNSS.](https://github.com/SadNutWall/UniXNU-fuxi/blob/16bdaf1fa3c9bb8807759ae10ca6c5caaa676df1/package/ModemProbe.cpp)
+- `source`: [Thin fuxi board adapter wiring UniXNU/QcomSdx70Baseband to UFS GPT/FAT, AppsSmmuLock, CS35L41 voice, and GNSS.](https://github.com/SadNutWall/UniXNU-fuxi/blob/6f1ead6521caa5945047239eea532ef3da8fb4e3/package/ModemProbe.cpp)
 
 </div>

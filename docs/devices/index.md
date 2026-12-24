@@ -72,7 +72,7 @@ Follow [Build and boot](/building), [porting steps](/porting/steps) and [log cap
 | [OnePlus 15T](/devices/models/fairlady) | fairlady | SM8850 | 1 |
 | [OnePlus 6T](/devices/models/fajita) | fajita | SDM845 | 2 |
 | [LG V50 ThinQ \(LM-V500, flashlm\)](/devices/models/flashlm) | flashlm | SM8150 | 1 |
-| [Xiaomi 13](/devices/models/fuxi) | fuxi | SM8550 | 22 |
+| [Xiaomi 13](/devices/models/fuxi) | fuxi | SM8550 | 23 |
 | [Gree G0245D \(格力手机 / 色界\)](/devices/models/g0245d) | g0245d | msm8996 | 2 |
 | [Gree G0345D \(格力手机 G3\)](/devices/models/g0345d) | g0345d | msm8996 | 1 |
 | [Preliminary garnet bring-up; not bootable](/devices/models/garnet) | garnet | SM7435 | 1 |
@@ -100,6 +100,7 @@ Follow [Build and boot](/building), [porting steps](/porting/steps) and [log cap
 | [OnePlus 8 Pro](/devices/models/instantnoodlep) | instantnoodlep | SM8250 | 3 |
 | [Xiaomi 13 Ultra](/devices/models/ishtar) | ishtar | SM8550 | 3 |
 | [Lenovo Xiaoxin Pad Pro 2021](/devices/models/j716f) | j716f | SM8250 | 2 |
+| [Huawei nova 9 SE \(JLN-AL00, SM6225\)](/devices/models/jln) | jln | SM6225 | 1 |
 | [LG V35 ThinQ](/devices/models/judyp) | judyp | SDM845 | 1 |
 | [OnePlus 8T](/devices/models/kebab) | kebab | SM8250 | 3 |
 | [Xiaomi Redmi Note 3 \(Kenzo\) Snapdragon 650](/devices/models/kenzo) | kenzo | MSM8956 | 1 |
@@ -142,7 +143,7 @@ Follow [Build and boot](/building), [porting steps](/porting/steps) and [log cap
 | [AYN Odin 3 \(Dragonwing Q8, SM8750\), 16 GiB](/devices/models/odin3) | odin3 | SM8750 | 1 |
 | [Xiaomi Redmi 7 / Redmi Y3 \(onclite\), Qualcomm MSM8953 Snapdragon 632, 3 GiB RAM](/devices/models/onclite) | onclite | MSM8953 | 1 |
 | [OnePlus 13T](/devices/models/oneplus13t) | oneplus13t | SM8750 | 2 |
-| [Redmi Turbo 4 Pro](/devices/models/onyx) | onyx | SM8735 | 1 |
+| [Redmi Turbo 4 Pro](/devices/models/onyx) | onyx | SM8735 | 2 |
 | [OnePlus Pad Pro OPD2404 / OP5D77L1, native 16 KiB macOS port](/devices/models/opd2404) | opd2404 | SM8650 | 2 |
 | [OPPO Pad 5 Pro \(OPD2511, OP6546L1, canoe\): UniXNU bring-up](/devices/models/opd2511) | opd2511 | SM8850P | 1 |
 | [OPPO Pad mini 5G \(OPD2515, SM8845P / Alor\)](/devices/models/opd2515) | opd2515 | SM8845 | 2 |

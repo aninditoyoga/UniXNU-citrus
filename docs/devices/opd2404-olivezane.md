@@ -4,519 +4,761 @@
 
 <div v-pre>
 
-OnePlus Pad Pro \(OPD2404 / OP5D77L1, caihong, SM8650, 16 GB / 512 GB\) native 16 KiB macOS 27.3 port. 16 KiB kernel and first console payload build on Linux; hardware probes so far black-screen before any console output.
+OnePlus Pad Pro OPD2404 with Android 17 firmware 17.0.0.101\(CN01\), macOS only. The port of breezeczz \(83d6ea5, v519\) runs macOS 27.3 \(26C62\) from the stock userdata partition; the partition table is unchanged. Desktop, touch, magnetic keyboard, Wi-Fi, Bluetooth, sound, cameras, web video, charging and standby work on the tablet.
 
-Source record: [porting.toml](https://github.com/olivezane/UniXNU-caihong/blob/92abcf877f0ad0003233876335f7f6f4e4c0176c/porting.toml), `92abcf877f0ad0003233876335f7f6f4e4c0176c`.
+Source record: [porting.toml](https://github.com/olivezane/UniXNU-caihong/blob/83a668013ae7aa476dbc0172d852ef2873149fa7/porting.toml), `83a668013ae7aa476dbc0172d852ef2873149fa7`.
 
 This page is generated from the device record.
 
 | Area | Status |
 | --- | --- |
-| [Configuration](#configuration) | `implemented` |
-| [Firmware and boot](#firmware) | `host-verified` |
-| [CPU and interrupts](#cpu) | `planned` |
-| [Memory and DMA](#memory) | `planned` |
-| [Storage and root](#storage) | `planned` |
-| [Display](#display) | `planned` |
-| [Input](#input) | `planned` |
-| [GPU](#gpu) | `planned` |
-| [Network](#network) | `planned` |
-| [Audio](#audio) | `planned` |
-| [Power](#power) | `planned` |
-| [Image assembly](#packaging) | `planned` |
-| [Diagnostics](#diagnostics) | `planned` |
+| [Configuration](#configuration) | `device-verified` |
+| [Firmware and boot](#firmware) | `device-verified` |
+| [CPU and interrupts](#cpu) | `device-verified` |
+| [Memory and DMA](#memory) | `device-verified` |
+| [Storage and root](#storage) | `device-verified` |
+| [Display](#display) | `device-verified` |
+| [Input](#input) | `device-verified` |
+| [keystore-state](#keystore-state) | `device-verified` |
+| [GPU](#gpu) | `device-verified` |
+| [Network](#network) | `device-verified` |
+| [cellular](#cellular) | `not-applicable` |
+| [Audio](#audio) | `device-verified` |
+| [Power](#power) | `device-verified` |
+| [video](#video) | `device-verified` |
+| [camera](#camera) | `device-verified` |
+| [usb](#usb) | `device-verified` |
+| [Image assembly](#packaging) | `device-verified` |
+| [Diagnostics](#diagnostics) | `device-verified` |
 
 ## Configuration {#configuration}
 
-`implemented`
+`device-verified`
 
-Components: `ArmDTPlatform`, `ArmCpu`, `SoftwareAES`, `AppleKeyStoreState`, `DarwinBoot`, `XnuPrelink`.
+Components: `ArmDTPlatform`, `ArmCpu`, `SoftwareAES`, `XnuPrelink`, `DarwinBoot`, `ShengUfs`, `VirtioMmioBlock`, `VerifiedRoot`, `RamBlock`, `GopFramebuffer`, `AppleKeyStoreState`.
 
 ### Hardware and dependencies {#configuration-inputs}
 
-- SM8650 / OPD2404 board, official UniXNU main 733ec93c, macOS 27.3 profile macos-27.3-26C5035r, board package derived from breezeczz/UniXNU-caihong \(BSD-2-Clause-Patent\).
+- UniXNU 429d337ca53c8f88759710c4daf35bd6ff502f5f, UniXNU-sheng cf36bb5d5086fda3b2e82a2c1682475118b3e7b0, UniXNU-sm8550-common 23b2049fcd9e30356161def84231334fb55ecca9, XNU ac9718fb1af618d5ce8678d0dc6e8a58f252216f.
+- macOS 27.3 build 26C62; image hashes in board.toml \[root\].
 
 ### Configuration {#configuration-configuration}
 
-- \[arch\] page\_size=16384; target unified on official profile macos-27.3-26C5035r: official IPSW \(kernelcache d1003b51...\), official \[root\] digests/UUIDs and signed root policies copied from UniXNU-sheng scripts/policies/macos-27.3-26C5035r.
-- opd2404\_macos\_defconfig enables XNU\_SOURCE\_STORAGE, OWNER\_ROOT\_AUDIT/TRUST, NATIVE\_RAM\_BLOCK, OWNER\_CACHE/BOOT\_MANIFEST/DATA\_MOUNT/UNION\_SYSTEMOS and SHENG\_PMGR; links libPadKernelSupport.a and libShengSourceStorage.a.
-- Upstream uefi-caihong pin: Project-Silicium Mu-Silicium fb4efb37.
+- Native 16 KiB CPU pages, opd2404\_macos\_defconfig, isolated Linux arm64e compiler \(toolchain/README.md\).
+- The kernel command line must stay below 1000 bytes and is nearly full.
+- patches/xnu/edge-series adds the official macos-gpu-bundles-sandbox-map patch, which the pinned UniXNU does not have yet.
 
 ### Procedure {#configuration-procedure}
 
-- ./unixnu defconfig opd2404\_macos\_defconfig -D ../UniXNU-caihong --os macos-27; ./unixnu fetch; ./unixnu tree; scripts/run\_kernel.sh.
+- source private/env.sh, then bash scripts/build\_first\_boot.sh. With --kernel the firmware is kept, with --payload-only the kernel too.
 
 ### Development findings {#configuration-findings}
 
-- Kernel now builds end to end on Linux with the padded arm64e LLVM: 142,180,352 bytes, sha256 0235ee570f18112aa60b4bd257de4a13607cbd411de066af06c6b812b30b0d34, page\_size 16384, mapping\_complete=true, missing=&\#123;&\#125;, stubbed=&\#123;&\#125;, kernel member subtype 0xc0000002.
-- Board patches superseded by upstream main were disabled: pmap-remove-batch, outside-RAM twig placement, board user-va/16K hunks, workloop active-event-source, CCIDX, library-validation. Optional 26C62 patches skipped: music-bridge, launch-constraint-26C62, NECP-signing-id.
-- Baseline platform-hook stubs were added to package/KernelSupport.c; display/GPU archive is skipped unless UNIXNU\_PAD\_DISPLAY\_ARCHIVE=1.
+- Newer UniXNU revisions do not accept the edits of this port, so its own clone sources/UniXNU stays pinned.
+- The arguments -v and vc-text=1 slowed the start of this tablet to minutes and are left out.
 
 ### Completion criteria {#configuration-completion}
 
-- A clean checkout reproduces the 16 KiB kernel and boot image on Linux.
+- The pinned sources build a kernel that starts macOS to the desktop on this tablet.
 
 ### Current limits {#configuration-limits}
 
-- Kernel is not yet runtime-qualified; no hardware boot has reached console.
+- The build runs on Linux with local inputs. .github/workflows/package.yml is still the unchanged template and cannot build this board.
 
 ### Next action {#configuration-next_action}
 
-- Proceed from console bring-up to real Data seed and userdata images.
+- Move to a newer UniXNU revision when breezeczz does.
 
 ### Evidence {#configuration-evidence}
 
-- `source`: [format-2 board configuration for opd2404](https://github.com/olivezane/UniXNU-caihong/blob/92abcf877f0ad0003233876335f7f6f4e4c0176c/board.toml)
-- `host`: [kernel.macho 142,180,352 bytes sha256 0235ee570f18112aa60b4bd257de4a13607cbd411de066af06c6b812b30b0d34, mapping\_complete=true, missing/stubbed empty](https://github.com/olivezane/UniXNU-caihong/blob/92abcf877f0ad0003233876335f7f6f4e4c0176c/scripts/build_pad_source_storage.py)
-  Command: <code>scripts/run_kernel.sh</code>. Revision: `bbfed42a3f924bed112fdd30cae0b98c467ddc7e`.
+- `device`: [Image 20261224-2315-photo-volume starts macOS 27.3 to the desktop from internal storage.](https://github.com/olivezane/UniXNU-caihong/blob/83a668013ae7aa476dbc0172d852ef2873149fa7/HANDOFF.md)
+  Command: <code>bash scripts/build_first_boot.sh --kernel</code>. Revision: `4d6e4d2cdc2f8de28f39a1e01f0ea4624ab928ab`.
 
 ## Firmware and boot {#firmware}
 
-`host-verified`
+`device-verified`
 
 Components: `DarwinBoot`.
 
 ### Hardware and dependencies {#firmware-inputs}
 
-- Mu-Silicium fb4efb37, caihongPkg overlay, stock uefi\_a sha256 48d9af01..., stock vendor\_boot\_b and dtbo\_b, live FDT.
+- Stock uefi\_a, vendor\_boot\_b and dtbo\_b, firmware 17.0.0.101\(CN01\); hashes in proprietary-files.txt.
+- Mu-Silicium fb4efb37b4ac289ce83ad94c7acb73defb87955c with firmware/ applied.
 
 ### Configuration {#firmware-configuration}
 
-- 4 MiB FD at 0xA7100000, header v4; Binaries/caihong generated from this tablet uefi\_a; composed DTB dtb\_idx=4 dtbo\_idx=1.
+- DTB record 4 and DTBO record 1 of this tablet.
+- The firmware accepts the stock userdata entry \(GPT number 14\) as the boot volume \(PadProbeResetDxe.c\).
+- Android boot header version 4 for the carrier, version 3 for the image that also holds the kernel \(PadInitrdDxe.c\).
 
 ### Procedure {#firmware-procedure}
 
-- CLANG\_BIN=/usr/bin ./unixnu build firmware -D ../UniXNU-caihong --os macos-27 --uefi ../UniXNU-caihong/sources/uefi-caihong.
-- python3 scripts/compose\_caihong\_dtb.py --vendor-boot vendor\_boot\_b.img --dtbo dtbo\_b.img --live-fdt stock-fdt.bin --output .cache/firmware/caihong.dtb.
+- fastboot boot out/first-boot/carrier/boot.img starts from internal storage.
+- fastboot boot out/first-boot/ram-boot.img starts a new build and writes nothing.
 
 ### Development findings {#firmware-findings}
 
-- Host firmware builds succeeded with own stock DXE modules, SEC live-FDT patch and BootShim size patch; last clean console firmware hash must be reconfirmed after diagnostic builds.
-- Composed DTB 1,187,316 bytes sha256 0d726be3... matches live FDT root identity.
-- Hardware probes: empty UEFI \(sha 949ae1d4\), USB-log-only \(sha 9a2bada8\) and full console boot image \(sha 5a809963, 170 MB with 16 KiB kernel payload\) all produced a black screen and loss of USB until manual power-cycle. No UniXNU menu or kernel log observed yet.
-- Diagnostic firmware with PAD\_PROBE\_USB\_LOG=1, PAD\_PROBE\_RESET=1, PAD\_PROBE\_EXCEPTION\_RESET=1 was built \(FD sha 54f9a28b..., boot image sha d77b4005...\) and awaits testing.
+- With boot header 4 this bootloader takes the ramdisk of init\_boot in place of the one in the image; version 3 avoids that.
+- The bootloader erases the whole storage unit before it writes a partition table \(read in the code of abl\_b\), so fastboot flash partition must not be used.
 
 ### Completion criteria {#firmware-completion}
 
-- Firmware boots to UniXNU menu / kernel on the tablet.
+- The firmware loads the kernel from the stock userdata partition and from memory.
 
 ### Current limits {#firmware-limits}
 
-- Imported DarwinBoot OPD2404 patches do not apply to current UniXNU DarwinBoot and are not included. Two optional late-display vendor sections are not imported.
-- Black-screen cause is not localized; no serial/UART log path available.
+- Nothing of the port is written to a boot partition: every start needs fastboot boot from a computer.
 
 ### Next action {#firmware-next_action}
 
-- Capture a USB bulk log from the PAD\_PROBE USB-log+reset diagnostic; if still absent, isolate BootShim/early UEFI versus menu/display with reference probe defines.
+- None planned.
 
 ### Evidence {#firmware-evidence}
 
-- `host`: [4,194,304-byte debug FD; PAD probe build and clean build hashes recorded in docs/status.md](https://github.com/olivezane/UniXNU-caihong/blob/92abcf877f0ad0003233876335f7f6f4e4c0176c/scripts/prepare_firmware.py)
-  Command: <code>CLANG_BIN=/usr/bin ./unixnu build firmware -D ../UniXNU-caihong --os macos-27 --uefi ../UniXNU-caihong/sources/uefi-caihong</code>. Revision: `bbfed42a3f924bed112fdd30cae0b98c467ddc7e`.
+- `device`: [The tablet answers over the network 36 s after the start from internal storage.](https://github.com/olivezane/UniXNU-caihong/blob/83a668013ae7aa476dbc0172d852ef2873149fa7/HANDOFF.md)
+  Command: <code>fastboot boot out/first-boot/carrier/boot.img</code>. Revision: `4d6e4d2cdc2f8de28f39a1e01f0ea4624ab928ab`.
 
 ## CPU and interrupts {#cpu}
 
-`planned`
+`device-verified`
 
-Components: `ArmCpu`.
+Components: `ArmCpu`, `ArmDTPlatform`.
 
 ### Hardware and dependencies {#cpu-inputs}
 
-- SM8650 8 cores; GICv3 and generic timer from stock firmware.
+- Eight cores with MPIDR 0x000 to 0x700, GICv3 and the 19.2 MHz timer from this tablet's device tree.
 
 ### Configuration {#cpu-configuration}
 
-- Pending a visible kernel console and real root images.
+- smp=1 armcpu-edge=1; frequency control and idle states with the defaults of breezeczz.
 
 ### Procedure {#cpu-procedure}
 
-- No device procedure executed.
+- Read hw.opd2404\_cpu\_idle and hw.ncpu on the running tablet.
 
 ### Development findings {#cpu-findings}
 
-- Kernel links with ArmCpu and baseline hook stubs; PSCI idle not enabled.
+- Idle cores lose their power without errors, but in a measurement with the screen off this made no visible difference \(1.58 to 1.61 W with and without\).
+- The clusters as a whole were never off \(all8=0\). cpu7 woke about 950 times a second. PadVirtualUvc.cpp has a loop with that rate; the link is not proven.
 
 ### Completion criteria {#cpu-completion}
 
-- Subsystem passes its documented host and device checks.
+- All eight cores run and enter their idle state without errors.
 
 ### Current limits {#cpu-limits}
 
-- Not started; hardware unverified.
+- Frequencies under long load were not measured on this tablet.
 
 ### Next action {#cpu-next_action}
 
-- Wait for console/storage bring-up before enabling this subsystem.
+- Let the loop in PadVirtualUvc.cpp wait for a request and measure the idle state again.
 
 ### Evidence {#cpu-evidence}
 
-Collect evidence using the next action.
+- `device`: [Six alternating measurements with and without core power-off, no errors.](https://github.com/olivezane/UniXNU-caihong/blob/83a668013ae7aa476dbc0172d852ef2873149fa7/HANDOFF.md)
+  Command: <code>scripts/tablet_power.sh</code>. Revision: `70f9c181d5d245d3822745596249a4b91bccb63c`.
 
 ## Memory and DMA {#memory}
 
-`planned`
+`device-verified`
 
 ### Hardware and dependencies {#memory-inputs}
 
-- 16 GiB LPDDR5X from stock FDT/ddr-regions.
+- Memory banks and reserved regions of this tablet's device tree.
 
 ### Configuration {#memory-configuration}
 
-- Pending a visible kernel console and real root images.
+- 16 KiB CPU pages; GPU and storage translation as in the port of breezeczz.
 
 ### Procedure {#memory-procedure}
 
-- No device procedure executed.
+- Start the image and use the desktop, Safari and video.
 
 ### Development findings {#memory-findings}
 
-- Official 16 KiB twig-aligned outside-memory adoption in upstream patches.
+- The kernel changed pages to write-combined in groups without cleaning the CPU cache, and old zeros later overwrote finished pictures. His opd2404-pmap-batch-wimg-flush.patch covers this.
 
 ### Completion criteria {#memory-completion}
 
-- Subsystem passes its documented host and device checks.
+- macOS runs with the memory map of this tablet without display decompression errors.
 
 ### Current limits {#memory-limits}
 
-- Not started; hardware unverified.
+- Use under memory pressure over a long time was not observed.
 
 ### Next action {#memory-next_action}
 
-- Wait for console/storage bring-up before enabling this subsystem.
+- Watch for panics in daily use.
 
 ### Evidence {#memory-evidence}
 
-Collect evidence using the next action.
+- `device`: [16 KiB pages \(hw.pagesize 16384\), display checks with no decompression error.](https://github.com/olivezane/UniXNU-caihong/blob/83a668013ae7aa476dbc0172d852ef2873149fa7/HANDOFF.md)
+  Command: <code>sysctl hw.opd2404_dpu_regs</code>. Revision: `5849ab4a67f30f9008e48f82b6421da3487cf42b`.
 
 ## Storage and root {#storage}
 
-`planned`
+`device-verified`
 
-Components: `ShengUfs`, `RamBlock`, `VirtioMmioBlock`, `VerifiedRoot`.
+Components: `SoftwareAES`, `ShengUfs`, `VirtioMmioBlock`, `VerifiedRoot`, `RamBlock`.
 
 ### Hardware and dependencies {#storage-inputs}
 
-- UFS 4.0 LUN0, userdata sda14 LBA 3769068..123786234 at 4096 bytes; user approved overwriting userdata.
+- The stock userdata partition: GPT entry 14, 4096-byte blocks.
 
 ### Configuration {#storage-configuration}
 
-- Pending a visible kernel console and real root images.
+- No partition is added. Inside userdata the boot volume is at 0, the root images at 1 GiB and the data volume at 18 GiB \(build\_pad\_source\_storage.py\).
+- UFS multi-queue and inline encryption with the defaults of breezeczz.
 
 ### Procedure {#storage-procedure}
 
-- No device procedure executed.
+- New installation: fastboot flash userdata out/first-boot/userdata.img. This erases all data.
+- Update: fastboot flash userdata out/first-boot/userdata-boot.img. Root and data stay.
+- After a new installation grow the data volume with diskutil apfs resizeContainer &lt;container of /System/Volumes/Data&gt; 0.
 
 ### Development findings {#storage-findings}
 
-- Source-storage archive builds with shipped 26C5035r root policies; boot image currently carries a 4 KiB dummy Data file only.
+- The data image is made at 32 GiB. Growing it in the running system to 472261935104 bytes worked, and 26 GiB written before a restart read back identical after it.
+- The encryption engine passes its self-test \(4096 of 4096 bytes\), but macOS does not use it for data \(opd2404-ufs-ice-advertise is 0\).
 
 ### Completion criteria {#storage-completion}
 
-- Subsystem passes its documented host and device checks.
+- macOS starts from the stock partition and data written before a restart is intact after it.
 
 ### Current limits {#storage-limits}
 
-- Not started; hardware unverified.
+- Sudden loss of power was not tested. His restart after 60 s without Wi-Fi \(PadUfsBootTrace.inc\) is switched off.
 
 ### Next action {#storage-next_action}
 
-- Wait for console/storage bring-up before enabling this subsystem.
+- Find a step that stops the storage link, which the deepest standby needs.
 
 ### Evidence {#storage-evidence}
 
-Collect evidence using the next action.
+- `device`: [Files written before the restart match after it; storage errors 0.](https://github.com/olivezane/UniXNU-caihong/blob/83a668013ae7aa476dbc0172d852ef2873149fa7/HANDOFF.md)
+  Command: <code>shasum -a 256 -c before.sha</code>. Revision: `fbd0226ff0468979ed6d16dc378c9b4500aeea54`.
+- `device`: [About 245000 requests in four queues, all completed, errors 0.](https://github.com/olivezane/UniXNU-caihong/blob/83a668013ae7aa476dbc0172d852ef2873149fa7/HANDOFF.md)
+  Command: <code>sysctl hw.opd2404_ufs_stats</code>. Revision: `70f9c181d5d245d3822745596249a4b91bccb63c`.
 
 ## Display {#display}
 
-`planned`
+`device-verified`
 
 Components: `GopFramebuffer`.
 
 ### Hardware and dependencies {#display-inputs}
 
-- 3000x2120 dual-DSI CSOT NT36532 panel with DSC.
+- CSOT NT36532 dual-DSI panel, 3000 x 2120, KTZ8866 backlight.
+- Colour calibration from /etc/display of this tablet's vendor partition.
 
 ### Configuration {#display-configuration}
 
-- Pending a visible kernel console and real root images.
+- dpu-scanout 2, vblank, 120 Hz, frame queue \(--dpu-commit-active\) and fence gate; without the first three the screen goes black.
 
 ### Procedure {#display-procedure}
 
-- No device procedure executed.
+- perl screen\_on\_log.pl SECONDS on the tablet records frames, panel, touch and backlight around a change of the screen.
 
 ### Development findings {#display-findings}
 
-- Board display archive skipped in baseline kernel; no hardware display output observed yet.
+- WindowServer resends a refused frame forever, so one refused video layer froze the screen. A layer the display cannot show is now left out, and the layouts of the software decoder are accepted \(PadDpuPlanes.h, PadDpuVideo.inc\).
+- After the power key turned the screen off and on it stayed black for about a second. macOS did not know the panel was off and sent only 2 frames in 8 s, while the driver had cleared the picture. The driver now keeps the last picture and shows it at once \(padBlankForSleep\); it stays black if the session was locked meanwhile.
 
 ### Completion criteria {#display-completion}
 
-- Subsystem passes its documented host and device checks.
+- Desktop and web video are shown without garbling, and the picture is back as soon as the panel is lit.
 
 ### Current limits {#display-limits}
 
-- Not started; hardware unverified.
+- Colours and full screen of movies and external displays were not checked.
 
 ### Next action {#display-next_action}
 
-- Wait for console/storage bring-up before enabling this subsystem.
+- Check the colours and the full screen of a movie.
 
 ### Evidence {#display-evidence}
 
-Collect evidence using the next action.
+- `device`: [Cause of the black second: panel lit after about 0.25 s, 2 frames in the first 8 s.](https://github.com/olivezane/UniXNU-caihong/blob/83a668013ae7aa476dbc0172d852ef2873149fa7/HANDOFF.md)
+  Command: <code>perl /tmp/screen_on_log.pl 3000</code>. Revision: `5849ab4a67f30f9008e48f82b6421da3487cf42b`.
+- `device`: [The owner turned the screen off and on with the power key and confirmed the picture as normal.](https://github.com/olivezane/UniXNU-caihong/blob/83a668013ae7aa476dbc0172d852ef2873149fa7/HANDOFF.md)
+  Command: <code>fastboot boot out/first-boot/ram-boot.img</code>. Revision: `434a43fc93bf5cb5300275ece765b3d42b599cdf`.
+- `device`: [The owner sees a clean desktop and web video.](https://github.com/olivezane/UniXNU-caihong/blob/83a668013ae7aa476dbc0172d852ef2873149fa7/HANDOFF.md)
+  Command: <code>sysctl hw.opd2404_dpu_regs</code>. Revision: `4d6e4d2cdc2f8de28f39a1e01f0ea4624ab928ab`.
 
 ## Input {#input}
 
-`planned`
+`device-verified`
+
+Components: `QcomGeniSpi`.
 
 ### Hardware and dependencies {#input-inputs}
 
-- Novatek NT36532 touch/stylus, PMIC keys, official keyboard/trackpad.
+- Touch firmware FW\_NT36532\_HUAXING.img, version byte 0x1d, from this tablet's odm partition.
+- OnePlus magnetic keyboard on QUP1 SE7.
 
 ### Configuration {#input-configuration}
 
-- Pending a visible kernel console and real root images.
+- --touch-transport --pogo-keyboard; without the second the driver of the keyboard never starts.
 
 ### Procedure {#input-procedure}
 
-- No device procedure executed.
+- Use fingers, not mouse events: macOS enlarges controls only for touch.
 
 ### Development findings {#input-findings}
 
-- Reference sources imported, not compiled or validated.
+- The touch controller needs its firmware again after every panel reset, about 3.1 s. When the panel stops it also reports watchdog packets, which start one more, useless load while the screen is off.
+- While the power key is held no volume key is reported; a forced restart used to set the volume to 100.
 
 ### Completion criteria {#input-completion}
 
-- Subsystem passes its documented host and device checks.
+- Touch, keyboard, trackpad, power key and cover work.
 
 ### Current limits {#input-limits}
 
-- Not started; hardware unverified.
+- Touch answers about 4 s after the screen is turned on. Writing with the pen was not tried; pen charging is off \(opd2404-pencil=0\).
 
 ### Next action {#input-next_action}
 
-- Wait for console/storage bring-up before enabling this subsystem.
+- Skip the useless firmware load at screen off.
 
 ### Evidence {#input-evidence}
 
-Collect evidence using the next action.
+- `device`: [905 trackpad touches, 4 clicks, errors 0; the owner confirmed typing.](https://github.com/olivezane/UniXNU-caihong/blob/83a668013ae7aa476dbc0172d852ef2873149fa7/HANDOFF.md)
+  Command: <code>sysctl hw.opd2404_input_status</code>. Revision: `7da643ae3f1233e759a209c04398b87888d1c918`.
+
+## keystore-state {#keystore-state}
+
+`device-verified`
+
+Components: `AppleKeyStoreState`.
+
+### Hardware and dependencies {#keystore-state-inputs}
+
+- The macOS data volume is not encrypted. The tablet has no Apple security processor.
+
+### Configuration {#keystore-state-configuration}
+
+- offline-key-events=1 aks=1 aks-sls=3 acm\_fastsim=1.
+
+### Procedure {#keystore-state-procedure}
+
+- Read hw.opd2404\_aks\_status and look at the desktop widgets.
+
+### Development findings {#keystore-state-findings}
+
+- Without the three key store arguments every program is told that the device is locked: widgets stay empty and the keychain stores nothing. Without acm\_fastsim=1 the start stays at the Apple logo.
+
+### Completion criteria {#keystore-state-completion}
+
+- Widgets show content and the keychain works.
+
+### Current limits {#keystore-state-limits}
+
+- After the screen was off macOS may ask for the login password \(aks-screen-lock\).
+
+### Next action {#keystore-state-next_action}
+
+- None planned.
+
+### Evidence {#keystore-state-evidence}
+
+- `device`: [The service answers, no keychain errors after the first minute, the owner sees widgets with content.](https://github.com/olivezane/UniXNU-caihong/blob/83a668013ae7aa476dbc0172d852ef2873149fa7/HANDOFF.md)
+  Command: <code>sysctl hw.opd2404_aks_status</code>. Revision: `edc484dfbf5fee7cb509e3a218898b719c80c2bd`.
 
 ## GPU {#gpu}
 
-`planned`
+`device-verified`
 
-Components: `Adreno740`, `NativeMetal`.
+Components: `ArmSmmu4K`, `AdrenoFirmware`, `AdrenoPM4`, `Adreno740`, `AdrenoMetal`.
 
 ### Hardware and dependencies {#gpu-inputs}
 
-- Adreno 750, stock GPU firmware, 16 KiB CPU + 4 KiB GPU SMMU.
+- Adreno 750 v2, chip 0x43051401. SQE, AQE, GMU and ZAP files of firmware 17.0.0.101\(CN01\).
+- Adreno740 0bd6c5e; NativeMetal 1328ceaf2095e8eb6b78bd2a3021e637f9a56e92 of breezeczz.
 
 ### Configuration {#gpu-configuration}
 
-- Pending a visible kernel console and real root images.
+- --gpu-stock-dvfs is required: without it the GPU firmware refuses the clock table.
+- patches/native-metal: shader-writes-before-render-target, surface-read-after-scheduled, caihong-cache-revision. patches/mesa: opd2404-a7xx-ir3-quirks.
 
 ### Procedure {#gpu-procedure}
 
-- No device procedure executed.
+- scripts/tablet\_heap\_check.sh and scripts/tablet\_surface\_check.sh test a driver on the tablet; HEAP\_CHECK\_DRIVER loads another driver without a restart.
 
 ### Development findings {#gpu-findings}
 
-- Not enabled in baseline kernel or payload.
+- Window buttons garbled under a finger because data written by a compute shader stayed in a GPU cache and later covered new pictures in reused memory. Upstream has the same fault; see shader-writes-before-render-target.patch.
+- Photo Booth saved pictures with black parts because it reads the surface before the GPU has finished; the driver now waits in that case.
+- Safari drew without the GPU: the sandbox of com.apple.WebKit.GPU blocked loading the driver from /Library/GPUBundles. The official patch macos-gpu-bundles-sandbox-map solves it.
 
 ### Completion criteria {#gpu-completion}
 
-- Subsystem passes its documented host and device checks.
+- The tests on the tablet find no wrong pixel, and WindowServer and Safari run on the GPU without faults.
 
 ### Current limits {#gpu-limits}
 
-- Not started; hardware unverified.
+- The benchmarks of docs/gpu-acceptance-criteria.md were not run on this tablet; its numbers are those of breezeczz.
 
 ### Next action {#gpu-next_action}
 
-- Wait for console/storage bring-up before enabling this subsystem.
+- Drop each driver patch when upstream has the fix.
 
 ### Evidence {#gpu-evidence}
 
-Collect evidence using the next action.
+- `device`: [3023 checks, 0 wrong.](https://github.com/olivezane/UniXNU-caihong/blob/83a668013ae7aa476dbc0172d852ef2873149fa7/HANDOFF.md)
+  Command: <code>scripts/tablet_heap_check.sh 150 A=1</code>. Revision: `4d6e4d2cdc2f8de28f39a1e01f0ea4624ab928ab`.
+- `device`: [0 of 1382 pictures incomplete; before the patch 2016 of 2016.](https://github.com/olivezane/UniXNU-caihong/blob/83a668013ae7aa476dbc0172d852ef2873149fa7/HANDOFF.md)
+  Command: <code>scripts/tablet_surface_check.sh</code>. Revision: `4d6e4d2cdc2f8de28f39a1e01f0ea4624ab928ab`.
 
 ## Network {#network}
 
-`planned`
+`device-verified`
+
+Components: `Ath12kWifi`, `QcaBluetooth`.
 
 ### Hardware and dependencies {#network-inputs}
 
-- WCN7850 Wi-Fi and Bluetooth.
+- WCN7850 on PCIe 0. Wi-Fi and Bluetooth firmware of 17.0.0.101\(CN01\).
 
 ### Configuration {#network-configuration}
 
-- Pending a visible kernel console and real root images.
+- --wifi-pcie 4 --stock-amss.
+- Remote login accepts only the key .cache/ssh/tablet of this checkout.
 
 ### Procedure {#network-procedure}
 
-- No device procedure executed.
+- scripts/tablet\_ssh.sh COMMAND runs a command on the tablet.
 
 ### Development findings {#network-findings}
 
-- Reference sources imported, not selected.
+- Some elements of web pages do not load because the network blocks their hosts; a computer in the same network sees the same.
 
 ### Completion criteria {#network-completion}
 
-- Subsystem passes its documented host and device checks.
+- Internet access after a start and after standby, and a Bluetooth device that connects.
 
 ### Current limits {#network-limits}
 
-- Not started; hardware unverified.
+- Bluetooth sound and the link of the keyboard without the magnetic contacts were not tried with this version.
 
 ### Next action {#network-next_action}
 
-- Wait for console/storage bring-up before enabling this subsystem.
+- Try Bluetooth headphones.
 
 ### Evidence {#network-evidence}
+
+- `device`: [Wi-Fi connects by itself after the start and after a standby of 415 s.](https://github.com/olivezane/UniXNU-caihong/blob/83a668013ae7aa476dbc0172d852ef2873149fa7/HANDOFF.md)
+  Command: <code>scripts/tablet_ssh.sh uptime</code>. Revision: `4d6e4d2cdc2f8de28f39a1e01f0ea4624ab928ab`.
+
+## cellular {#cellular}
+
+`not-applicable`
+
+### Hardware and dependencies {#cellular-inputs}
+
+- OPD2404 is sold as a Wi-Fi tablet.
+
+### Configuration {#cellular-configuration}
+
+- No modem component is selected.
+
+### Procedure {#cellular-procedure}
+
+- None.
+
+### Development findings {#cellular-findings}
+
+- The firmware has a modem partition; the port reads only the firmware of the audio DSP from it.
+
+### Completion criteria {#cellular-completion}
+
+- Not applicable.
+
+### Current limits {#cellular-limits}
+
+- The tablet has no mobile network.
+
+### Next action {#cellular-next_action}
+
+- None.
+
+### Evidence {#cellular-evidence}
 
 Collect evidence using the next action.
 
 ## Audio {#audio}
 
-`planned`
+`device-verified`
 
 ### Hardware and dependencies {#audio-inputs}
 
-- ADSP AudioReach, six AW88261 amplifiers, WCD939x, CoreAudio HAL.
+- Audio DSP firmware, read at every start from this tablet's modem\_b.
+- Six AW88261 amplifiers; aw882xx\_acf.bin of this tablet.
 
 ### Configuration {#audio-configuration}
 
-- Pending a visible kernel console and real root images.
+- PadAdsp.cpp starts the DSP, which battery level, charging and speakers need.
 
 ### Procedure {#audio-procedure}
 
-- No device procedure executed.
+- scripts/tablet\_camera\_mic.sh DIRECTORY counts the gaps of the microphone and stores no recording.
 
 ### Development findings {#audio-findings}
 
-- Reference sources imported, not selected.
+- The microphone had 326 gaps in 8 s because macOS read 192 frames behind a kernel that delivers 480 at a time. The input now waits 1440 frames: one gap, at the start.
+- The speakers get up to 6 dB more above half volume, with a limiter \(PadAudioLoudness.h\). The value is an estimate; the gain of Android's own processing could not be read.
 
 ### Completion criteria {#audio-completion}
 
-- Subsystem passes its documented host and device checks.
+- Speakers and microphone work at a level the owner accepts.
 
 ### Current limits {#audio-limits}
 
-- Not started; hardware unverified.
+- Sound over USB and Bluetooth was not tried.
 
 ### Next action {#audio-next_action}
 
-- Wait for console/storage bring-up before enabling this subsystem.
+- None planned.
 
 ### Evidence {#audio-evidence}
 
-Collect evidence using the next action.
+- `device`: [1 gap in 8 s instead of 326.](https://github.com/olivezane/UniXNU-caihong/blob/83a668013ae7aa476dbc0172d852ef2873149fa7/HANDOFF.md)
+  Command: <code>scripts/tablet_camera_mic.sh out/logs/camera-mic</code>. Revision: `7da643ae3f1233e759a209c04398b87888d1c918`.
+- `host`: [The limiter never exceeds full scale.](https://github.com/olivezane/UniXNU-caihong/blob/83a668013ae7aa476dbc0172d852ef2873149fa7/tests/pad_audio_loudness.c)
+  Command: <code>clang -O2 -fsanitize=address,undefined -I drivers/PadAudioHal tests/pad_audio_loudness.c -lm</code>. Revision: `4d6e4d2cdc2f8de28f39a1e01f0ea4624ab928ab`.
 
 ## Power {#power}
 
-`planned`
+`device-verified`
 
 ### Hardware and dependencies {#power-inputs}
 
-- PM8550 PMIC GLINK, TSENS thermal, battery, charging.
+- PMIC and battery through the audio DSP. Cover sensor on INTID 240, power key on INTID 513.
 
 ### Configuration {#power-configuration}
 
-- Pending a visible kernel console and real root images.
+- 9 V charging and 5 V for USB devices with the defaults of breezeczz.
+- deep-sleep=0: his deepest standby takes the main supply away while the storage link still runs, and no step that stops the link first was found.
 
 ### Procedure {#power-procedure}
 
-- No device procedure executed.
+- scripts/tablet/standby\_log.sh SECONDS records a standby on the tablet; scripts/tablet\_power.sh measures the power.
 
 ### Development findings {#power-findings}
 
-- Reference sources imported; sleep disabled in board ADT defaults.
+- The interrupt target of the cover is at bit 8 on this chip, and the interrupt of the power key has to be switched on; without this neither wakes the tablet.
+- macOS wakes with a dark screen first and tells the driver to light it only when somebody asks, 10 s later after the power key. The driver now asks itself.
+- Closing the cover over a sleeping tablet woke it: any change of the sensor counted. Now only opening does.
+- macOS does not power off with an empty battery; package/power-guard does it and lets the kernel wake the tablet to look at the level.
 
 ### Completion criteria {#power-completion}
 
-- Subsystem passes its documented host and device checks.
+- Standby starts by itself, the cover and the power key end it at once, and the tablet charges.
 
 ### Current limits {#power-limits}
 
-- Not started; hardware unverified.
+- The last three changes \(revision 5849ab4\) passed host tests; on the tablet only the timer of power-guard was seen to be set.
+- Low battery, a long standby and sleep chosen by hand with a charger connected were not observed.
 
 ### Next action {#power-next_action}
 
-- Wait for console/storage bring-up before enabling this subsystem.
+- Close the cover over the sleeping tablet and wake it with the power key on the new image.
 
 ### Evidence {#power-evidence}
 
-Collect evidence using the next action.
+- `device`: [Asleep 2 min 15 s after the cover was closed, 415 s of standby at about 0.6 W, awake in the second the cover was opened.](https://github.com/olivezane/UniXNU-caihong/blob/83a668013ae7aa476dbc0172d852ef2873149fa7/HANDOFF.md)
+  Command: <code>scripts/tablet/standby_log.sh 3600</code>. Revision: `4d6e4d2cdc2f8de28f39a1e01f0ea4624ab928ab`.
+- `host`: [All cases right with an imitated battery.](https://github.com/olivezane/UniXNU-caihong/blob/83a668013ae7aa476dbc0172d852ef2873149fa7/tests/power_guard.sh)
+  Command: <code>bash tests/power_guard.sh</code>. Revision: `5849ab4a67f30f9008e48f82b6421da3487cf42b`.
+
+## video {#video}
+
+`device-verified`
+
+Components: `QcomIris`.
+
+### Hardware and dependencies {#video-inputs}
+
+- vpu33\_4v.mbn of firmware 17.0.0.101\(CN01\).
+
+### Configuration {#video-configuration}
+
+- --iris33 for the kernel and --video-firmware for the add-on; without the second every hardware decode fails.
+
+### Procedure {#video-procedure}
+
+- Play a movie on a web page.
+
+### Development findings {#video-findings}
+
+- Two messages of the decoder could overtake each other: 401 of 3 million lost in a host model, 0 with caihong-message-race.patch.
+
+### Completion criteria {#video-completion}
+
+- Movies on web pages play with sound.
+
+### Current limits {#video-limits}
+
+- Hardware encoding and local 4K files were not tried on this tablet.
+
+### Next action {#video-next_action}
+
+- Play a 4K HEVC file.
+
+### Evidence {#video-evidence}
+
+- `device`: [The owner watches web video in Safari; decoder errors 0.](https://github.com/olivezane/UniXNU-caihong/blob/83a668013ae7aa476dbc0172d852ef2873149fa7/HANDOFF.md)
+  Command: <code>sysctl hw.opd2404_iris33_status</code>. Revision: `edc484dfbf5fee7cb509e3a218898b719c80c2bd`.
+
+## camera {#camera}
+
+`device-verified`
+
+### Hardware and dependencies {#camera-inputs}
+
+- Front SC820CS, rear SC1320CS.
+
+### Configuration {#camera-configuration}
+
+- PadCameraPicture.h replaces his picture conversion, exposure and white balance.
+
+### Procedure {#camera-procedure}
+
+- scripts/tablet\_camera\_mic.sh DIRECTORY takes a picture with each camera. macOS asks for permission on the screen.
+
+### Development findings {#camera-findings}
+
+- In a dim room pictures were green, dark and noisy: the white balance saw only 8-bit averages of 1 to 4, and the exposure was limited to one frame at 30 Hz. Now metering uses 10 bits and the frame may double in the dark.
+
+### Completion criteria {#camera-completion}
+
+- Both cameras give pictures with natural colours.
+
+### Current limits {#camera-limits}
+
+- Bright light and recorded movies were not checked.
+
+### Next action {#camera-next_action}
+
+- Take pictures outdoors.
+
+### Evidence {#camera-evidence}
+
+- `device`: [Pictures of both cameras without the green cast, 16 frames/s at about 6 lux.](https://github.com/olivezane/UniXNU-caihong/blob/83a668013ae7aa476dbc0172d852ef2873149fa7/HANDOFF.md)
+  Command: <code>scripts/tablet_camera_mic.sh out/logs/camera-mic</code>. Revision: `7da643ae3f1233e759a209c04398b87888d1c918`.
+
+## usb {#usb}
+
+`device-verified`
+
+### Hardware and dependencies {#usb-inputs}
+
+- DWC31 controller with QMP and eUSB2 PHYs of this tablet's device tree.
+
+### Configuration {#usb-configuration}
+
+- hw.opd2404\_usb\_otg=1: devices get 5 V.
+
+### Procedure {#usb-procedure}
+
+- Connect a USB drive, then the charger again.
+
+### Development findings {#usb-findings}
+
+- The power vote of an earlier request kept its slot, so the video driver sometimes got no power; votes now free their slot.
+
+### Completion criteria {#usb-completion}
+
+- A USB drive works and the tablet charges afterwards.
+
+### Current limits {#usb-limits}
+
+- Docks and external displays were not tried.
+
+### Next action {#usb-next_action}
+
+- Try a dock with a display.
+
+### Evidence {#usb-evidence}
+
+- `device`: [The owner used a USB drive and charged the tablet after it.](https://github.com/olivezane/UniXNU-caihong/blob/83a668013ae7aa476dbc0172d852ef2873149fa7/HANDOFF.md)
+  Command: <code>sysctl hw.opd2404_usb_otg</code>. Revision: `7da643ae3f1233e759a209c04398b87888d1c918`.
 
 ## Image assembly {#packaging}
 
-`planned`
+`device-verified`
+
+Components: `XnuPrelink`.
 
 ### Hardware and dependencies {#packaging-inputs}
 
-- BootShim, UniXNU payload, 16 KiB kernel, trust caches, optional Data seed and GPU addon; public GitHub repository olivezane/UniXNU-caihong.
+- macOS 26C62 images, the add-ons of the other areas and an owner trust bundle.
 
 ### Configuration {#packaging-configuration}
 
-- board payload size temporarily 160 MiB for console bring-up; \[payload.runtime\] enabled=false; console boot image 170,258,432 bytes sha256 5a809963... built with dummy 4 KiB Data file.
+- 32 GiB data image, 256 MiB boot volume.
 
 ### Procedure {#packaging-procedure}
 
-- Host: unixnu build payload --data-ramdisk dummy --trust-cache profile-trust.bundle --unique-chip-id 4f504432; unixnu bootimg.
+- scripts/build\_first\_boot.sh ends with stage\_pad\_dualmode.py, build\_userdata\_image.py and build\_ram\_boot.py.
 
 ### Development findings {#packaging-findings}
 
-- First boot image containing the real 16 KiB kernel was accepted by fastboot boot but showed black screen.
-- Linux Data seed, userdata image and GPU addon are not built yet; package workflow still template.
+- ram-boot.img and userdata-boot.img come from the same boot volume, so an image tried from memory is the one that is flashed later.
 
 ### Completion criteria {#packaging-completion}
 
-- A fresh checkout reproduces boot.img and userdata and the tablet reaches a visible UniXNU menu/console.
+- One build gives the image to try, the update and the new installation.
 
 ### Current limits {#packaging-limits}
 
-- Only host build verified.
+- scripts/package.sh of the template was not used for this board.
 
 ### Next action {#packaging-next_action}
 
-- After UEFI diagnostics, build real Data seed/userdata and rewrite GitHub Actions workflow.
+- None planned.
 
 ### Evidence {#packaging-evidence}
 
-Collect evidence using the next action.
+- `device`: [Update installed, data kept.](https://github.com/olivezane/UniXNU-caihong/blob/83a668013ae7aa476dbc0172d852ef2873149fa7/HANDOFF.md)
+  Command: <code>fastboot flash userdata out/first-boot/userdata-boot.img</code>. Revision: `4d6e4d2cdc2f8de28f39a1e01f0ea4624ab928ab`.
 
 ## Diagnostics {#diagnostics}
 
-`planned`
+`device-verified`
 
 ### Hardware and dependencies {#diagnostics-inputs}
 
-- Framebuffer vc-text console, PadUsbLogDxe USB bulk log, UFS trace and Sahara recovery notes from reference package.
+- The kernel writes a record of the first 160 s, and the text of a panic, to the end of the boot area.
 
 ### Configuration {#diagnostics-configuration}
 
-- Fastboot and ADB root verified; raw backup verified.
+- scripts/pad\_reader.py starts the stock Linux kernel from memory with all storage read-only.
 
 ### Procedure {#diagnostics-procedure}
 
-- scripts/capture\_caihong\_usblog.py polls USB 1209:0001 and reads the PADLOG01 bulk-IN stream.
+- In fastboot: scripts/pad\_reader.py start, then trace DIRECTORY, then fastboot.
 
 ### Development findings {#diagnostics-findings}
 
-- No diagnostic channel from our UEFI has produced output yet; three probe boots black-screened.
+- The boot reader must use boot header version 3 on this tablet.
+- On 2026-12-24 at 07:53:29 tablet time the kernel restarted suddenly, together with the command ioreg -l -w0. The same command had run many times before, so the cause is open.
 
 ### Completion criteria {#diagnostics-completion}
 
-- A failed probe can be diagnosed or the tablet returned to Android/fastboot.
+- A failed start can be explained without a photo of the screen.
 
 ### Current limits {#diagnostics-limits}
 
-- Reference trace/recovery scripts still target another serial and private artifacts.
+- pad\_device\_\* and systemd/ serve the computer of breezeczz and his tablet; they are not used here.
 
 ### Next action {#diagnostics-next_action}
 
-- Test the USB-log+probe-reset firmware with capture running before boot.
+- If it happens again, enter fastboot before the next start and read the last block with pad\_reader.py: the text of this restart was gone after two further starts.
 
 ### Evidence {#diagnostics-evidence}
 
-Collect evidence using the next action.
+- `device`: [Boot records read over USB in about 8 s.](https://github.com/olivezane/UniXNU-caihong/blob/83a668013ae7aa476dbc0172d852ef2873149fa7/HANDOFF.md)
+  Command: <code>python3 scripts/pad_reader.py trace out/logs/trace</code>. Revision: `082e65d975a6387cb7d2bff60e9dbf963b30a6da`.
 
 </div>
