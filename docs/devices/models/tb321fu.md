@@ -4,5 +4,6 @@ Browse device documentation and porting records from each repository.
 
 | Repository | Device page | Documentation | SoC |
 | --- | --- | --- | --- |
+| [Nothing1024/y700-gen3-macos](https://github.com/Nothing1024/y700-gen3-macos) | [Lenovo Legion Y700 Gen 3 \(2025 / TB321FU / kirby\), SM8650P \(PineappleP v2\), Adreno 750v2 \(0x43051401\), 16GB RAM, 512GB UFS 4.0 \(Nothing1024\)](/devices/tb321fu-nothing1024) | Record pending | SM8650 |
 | [seilent/UniXNU-tb321fu](https://github.com/seilent/UniXNU-tb321fu) | [Lenovo Legion Y700 \(2025\), UEFI bring-up](/devices/tb321fu) | Porting record | SM8650 |
 | [wzfh001/unixnu-y700-gen3](https://github.com/wzfh001/unixnu-y700-gen3) | [Lenovo Legion Y700 \(2025\), UEFI bring-up \(wzfh001\)](/devices/tb321fu-wzfh001) | Porting record | SM8650 |

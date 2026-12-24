@@ -4,9 +4,9 @@
 
 <div v-pre>
 
-REDMI K90 \(annibale, SM8750, Adreno 830\) UniXNU port scaffold. Default profile is iPadOS 27.0.1 \(24A446\); a dedicated iOS 27 profile is a separate pending item. Hardware inputs, drivers and image assembly are not implemented yet.
+REDMI K90 \(annibale, SM8750, Adreno 830\) UniXNU port. Default profile is iOS 27.2.1 \(24B156, iPhone18,2/V54AP\), 4 KiB CPU page tables. Kernel reaches arm\_init; early-boot panic work and driver bring-up are in progress.
 
-Source record: [porting.toml](https://github.com/AnnibaleK90-RunIOS/UniXNU-annibale/blob/5acf69c93ae422faa4f8cbb4c2b4f022acafb93e/porting.toml), `5acf69c93ae422faa4f8cbb4c2b4f022acafb93e`.
+Source record: [porting.toml](https://github.com/AnnibaleK90-RunIOS/UniXNU-annibale/blob/0f209cec70cf8c501eb114e169081316306e3729/porting.toml), `0f209cec70cf8c501eb114e169081316306e3729`.
 
 This page is generated from the device record.
 
@@ -34,9 +34,9 @@ Components: `SoftwareAES`, `AppleKeyStoreState`.
 
 ### Hardware and dependencies {#configuration-inputs}
 
-- Confirm the SM8750 SoC source pin and the selected components against the UniXNU catalog.
-- Confirm whether K90 keeps the 16 KiB CPU + 4 KiB GPU SMMU page-table layout or needs the optional 4 KiB CPU defconfig.
-- Decide the dedicated iOS 27 OS profile for K90 \(iPhone 17 identity\) versus the iPadOS 27.0.1 default.
+- Use iOS 27.2.1 \(24B156\) iPhone18,2/V54AP as the OS target \(profile in os-profiles/\).
+- K90 EL2 restricts EL1 to 4 KiB stage-1 tables; keep CONFIG\_XNU\_ARM64\_16K\_PAGES=n and CONFIG\_XNU\_NATIVE\_CS\_HASH\_CACHE=y.
+- Carry the XnuPrelink 24B156 reviewed fileset map and strict prelink roots from the OS profile.
 
 ### Configuration {#configuration-configuration}
 
@@ -62,6 +62,8 @@ Components: `SoftwareAES`, `AppleKeyStoreState`.
 - 2026-12-23: with payload.adt owned\_memory\_size=0x80000000 \(2 GiB\) DarwinBoot reaches 'Exiting boot services' and hands off to XNU; the firmware also carries the SPMI PMIC keypad \(PWR=Enter, VOL+=Up, VOL-=Down\) so the UniXNU menu and Tools are operable.
 - 2026-12-23: payload.screen enabled via payload.panic\_screen=true \(entry probe patched with patch-xnu-entry-probe.py --panic-screen --no-reset\); boot.img sha256 312fa4f3... built with LLVM 19 llvm-nm and the fixed seal-source-crypto-kernel kernel-args argument.
 - 2026-12-24: switched the CPU page size to 4 KiB after 16 KiB kernels stalled immediately after SCTLR\_EL1.M; the working HackiOS K90 kernel builds 4K TCR granules \(T0SZ=T1SZ=26, TG0=TG1=4K\). 4K UniXNU reaches arm\_init and then panics at the prelinked corecrypto kmod\_info.start PAC check \(PAC failure from kernel with IA key branching to x8 at \_source\_corecrypto14\_bootstrap+0x84\). The 4K prelink adds four allowed stub sites to policies/bringup-prelink-policy.json.
+- 2026-12-24: target switched from iPadOS 27.0.1 \(24A446\) to iOS 27.2.1 \(24B156, iPhone18,2/V54AP\). os-profiles/ios-27.2.1-24B156 is carried in this device repository; board.toml uses os:configs/ios.config, payload.adt.chip\_id=0x8150 and payload.runtime.build=24B156. XnuPrelink now carries the reviewed 24B156 fileset fixture and conservative matcher \(strict, no --allow-missing\); the 24A446 regression policy is no longer applied to this target.
+- 2026-12-24: iOS 27.2.1 kernel builds after fixing the bootstrap pass for source-corecrypto \(prng\_random.o omits the source provider in XNU\_BOOTSTRAP=1 and is rebuilt in the real pass\); XnuPrelink 24B156 gained --page-size support. Prelink still reports 668 unresolved kext-facing references, so the device board overrides the profile extra\_args with --allow-missing for the bring-up image: boot.img 31,141,888 bytes sha256 d948e8d3bc7365a0d4d91fb9d4918c91823317d0534bd7db935f5ff9d73fcb6c.
 
 ### Completion criteria {#configuration-completion}
 

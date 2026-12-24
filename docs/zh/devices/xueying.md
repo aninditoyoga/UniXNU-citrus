@@ -6,7 +6,7 @@
 
 Format 2 UniXNU port for OnePlus Open \(CPH2551 / xueying, SM8550\) targeting macOS 27.3 \(26C5035r, Mac17,11\) on unfolded inner display \(2440x2268\) with a dedicated 150 GiB unixnu GPT partition.
 
-源记录: [porting.toml](https://github.com/semmmlee/UniXNU-xueying/blob/f66e9ad21a877754d6b4add785aad53f1db3b2ba/porting.toml), `f66e9ad21a877754d6b4add785aad53f1db3b2ba`.
+源记录: [porting.toml](https://github.com/semmmlee/UniXNU-xueying/blob/25c049a6c63202a4414f38234857586a3bbf7516/porting.toml), `25c049a6c63202a4414f38234857586a3bbf7516`.
 
 本页按设备记录自动生成。
 
@@ -76,8 +76,8 @@ Format 2 UniXNU port for OnePlus Open \(CPH2551 / xueying, SM8550\) targeting ma
 
 ### 证据 {#configuration-evidence}
 
-- `source`: [Added touch-flip=6 \(90 deg CCW\) override to kernel\_args for 30s payload/bootimg repack.](https://github.com/semmmlee/UniXNU-xueying/blob/f66e9ad21a877754d6b4add785aad53f1db3b2ba/board.toml)
-- `source`: [Wave-3.1 \(d2b3ec1\) verified smooth DPU direct scanout and normal GT9966 touch logic on hardware.](https://github.com/semmmlee/UniXNU-xueying/blob/f66e9ad21a877754d6b4add785aad53f1db3b2ba/configs/xueying_macos_defconfig)
+- `source`: [Added touch-flip=6 \(90 deg CCW\) override to kernel\_args for 30s payload/bootimg repack.](https://github.com/semmmlee/UniXNU-xueying/blob/25c049a6c63202a4414f38234857586a3bbf7516/board.toml)
+- `source`: [Wave-3.1 \(d2b3ec1\) verified smooth DPU direct scanout and normal GT9966 touch logic on hardware.](https://github.com/semmmlee/UniXNU-xueying/blob/25c049a6c63202a4414f38234857586a3bbf7516/configs/xueying_macos_defconfig)
 
 ## 固件与启动 {#firmware}
 
@@ -119,9 +119,9 @@ Format 2 UniXNU port for OnePlus Open \(CPH2551 / xueying, SM8550\) targeting ma
 
 ### 证据 {#firmware-evidence}
 
-- `source`: [FD base/size updated to 0xA7100000/0x300000 matching dumped OEM uefiplat.cfg window.](https://github.com/semmmlee/UniXNU-xueying/blob/f66e9ad21a877754d6b4add785aad53f1db3b2ba/uefi-overlay/Resources/Configs/xueying.toml)
-- `source`: [Pinned upstream WCN7850 Wi-Fi firmware manifest \(no binaries\).](https://github.com/semmmlee/UniXNU-xueying/blob/f66e9ad21a877754d6b4add785aad53f1db3b2ba/firmware/wcn7850/manifest.json)
-- `source`: [Pinned upstream QCA Bluetooth firmware manifest \(no binaries\).](https://github.com/semmmlee/UniXNU-xueying/blob/f66e9ad21a877754d6b4add785aad53f1db3b2ba/firmware/bluetooth/manifest.json)
+- `source`: [FD base/size updated to 0xA7100000/0x300000 matching dumped OEM uefiplat.cfg window.](https://github.com/semmmlee/UniXNU-xueying/blob/25c049a6c63202a4414f38234857586a3bbf7516/uefi-overlay/Resources/Configs/xueying.toml)
+- `source`: [Pinned upstream WCN7850 Wi-Fi firmware manifest \(no binaries\).](https://github.com/semmmlee/UniXNU-xueying/blob/25c049a6c63202a4414f38234857586a3bbf7516/firmware/wcn7850/manifest.json)
+- `source`: [Pinned upstream QCA Bluetooth firmware manifest \(no binaries\).](https://github.com/semmmlee/UniXNU-xueying/blob/25c049a6c63202a4414f38234857586a3bbf7516/firmware/bluetooth/manifest.json)
 
 ## CPU 与中断 {#cpu}
 
@@ -147,6 +147,7 @@ Format 2 UniXNU port for OnePlus Open \(CPH2551 / xueying, SM8550\) targeting ma
 
 - Verified in live CPH2551 DTB: /soc/qcom,cpufreq-hw matches SM8550 EPSS bases 0x17d91000, 0x17d92000, 0x17d93000 identically to sheng/aston.
 - Wave-1 \(de9b588\) ran slowly at low boot clock because CpuFreqProbe was not linked yet; Wave-2 enables cpufreq=4 plus ThermalProbe/ThermalLevel/BoardClock.
+- Wave 4.4 adds ThermalOpen.h foldable cooling ceilings \(CPU 1728/1440/1200/960 MHz, GPU L4..L1, 6 C hysteresis, stale-sensor tier 2 fail-safe\) and vsync=30 to curb the 95-98 C soak seen in Wave 4.3.
 
 ### 完成条件 {#cpu-completion}
 
@@ -162,7 +163,7 @@ Format 2 UniXNU port for OnePlus Open \(CPH2551 / xueying, SM8550\) targeting ma
 
 ### 证据 {#cpu-evidence}
 
-- `source`: [SM8550 EPSS governor, thermal monitoring, and BoardClock added to Wave-2 build.](https://github.com/semmmlee/UniXNU-xueying/blob/f66e9ad21a877754d6b4add785aad53f1db3b2ba/package/CpuFreqProbe.cpp)
+- `source`: [SM8550 EPSS governor, thermal monitoring, and BoardClock added to Wave-2 build.](https://github.com/semmmlee/UniXNU-xueying/blob/25c049a6c63202a4414f38234857586a3bbf7516/package/CpuFreqProbe.cpp)
 
 ## 内存与 DMA {#memory}
 
@@ -188,6 +189,7 @@ Format 2 UniXNU port for OnePlus Open \(CPH2551 / xueying, SM8550\) targeting ma
 
 - Live CPH2551 dump showed PIL Reserved = 0x8A800000+0x18280000, adspslpi tail at 0xA2A80000+0x00800000, mpss\_dsm at 0xD4D00000+0x03300000, hwfence-shmem at 0xE6440000+0x002DD000, trust\_ui\_vm/oem\_vm under 0xF3800000+0x0C000000, and llcc\_lpi at 0xFF800000+0x00600000.
 - Added package/AppsSmmuLock.h, SmmuBypass.h, ShengScm.&\#123;c,h&\#125;, QcomMdt.&\#123;c,h&\#125;, FatVolume.&\#123;c,h&\#125;, and MhiBoot.&\#123;c,h&\#125; for Wave-2 GPU/Wi-Fi/BT SMMU &amp; firmware loading.
+- The Open modem FAT16 BPB reports 81920 sectors while GPT provides 76800 4096-byte sectors. Bound the exact modem geometry to 19193 full data clusters. Keep the general FAT reader strict.
 
 ### 完成条件 {#memory-completion}
 
@@ -203,9 +205,9 @@ Format 2 UniXNU port for OnePlus Open \(CPH2551 / xueying, SM8550\) targeting ma
 
 ### 证据 {#memory-evidence}
 
-- `source`: [Silicon-verified CPH2551 memory map and carveouts reconciled against live DTB and uefiplat.cfg.](https://github.com/semmmlee/UniXNU-xueying/blob/f66e9ad21a877754d6b4add785aad53f1db3b2ba/docs/HARDWARE.md)
-- `source`: [RAII lock wrapper for shared SM8550 apps\_smmu context bank access.](https://github.com/semmmlee/UniXNU-xueying/blob/f66e9ad21a877754d6b4add785aad53f1db3b2ba/package/AppsSmmuLock.h)
-- `source`: [SM8550 SMMU bypass and helper headers staged for Wave-2 Wi-Fi/BT/GPU.](https://github.com/semmmlee/UniXNU-xueying/blob/f66e9ad21a877754d6b4add785aad53f1db3b2ba/package/SmmuBypass.h)
+- `source`: [Silicon-verified CPH2551 memory map and carveouts reconciled against live DTB and uefiplat.cfg.](https://github.com/semmmlee/UniXNU-xueying/blob/25c049a6c63202a4414f38234857586a3bbf7516/docs/HARDWARE.md)
+- `source`: [RAII lock wrapper for shared SM8550 apps\_smmu context bank access.](https://github.com/semmmlee/UniXNU-xueying/blob/25c049a6c63202a4414f38234857586a3bbf7516/package/AppsSmmuLock.h)
+- `source`: [SM8550 SMMU bypass and helper headers staged for Wave-2 Wi-Fi/BT/GPU.](https://github.com/semmmlee/UniXNU-xueying/blob/25c049a6c63202a4414f38234857586a3bbf7516/package/SmmuBypass.h)
 
 ## 存储与根卷 {#storage}
 
@@ -248,7 +250,7 @@ Format 2 UniXNU port for OnePlus Open \(CPH2551 / xueying, SM8550\) targeting ma
 
 ### 证据 {#storage-evidence}
 
-- `source`: [Verified sda15 unixnu LBAs \(84491008..123812607, 4096 B/sector\) recorded.](https://github.com/semmmlee/UniXNU-xueying/blob/f66e9ad21a877754d6b4add785aad53f1db3b2ba/board.toml)
+- `source`: [Verified sda15 unixnu LBAs \(84491008..123812607, 4096 B/sector\) recorded.](https://github.com/semmmlee/UniXNU-xueying/blob/25c049a6c63202a4414f38234857586a3bbf7516/board.toml)
 
 ## 显示 {#display}
 
@@ -276,6 +278,8 @@ Format 2 UniXNU port for OnePlus Open \(CPH2551 / xueying, SM8550\) targeting ma
 - Wave-3 \(0ea8f04\) proved lag came from fb-gpu=1 having no NGP\_METHOD\_WAIT\_SWAP client in NativeMetal, causing every 22.1 MiB frame to fall back to uncached CPU copy into 0xB8000000 \(143-285 ms/frame\).
 - Wave-3.1 enables SM8550 DPU zero-copy direct scanout \(dpu-scanout=2, sheng-dpu-scanout=2, fb-half=2, ca-triple-buffer=1, log-display=1\); xueying\_live.dtb confirms /soc/qcom,smmu\_sde\_unsec\_cb iommus = &lt;0x4b 0x1c00 0x2&gt;.
 - Ported the SM8550 DP hotplug, EDID, link training and external framebuffer path using FSA4480 at 0x42 on 0x988000. No PS5169 transactions or orientation GPIO 11.
+- The Open reported HPD and pin C but failed FSA4480 setup before AUX. Apply the live DT hub2 GPIO20/21 state, restore missing I2C timing only on a confirmed XO source, and record setup and transfer errors.
+- The HID build inputs include the volume button chord header. The scanout configuration is unchanged.
 
 ### 完成条件 {#display-completion}
 
@@ -291,8 +295,8 @@ Format 2 UniXNU port for OnePlus Open \(CPH2551 / xueying, SM8550\) targeting ma
 
 ### 证据 {#display-evidence}
 
-- `source`: [Wave-3.1 enables dpu-scanout=2, sheng-dpu-scanout=2, fb-half=2, ca-triple-buffer=1, and log-display=1.](https://github.com/semmmlee/UniXNU-xueying/blob/f66e9ad21a877754d6b4add785aad53f1db3b2ba/board.toml)
-- `source`: [Wave-3 probes native\_touch\_probe\(\), sheng\_buttons\_probe\(\), and native\_hid\_input\_probe\(\) verified on hardware.](https://github.com/semmmlee/UniXNU-xueying/blob/f66e9ad21a877754d6b4add785aad53f1db3b2ba/package/LegacyDisplayProbe.cpp)
+- `source`: [Wave-3.1 enables dpu-scanout=2, sheng-dpu-scanout=2, fb-half=2, ca-triple-buffer=1, and log-display=1.](https://github.com/semmmlee/UniXNU-xueying/blob/25c049a6c63202a4414f38234857586a3bbf7516/board.toml)
+- `source`: [Wave-3 probes native\_touch\_probe\(\), sheng\_buttons\_probe\(\), and native\_hid\_input\_probe\(\) verified on hardware.](https://github.com/semmmlee/UniXNU-xueying/blob/25c049a6c63202a4414f38234857586a3bbf7516/package/LegacyDisplayProbe.cpp)
 
 ## 输入 {#input}
 
@@ -320,6 +324,8 @@ Format 2 UniXNU port for OnePlus Open \(CPH2551 / xueying, SM8550\) targeting ma
 - Verified in live CPH2551 DTB: /soc/qcom,spmi@c42d000/qcom,pmk8550@0/pon\_hlos@1300/resin maps to linux,code 0x73 \(KEY\_VOLUMEUP\) and /soc/gpio\_keys/vol\_up \(PM8550 GPIO 6\) maps to linux,code 0x72 \(KEY\_VOLUMEDOWN\), so ButtonProbe defaults gVolumeSwap = 1.
 - Wave-3 hardware log \(0ea8f04, slot 270\): GT9966 and PMIC buttons both worked on hardware, but the level-low IRQ gate skipped 95.3% of falling-edge GPIO 25 pulses \(irq n=16682, reads=783, strokes stuck 133-166s\) and axes were rotated 90 deg CCW relative to landscape.
 - Wave-3.1 removes the level-low gate in TouchProbe.cpp \(waking cleanly on falling-edge IRQs with 16 ms down fallback\) and defaults gFlip = 5 \(90 deg CW: \(32767 - y, x\)\).
+- Wave 4.3 adds a volume chord on the pinned HID input work loop and seeds the macOS login window keyboard preference when absent. Verify both before relying on keyboard-free login.
+- Wave 4.4 upgrades the volume chord to a 4-phase OpenShortcut sequence \(Option+Command+F5 with 35/85/35 ms spacing\) and disables touchEnabled on the primary \!touchOnly NativeHidInput when touch-split=1 so AppleUserHIDEventDriver routes Report 1 keyboard shortcuts without createEventForDigitizerCollection drops.
 
 ### 完成条件 {#input-completion}
 
@@ -335,9 +341,9 @@ Format 2 UniXNU port for OnePlus Open \(CPH2551 / xueying, SM8550\) targeting ma
 
 ### 证据 {#input-evidence}
 
-- `source`: [Clean BSD-2-Clause-Patent Goodix Berlin SPI protocol core verified on hardware \(625 frames decoded in Wave-3\).](https://github.com/semmmlee/UniXNU-xueying/blob/f66e9ad21a877754d6b4add785aad53f1db3b2ba/package/GoodixGt9966.c)
-- `source`: [Wave-3.1 fixes falling-edge GPIO 25 pulse handling and sets default gFlip = 5 \(90 deg CW\).](https://github.com/semmmlee/UniXNU-xueying/blob/f66e9ad21a877754d6b4add785aad53f1db3b2ba/package/TouchProbe.cpp)
-- `source`: [PMK8550/PM8550 buttons verified on hardware \(volume HUD appeared in Wave-3\).](https://github.com/semmmlee/UniXNU-xueying/blob/f66e9ad21a877754d6b4add785aad53f1db3b2ba/package/ButtonProbe.cpp)
+- `source`: [Clean BSD-2-Clause-Patent Goodix Berlin SPI protocol core verified on hardware \(625 frames decoded in Wave-3\).](https://github.com/semmmlee/UniXNU-xueying/blob/25c049a6c63202a4414f38234857586a3bbf7516/package/GoodixGt9966.c)
+- `source`: [Wave-3.1 fixes falling-edge GPIO 25 pulse handling and sets default gFlip = 5 \(90 deg CW\).](https://github.com/semmmlee/UniXNU-xueying/blob/25c049a6c63202a4414f38234857586a3bbf7516/package/TouchProbe.cpp)
+- `source`: [PMK8550/PM8550 buttons verified on hardware \(volume HUD appeared in Wave-3\).](https://github.com/semmmlee/UniXNU-xueying/blob/25c049a6c63202a4414f38234857586a3bbf7516/package/ButtonProbe.cpp)
 
 ## GPU {#gpu}
 
@@ -378,8 +384,8 @@ Format 2 UniXNU port for OnePlus Open \(CPH2551 / xueying, SM8550\) targeting ma
 
 ### 证据 {#gpu-evidence}
 
-- `source`: [GMU/SQE/ZAP firmware embedding wired using scripts/data/xueying-gpu-inputs.json \(no binary in Git\).](https://github.com/semmmlee/UniXNU-xueying/blob/f66e9ad21a877754d6b4add785aad53f1db3b2ba/scripts/build-adreno740-kits.py)
-- `source`: [Adreno 740 GMU/SQE/ZAP/NativeMetal power &amp; bring-up probe added.](https://github.com/semmmlee/UniXNU-xueying/blob/f66e9ad21a877754d6b4add785aad53f1db3b2ba/package/GpuPowerProbe.cpp)
+- `source`: [GMU/SQE/ZAP firmware embedding wired using scripts/data/xueying-gpu-inputs.json \(no binary in Git\).](https://github.com/semmmlee/UniXNU-xueying/blob/25c049a6c63202a4414f38234857586a3bbf7516/scripts/build-adreno740-kits.py)
+- `source`: [Adreno 740 GMU/SQE/ZAP/NativeMetal power &amp; bring-up probe added.](https://github.com/semmmlee/UniXNU-xueying/blob/25c049a6c63202a4414f38234857586a3bbf7516/package/GpuPowerProbe.cpp)
 
 ## 网络 {#network}
 
@@ -405,6 +411,7 @@ Format 2 UniXNU port for OnePlus Open \(CPH2551 / xueying, SM8550\) targeting ma
 - Verified in live CPH2551 DTB: PCIe0 uses GPIO 94/95/96, iommu-map maps SID 0x1401 \(identical to NativeUfs.cpp:1048\), bt\_qca6490 uses WLAN\_EN GPIO 80, BT\_EN GPIO 81, SW\_CTRL GPIO 82.
 - Wave-2 hardware log \(28b5953\): Bluetooth 5.3 works fully \(state=2 error=0 phase=7, 5766 BLE scan reports\). Wi-Fi PCIe0 enumerated \(id=011317cb, ep=110717cb\) and stopped at \[wifi-mhi\] step=-11 only because sheng-wifi=5 was missing from board.toml.
 - Wave-3 adds sheng-wifi=5 to allocate the 64 MiB apps\_smmu DMA window for WCN7850.
+- The macOS userspace staging tool also packages a separate login keyboard helper with its own launchd job. It does not depend on Wi-Fi connectivity.
 
 ### 完成条件 {#network-completion}
 
@@ -420,8 +427,8 @@ Format 2 UniXNU port for OnePlus Open \(CPH2551 / xueying, SM8550\) targeting ma
 
 ### 证据 {#network-evidence}
 
-- `source`: [Added sheng-wifi=5 alongside wifi=5 after verifying PCIe0 iommu-map stream ID 0x1401 in xueying\_live.dtb.](https://github.com/semmmlee/UniXNU-xueying/blob/f66e9ad21a877754d6b4add785aad53f1db3b2ba/board.toml)
-- `source`: [QcaBluetooth hardware-verified on CPH2551 with 5766 BLE scan reports.](https://github.com/semmmlee/UniXNU-xueying/blob/f66e9ad21a877754d6b4add785aad53f1db3b2ba/package/BluetoothProbe.cpp)
+- `source`: [Added sheng-wifi=5 alongside wifi=5 after verifying PCIe0 iommu-map stream ID 0x1401 in xueying\_live.dtb.](https://github.com/semmmlee/UniXNU-xueying/blob/25c049a6c63202a4414f38234857586a3bbf7516/board.toml)
+- `source`: [QcaBluetooth hardware-verified on CPH2551 with 5766 BLE scan reports.](https://github.com/semmmlee/UniXNU-xueying/blob/25c049a6c63202a4414f38234857586a3bbf7516/package/BluetoothProbe.cpp)
 
 ## usb {#usb}
 
@@ -447,6 +454,9 @@ Format 2 UniXNU port for OnePlus Open \(CPH2551 / xueying, SM8550\) targeting ma
 - Verified in live CPH2551 DTB: /soc/qcom,spmi@c42d000/qcom,pm8550b@7/eusb2-repeater@fd00 uses qcom,param-override-seq &lt;0xe 0x51 0x6 0x53 0x3 0x54 0x6 0x57&gt;, and /soc/qcom,qupv3\_1\_geni\_se@ac0000/i2c@a80000/nq@28 is NXP NFC \(qcom,sn-nci\), not a PS5169 retimer.
 - Disabling superSpeedInit\(\) keeps bring-up safe on symmetric USB 2.0 High-Speed for HID mouse/keyboard without touching NFC I2C or Xiaomi GPIOs.
 - PMIC\_RTR\_ADSP\_APPS routes charger, UCSI and DP owners. USB\_OTG\_VBUS\_REGULATOR\_ENABLE requires a firmware event, a source-role USB partner and fresh dual-gauge data. A failed xHCI start no longer marks host applied.
+- Wave 4 USB role discovery and DP Alt Mode stalled before PMIC GLINK started. Split the two volatile UCSI diagnostic stores to match the successful Mac build.
+- Wave 4.1 reached ADSP stage 13 and xHCI on the Open. BC notified 0x50 while PMIC flags stayed at 0x61 and no peripheral enumerated. Wave 4.2 handles completion without a value echo, bounds AP retries and records the actual SET response for verification.
+- Wave 4.2 saw USB product IDs before manual unplug. Wave 4.3 separates provisional children, registered devices, interfaces and media without holding the role lock during IORegistry traversal.
 
 ### 完成条件 {#usb-completion}
 
@@ -462,8 +472,8 @@ Format 2 UniXNU port for OnePlus Open \(CPH2551 / xueying, SM8550\) targeting ma
 
 ### 证据 {#usb-evidence}
 
-- `source`: [PM8550B repeater tuning updated to match xueying\_live.dtb.](https://github.com/semmmlee/UniXNU-xueying/blob/f66e9ad21a877754d6b4add785aad53f1db3b2ba/drivers/QcomDwc3/QcomEusb2Phy.h)
-- `source`: [Removed Xiaomi PS5169 retimer \(NXP NFC conflict on i2c@a80000\) and forced safe USB 2.0 HS path.](https://github.com/semmmlee/UniXNU-xueying/blob/f66e9ad21a877754d6b4add785aad53f1db3b2ba/drivers/QcomDwc3/QcomDwc3.cpp)
+- `source`: [PM8550B repeater tuning updated to match xueying\_live.dtb.](https://github.com/semmmlee/UniXNU-xueying/blob/25c049a6c63202a4414f38234857586a3bbf7516/drivers/QcomDwc3/QcomEusb2Phy.h)
+- `source`: [Removed Xiaomi PS5169 retimer \(NXP NFC conflict on i2c@a80000\) and forced safe USB 2.0 HS path.](https://github.com/semmmlee/UniXNU-xueying/blob/25c049a6c63202a4414f38234857586a3bbf7516/drivers/QcomDwc3/QcomDwc3.cpp)
 
 ## 音频 {#audio}
 
@@ -487,6 +497,8 @@ Format 2 UniXNU port for OnePlus Open \(CPH2551 / xueying, SM8550\) targeting ma
 - ShengAudioAbi.h supplies declarations only. No audio output has been verified.
 - ADSP and GLINK use the Open reserved region. Wave4Battery reads TFA9873 revision words only. The host test covers four-slot Q31 packing with polarity inversion on 0x36.
 - The read-only amplifier probe shares Wave4Battery.cpp and depends on the complete IOKit platform provider type at compile time.
+- Wave 4 stopped at ADSP firmware open with EFTYPE. Use the modem-specific FAT reader for the signed ADSP/DTB pair. PAS authentication and the carveout limits are unchanged.
+- The ADSP reached the channel stage on Wave 4.1. The hub2 recovery in Wave 4.2 is specific to the DP switch and does not change amplifier programming.
 
 ### 完成条件 {#audio-completion}
 
@@ -526,6 +538,7 @@ Format 2 UniXNU port for OnePlus Open \(CPH2551 / xueying, SM8550\) targeting ma
 - Added ShengPowerPolicy.cpp defining sheng\_power\_mode and IOPMrootDomain PM settings for Wave-2 CpuFreq/GpuPower/WifiNet probes; suspend remains disabled.
 - Read ZY0602 registers at 0x55 on 0x880000 and 0x98c000. The macOS power source uses 69:31 weighting and registers after both gauges validate.
 - Wave4Battery includes IOPlatformExpert.h so the compiler can convert the platform provider to IOService for attach and detach.
+- The AP retry path keeps OTG dependent on a BC request, a safe gauge pair and UCSI source role. An ambiguous late enable response requires another disable transaction.
 
 ### 完成条件 {#power-completion}
 
@@ -541,7 +554,7 @@ Format 2 UniXNU port for OnePlus Open \(CPH2551 / xueying, SM8550\) targeting ma
 
 ### 证据 {#power-evidence}
 
-- `source`: [Provides sheng\_power\_mode and IOPMrootDomain PM settings controller for Wave-2 kernel link.](https://github.com/semmmlee/UniXNU-xueying/blob/f66e9ad21a877754d6b4add785aad53f1db3b2ba/package/ShengPowerPolicy.cpp)
+- `source`: [Provides sheng\_power\_mode and IOPMrootDomain PM settings controller for Wave-2 kernel link.](https://github.com/semmmlee/UniXNU-xueying/blob/25c049a6c63202a4414f38234857586a3bbf7516/package/ShengPowerPolicy.cpp)
 
 ## video {#video}
 
@@ -640,6 +653,7 @@ Format 2 UniXNU port for OnePlus Open \(CPH2551 / xueying, SM8550\) targeting ma
 - Wave-2 \(28b5953 + boot-init.img\) passed all arm64e PAC vtable checks and booted to the live macOS 27.3 desktop on hardware.
 - Wave-3 adds scripts/build-xueying-source-drivers.py, scripts/hid-device-26C5035r.json, and embeds ShengHidInput \(Goodix GT9966 + ButtonProbe + GeniSpi\) inside build-gop-legacy-display-27.py; check-package.py updated to verify all Wave-3 inputs.
 - The package source check includes ADSP, GENI, PMIC, UCSI, QMP and external display sources. The display archive checks the external PAC vtable against 26C5035r.
+- Wave 4.3 preflight checks ButtonChord.h and scripts/login-keyboard.c. Verify the signed helper and its launch daemon are included in the macOS addon along with the updated HID object.
 
 ### 完成条件 {#packaging-completion}
 
@@ -655,8 +669,8 @@ Format 2 UniXNU port for OnePlus Open \(CPH2551 / xueying, SM8550\) targeting ma
 
 ### 证据 {#packaging-evidence}
 
-- `source`: [Wave-3 builder adds HID/GT9966/buttons build and PAC vtable audit against hid-device-26C5035r.json.](https://github.com/semmmlee/UniXNU-xueying/blob/f66e9ad21a877754d6b4add785aad53f1db3b2ba/scripts/build-gop-legacy-display-27.py)
-- `source`: [Expanded preflight checks for Wave-3 input files, scripts, archive ordering, and &lt;= 1000B cmdline.](https://github.com/semmmlee/UniXNU-xueying/blob/f66e9ad21a877754d6b4add785aad53f1db3b2ba/scripts/check-package.py)
+- `source`: [Wave-3 builder adds HID/GT9966/buttons build and PAC vtable audit against hid-device-26C5035r.json.](https://github.com/semmmlee/UniXNU-xueying/blob/25c049a6c63202a4414f38234857586a3bbf7516/scripts/build-gop-legacy-display-27.py)
+- `source`: [Expanded preflight checks for Wave-3 input files, scripts, archive ordering, and &lt;= 1000B cmdline.](https://github.com/semmmlee/UniXNU-xueying/blob/25c049a6c63202a4414f38234857586a3bbf7516/scripts/check-package.py)
 
 ## 诊断 {#diagnostics}
 
@@ -680,6 +694,9 @@ Format 2 UniXNU port for OnePlus Open \(CPH2551 / xueying, SM8550\) targeting ma
 - BootLog and the associated diagnostics are sourced through the device package for the storage build.
 - Use single-line BootLog imports for the UniXNU weak defaults generator and omit Sheng-only control sysctls and PMU sampling without their providers. BootOptional.h supplies typed fallbacks for the static link, with unsupported GOP handoff.
 - USB logging is independent of battery publication. DP, PMIC and amplifier identity rows supplement raw battery and ADSP rows.
+- The host suite now checks the Open modem FAT16 root, read limits, and invalid cluster links with synthetic data.
+- Wave 4.2 reports PMIC SET completion and failure cause, plus DP switch probe, serial engine state and AUX progress.
+- The usb enum row latches progress for each new host session. Bits 0 through 4 mean device, vendor ID, registered, interface and media. Bit 5 indicates the traversal budget was exhausted.
 
 ### 完成条件 {#diagnostics-completion}
 
@@ -695,6 +712,6 @@ Format 2 UniXNU port for OnePlus Open \(CPH2551 / xueying, SM8550\) targeting ma
 
 ### 证据 {#diagnostics-evidence}
 
-- `source`: [OnePlus Open hardware dossier and SM8550 diff table written.](https://github.com/semmmlee/UniXNU-xueying/blob/f66e9ad21a877754d6b4add785aad53f1db3b2ba/docs/HARDWARE.md)
+- `source`: [OnePlus Open hardware dossier and SM8550 diff table written.](https://github.com/semmmlee/UniXNU-xueying/blob/25c049a6c63202a4414f38234857586a3bbf7516/docs/HARDWARE.md)
 
 </div>
