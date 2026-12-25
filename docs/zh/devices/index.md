@@ -205,11 +205,12 @@
 | [Lenovo Xiaoxin Pad Pro 12.7 \(2023\) / TB371FC](/zh/devices/models/tb371fc) | tb371fc | SM8250 | 1 |
 | [Lenovo TB375FC \(MT6897 / MT8792\)](/zh/devices/models/tb375fc) | tb375fc | MT6897, mt6897 | 2 |
 | [Lenovo Xiaoxin Pad Pro GT \(TB710FU\)](/zh/devices/models/tb710fu) | tb710fu | SM8650, SM8650Q-AB | 3 |
+| [Lenovo Legion Y700 \(TB-9707F\), SM8250-AB, 8.8in 2560x1600 LCD](/zh/devices/models/tb9707f) | tb9707f | SM8250 | 1 |
 | [Xiaomi 12S Ultra \(thor\): UniXNU UEFI bring-up](/zh/devices/models/thor) | thor | SM8475 | 1 |
 | [小米 10S](/zh/devices/models/thyme) | thyme | SM8250 | 2 |
 | [Motorola moto s30 pro](/zh/devices/models/tundra) | tundra | SM8350 | 1 |
 | [一加 Ace 2 / 11R](/zh/devices/models/udon) | udon | SM8475 | 1 |
-| [小米平板 7 / POCO Pad X1](/zh/devices/models/uke) | uke | SM7675 | 7 |
+| [小米平板 7 / POCO Pad X1](/zh/devices/models/uke) | uke | SM7675, SM8635 | 8 |
 | [小米 10](/zh/devices/models/umi) | umi | SM8250 | 5 |
 | [Xiaomi 12S Pro \(unicorn, SM8475\): UniXNU UEFI bring-up](/zh/devices/models/unicorn) | unicorn | SM8475 | 2 |
 | [Unisoc 设备](/zh/devices/models/unisoc) | unisoc | Unisoc | 1 |

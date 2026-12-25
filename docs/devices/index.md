@@ -205,11 +205,12 @@ Follow [Build and boot](/building), [porting steps](/porting/steps) and [log cap
 | [Lenovo Xiaoxin Pad Pro 12.7 \(2023\) / TB371FC](/devices/models/tb371fc) | tb371fc | SM8250 | 1 |
 | [Lenovo TB375FC \(MT6897 / MT8792\)](/devices/models/tb375fc) | tb375fc | MT6897, mt6897 | 2 |
 | [Lenovo Xiaoxin Pad Pro GT \(TB710FU\)](/devices/models/tb710fu) | tb710fu | SM8650, SM8650Q-AB | 3 |
+| [Lenovo Legion Y700 \(TB-9707F\), SM8250-AB, 8.8in 2560x1600 LCD](/devices/models/tb9707f) | tb9707f | SM8250 | 1 |
 | [Xiaomi 12S Ultra \(thor\): UniXNU UEFI bring-up](/devices/models/thor) | thor | SM8475 | 1 |
 | [Xiaomi Mi 10S](/devices/models/thyme) | thyme | SM8250 | 2 |
 | [Motorola moto s30 pro](/devices/models/tundra) | tundra | SM8350 | 1 |
 | [OnePlus Ace 2 / 11R](/devices/models/udon) | udon | SM8475 | 1 |
-| [Xiaomi Pad 7 / POCO Pad X1](/devices/models/uke) | uke | SM7675 | 7 |
+| [Xiaomi Pad 7 / POCO Pad X1](/devices/models/uke) | uke | SM7675, SM8635 | 8 |
 | [Xiaomi Mi 10](/devices/models/umi) | umi | SM8250 | 5 |
 | [Xiaomi 12S Pro \(unicorn, SM8475\): UniXNU UEFI bring-up](/devices/models/unicorn) | unicorn | SM8475 | 2 |
 | [Unisoc devices](/devices/models/unisoc) | unisoc | Unisoc | 1 |

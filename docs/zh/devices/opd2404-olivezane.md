@@ -4,9 +4,9 @@
 
 <div v-pre>
 
-OnePlus Pad Pro OPD2404 with Android 17 firmware 17.0.0.101\(CN01\), macOS only. The port of breezeczz \(83d6ea5, v519\) runs macOS 27.3 \(26C62\) from the stock userdata partition; the partition table is unchanged. Desktop, touch, magnetic keyboard, Wi-Fi, Bluetooth, sound, cameras, web video, charging and standby work on the tablet.
+OnePlus Pad Pro OPD2404 with Android 17 firmware 17.0.0.101\(CN01\), macOS only. The port of breezeczz \(83d6ea5, v519\) runs macOS 27.3.1 \(26C91\) from the stock userdata partition; the partition table is unchanged. Desktop, touch, magnetic keyboard, Wi-Fi, Bluetooth, sound, cameras, web video, charging and standby work on the tablet.
 
-源记录: [porting.toml](https://github.com/olivezane/UniXNU-caihong/blob/83a668013ae7aa476dbc0172d852ef2873149fa7/porting.toml), `83a668013ae7aa476dbc0172d852ef2873149fa7`.
+源记录: [porting.toml](https://github.com/olivezane/UniXNU-caihong/blob/46d390f6d54c618c5bd670820618e4372927970f/porting.toml), `46d390f6d54c618c5bd670820618e4372927970f`.
 
 本页按设备记录自动生成。
 
@@ -40,7 +40,7 @@ OnePlus Pad Pro OPD2404 with Android 17 firmware 17.0.0.101\(CN01\), macOS only.
 ### 硬件与依赖 {#configuration-inputs}
 
 - UniXNU 429d337ca53c8f88759710c4daf35bd6ff502f5f, UniXNU-sheng cf36bb5d5086fda3b2e82a2c1682475118b3e7b0, UniXNU-sm8550-common 23b2049fcd9e30356161def84231334fb55ecca9, XNU ac9718fb1af618d5ce8678d0dc6e8a58f252216f.
-- macOS 27.3 build 26C62; image hashes in board.toml \[root\].
+- macOS 27.3.1 build 26C91; image hashes in board.toml \[root\].
 
 ### 配置 {#configuration-configuration}
 
@@ -56,6 +56,7 @@ OnePlus Pad Pro OPD2404 with Android 17 firmware 17.0.0.101\(CN01\), macOS only.
 
 - Newer UniXNU revisions do not accept the edits of this port, so its own clone sources/UniXNU stays pinned.
 - The arguments -v and vc-text=1 slowed the start of this tablet to minutes and are left out.
+- The kernelcaches of 26C62 and 26C91 are the same except for the UUID and the property lists, so the interface tables carry over.
 
 ### 完成条件 {#configuration-completion}
 
@@ -71,8 +72,10 @@ OnePlus Pad Pro OPD2404 with Android 17 firmware 17.0.0.101\(CN01\), macOS only.
 
 ### 证据 {#configuration-evidence}
 
-- `device`: [Image 20261224-2315-photo-volume starts macOS 27.3 to the desktop from internal storage.](https://github.com/olivezane/UniXNU-caihong/blob/83a668013ae7aa476dbc0172d852ef2873149fa7/HANDOFF.md)
+- `device`: [Image 20261224-2315-photo-volume starts macOS 27.3 to the desktop from internal storage.](https://github.com/olivezane/UniXNU-caihong/blob/46d390f6d54c618c5bd670820618e4372927970f/HANDOFF.md)
   Command: <code>bash scripts/build_first_boot.sh --kernel</code>. Revision: `4d6e4d2cdc2f8de28f39a1e01f0ea4624ab928ab`.
+- `device`: [macOS 27.3.1 \(26C91\) starts to the desktop from internal storage.](https://github.com/olivezane/UniXNU-caihong/blob/46d390f6d54c618c5bd670820618e4372927970f/HANDOFF.md)
+  Command: <code>sw_vers</code>. Revision: `bb70612f75c80d330ccdaf80345012223b33e00a`.
 
 ## 固件与启动 {#firmware}
 
@@ -115,7 +118,7 @@ OnePlus Pad Pro OPD2404 with Android 17 firmware 17.0.0.101\(CN01\), macOS only.
 
 ### 证据 {#firmware-evidence}
 
-- `device`: [The tablet answers over the network 36 s after the start from internal storage.](https://github.com/olivezane/UniXNU-caihong/blob/83a668013ae7aa476dbc0172d852ef2873149fa7/HANDOFF.md)
+- `device`: [The tablet answers over the network 36 s after the start from internal storage.](https://github.com/olivezane/UniXNU-caihong/blob/46d390f6d54c618c5bd670820618e4372927970f/HANDOFF.md)
   Command: <code>fastboot boot out/first-boot/carrier/boot.img</code>. Revision: `4d6e4d2cdc2f8de28f39a1e01f0ea4624ab928ab`.
 
 ## CPU 与中断 {#cpu}
@@ -155,7 +158,7 @@ OnePlus Pad Pro OPD2404 with Android 17 firmware 17.0.0.101\(CN01\), macOS only.
 
 ### 证据 {#cpu-evidence}
 
-- `device`: [Six alternating measurements with and without core power-off, no errors.](https://github.com/olivezane/UniXNU-caihong/blob/83a668013ae7aa476dbc0172d852ef2873149fa7/HANDOFF.md)
+- `device`: [Six alternating measurements with and without core power-off, no errors.](https://github.com/olivezane/UniXNU-caihong/blob/46d390f6d54c618c5bd670820618e4372927970f/HANDOFF.md)
   Command: <code>scripts/tablet_power.sh</code>. Revision: `70f9c181d5d245d3822745596249a4b91bccb63c`.
 
 ## 内存与 DMA {#memory}
@@ -192,7 +195,7 @@ OnePlus Pad Pro OPD2404 with Android 17 firmware 17.0.0.101\(CN01\), macOS only.
 
 ### 证据 {#memory-evidence}
 
-- `device`: [16 KiB pages \(hw.pagesize 16384\), display checks with no decompression error.](https://github.com/olivezane/UniXNU-caihong/blob/83a668013ae7aa476dbc0172d852ef2873149fa7/HANDOFF.md)
+- `device`: [16 KiB pages \(hw.pagesize 16384\), display checks with no decompression error.](https://github.com/olivezane/UniXNU-caihong/blob/46d390f6d54c618c5bd670820618e4372927970f/HANDOFF.md)
   Command: <code>sysctl hw.opd2404_dpu_regs</code>. Revision: `5849ab4a67f30f9008e48f82b6421da3487cf42b`.
 
 ## 存储与根卷 {#storage}
@@ -220,6 +223,7 @@ OnePlus Pad Pro OPD2404 with Android 17 firmware 17.0.0.101\(CN01\), macOS only.
 
 - The data image is made at 32 GiB. Growing it in the running system to 472261935104 bytes worked, and 26 GiB written before a restart read back identical after it.
 - The encryption engine passes its self-test \(4096 of 4096 bytes\), but macOS does not use it for data \(opd2404-ufs-ice-advertise is 0\).
+- A sparse image without the data range updates macOS and leaves the data on the tablet alone.
 
 ### 完成条件 {#storage-completion}
 
@@ -235,10 +239,12 @@ OnePlus Pad Pro OPD2404 with Android 17 firmware 17.0.0.101\(CN01\), macOS only.
 
 ### 证据 {#storage-evidence}
 
-- `device`: [Files written before the restart match after it; storage errors 0.](https://github.com/olivezane/UniXNU-caihong/blob/83a668013ae7aa476dbc0172d852ef2873149fa7/HANDOFF.md)
+- `device`: [Files written before the restart match after it; storage errors 0.](https://github.com/olivezane/UniXNU-caihong/blob/46d390f6d54c618c5bd670820618e4372927970f/HANDOFF.md)
   Command: <code>shasum -a 256 -c before.sha</code>. Revision: `fbd0226ff0468979ed6d16dc378c9b4500aeea54`.
-- `device`: [About 245000 requests in four queues, all completed, errors 0.](https://github.com/olivezane/UniXNU-caihong/blob/83a668013ae7aa476dbc0172d852ef2873149fa7/HANDOFF.md)
+- `device`: [About 245000 requests in four queues, all completed, errors 0.](https://github.com/olivezane/UniXNU-caihong/blob/46d390f6d54c618c5bd670820618e4372927970f/HANDOFF.md)
   Command: <code>sysctl hw.opd2404_ufs_stats</code>. Revision: `70f9c181d5d245d3822745596249a4b91bccb63c`.
+- `device`: [Boot volume and macOS replaced in 387 s, data kept, 0 storage errors afterwards.](https://github.com/olivezane/UniXNU-caihong/blob/46d390f6d54c618c5bd670820618e4372927970f/HANDOFF.md)
+  Command: <code>fastboot flash userdata userdata-system.img</code>. Revision: `bb70612f75c80d330ccdaf80345012223b33e00a`.
 
 ## 显示 {#display}
 
@@ -278,12 +284,14 @@ OnePlus Pad Pro OPD2404 with Android 17 firmware 17.0.0.101\(CN01\), macOS only.
 
 ### 证据 {#display-evidence}
 
-- `device`: [Cause of the black second: panel lit after about 0.25 s, 2 frames in the first 8 s.](https://github.com/olivezane/UniXNU-caihong/blob/83a668013ae7aa476dbc0172d852ef2873149fa7/HANDOFF.md)
+- `device`: [Cause of the black second: panel lit after about 0.25 s, 2 frames in the first 8 s.](https://github.com/olivezane/UniXNU-caihong/blob/46d390f6d54c618c5bd670820618e4372927970f/HANDOFF.md)
   Command: <code>perl /tmp/screen_on_log.pl 3000</code>. Revision: `5849ab4a67f30f9008e48f82b6421da3487cf42b`.
-- `device`: [The owner turned the screen off and on with the power key and confirmed the picture as normal.](https://github.com/olivezane/UniXNU-caihong/blob/83a668013ae7aa476dbc0172d852ef2873149fa7/HANDOFF.md)
+- `device`: [The owner turned the screen off and on with the power key and confirmed the picture as normal.](https://github.com/olivezane/UniXNU-caihong/blob/46d390f6d54c618c5bd670820618e4372927970f/HANDOFF.md)
   Command: <code>fastboot boot out/first-boot/ram-boot.img</code>. Revision: `434a43fc93bf5cb5300275ece765b3d42b599cdf`.
-- `device`: [The owner sees a clean desktop and web video.](https://github.com/olivezane/UniXNU-caihong/blob/83a668013ae7aa476dbc0172d852ef2873149fa7/HANDOFF.md)
+- `device`: [The owner sees a clean desktop and web video.](https://github.com/olivezane/UniXNU-caihong/blob/46d390f6d54c618c5bd670820618e4372927970f/HANDOFF.md)
   Command: <code>sysctl hw.opd2404_dpu_regs</code>. Revision: `4d6e4d2cdc2f8de28f39a1e01f0ea4624ab928ab`.
+- `device`: [The desktop is shown on macOS 26C91, confirmed by the owner.](https://github.com/olivezane/UniXNU-caihong/blob/46d390f6d54c618c5bd670820618e4372927970f/HANDOFF.md)
+  Command: <code>pgrep -lx WindowServer</code>. Revision: `bb70612f75c80d330ccdaf80345012223b33e00a`.
 
 ## 输入 {#input}
 
@@ -323,7 +331,7 @@ OnePlus Pad Pro OPD2404 with Android 17 firmware 17.0.0.101\(CN01\), macOS only.
 
 ### 证据 {#input-evidence}
 
-- `device`: [905 trackpad touches, 4 clicks, errors 0; the owner confirmed typing.](https://github.com/olivezane/UniXNU-caihong/blob/83a668013ae7aa476dbc0172d852ef2873149fa7/HANDOFF.md)
+- `device`: [905 trackpad touches, 4 clicks, errors 0; the owner confirmed typing.](https://github.com/olivezane/UniXNU-caihong/blob/46d390f6d54c618c5bd670820618e4372927970f/HANDOFF.md)
   Command: <code>sysctl hw.opd2404_input_status</code>. Revision: `7da643ae3f1233e759a209c04398b87888d1c918`.
 
 ## keystore-state {#keystore-state}
@@ -362,7 +370,7 @@ OnePlus Pad Pro OPD2404 with Android 17 firmware 17.0.0.101\(CN01\), macOS only.
 
 ### 证据 {#keystore-state-evidence}
 
-- `device`: [The service answers, no keychain errors after the first minute, the owner sees widgets with content.](https://github.com/olivezane/UniXNU-caihong/blob/83a668013ae7aa476dbc0172d852ef2873149fa7/HANDOFF.md)
+- `device`: [The service answers, no keychain errors after the first minute, the owner sees widgets with content.](https://github.com/olivezane/UniXNU-caihong/blob/46d390f6d54c618c5bd670820618e4372927970f/HANDOFF.md)
   Command: <code>sysctl hw.opd2404_aks_status</code>. Revision: `edc484dfbf5fee7cb509e3a218898b719c80c2bd`.
 
 ## GPU {#gpu}
@@ -405,10 +413,12 @@ OnePlus Pad Pro OPD2404 with Android 17 firmware 17.0.0.101\(CN01\), macOS only.
 
 ### 证据 {#gpu-evidence}
 
-- `device`: [3023 checks, 0 wrong.](https://github.com/olivezane/UniXNU-caihong/blob/83a668013ae7aa476dbc0172d852ef2873149fa7/HANDOFF.md)
+- `device`: [3023 checks, 0 wrong.](https://github.com/olivezane/UniXNU-caihong/blob/46d390f6d54c618c5bd670820618e4372927970f/HANDOFF.md)
   Command: <code>scripts/tablet_heap_check.sh 150 A=1</code>. Revision: `4d6e4d2cdc2f8de28f39a1e01f0ea4624ab928ab`.
-- `device`: [0 of 1382 pictures incomplete; before the patch 2016 of 2016.](https://github.com/olivezane/UniXNU-caihong/blob/83a668013ae7aa476dbc0172d852ef2873149fa7/HANDOFF.md)
+- `device`: [0 of 1382 pictures incomplete; before the patch 2016 of 2016.](https://github.com/olivezane/UniXNU-caihong/blob/46d390f6d54c618c5bd670820618e4372927970f/HANDOFF.md)
   Command: <code>scripts/tablet_surface_check.sh</code>. Revision: `4d6e4d2cdc2f8de28f39a1e01f0ea4624ab928ab`.
+- `device`: [On macOS 26C91: 2985 pictures read after scheduled or completed, 0 incomplete; 150 submissions, 0 errors.](https://github.com/olivezane/UniXNU-caihong/blob/46d390f6d54c618c5bd670820618e4372927970f/HANDOFF.md)
+  Command: <code>scripts/tablet_surface_check.sh; scripts/tablet_heap_check.sh 150</code>. Revision: `bb70612f75c80d330ccdaf80345012223b33e00a`.
 
 ## 网络 {#network}
 
@@ -447,7 +457,7 @@ OnePlus Pad Pro OPD2404 with Android 17 firmware 17.0.0.101\(CN01\), macOS only.
 
 ### 证据 {#network-evidence}
 
-- `device`: [Wi-Fi connects by itself after the start and after a standby of 415 s.](https://github.com/olivezane/UniXNU-caihong/blob/83a668013ae7aa476dbc0172d852ef2873149fa7/HANDOFF.md)
+- `device`: [Wi-Fi connects by itself after the start and after a standby of 415 s.](https://github.com/olivezane/UniXNU-caihong/blob/46d390f6d54c618c5bd670820618e4372927970f/HANDOFF.md)
   Command: <code>scripts/tablet_ssh.sh uptime</code>. Revision: `4d6e4d2cdc2f8de28f39a1e01f0ea4624ab928ab`.
 
 ## cellular {#cellular}
@@ -522,9 +532,9 @@ OnePlus Pad Pro OPD2404 with Android 17 firmware 17.0.0.101\(CN01\), macOS only.
 
 ### 证据 {#audio-evidence}
 
-- `device`: [1 gap in 8 s instead of 326.](https://github.com/olivezane/UniXNU-caihong/blob/83a668013ae7aa476dbc0172d852ef2873149fa7/HANDOFF.md)
+- `device`: [1 gap in 8 s instead of 326.](https://github.com/olivezane/UniXNU-caihong/blob/46d390f6d54c618c5bd670820618e4372927970f/HANDOFF.md)
   Command: <code>scripts/tablet_camera_mic.sh out/logs/camera-mic</code>. Revision: `7da643ae3f1233e759a209c04398b87888d1c918`.
-- `host`: [The limiter never exceeds full scale.](https://github.com/olivezane/UniXNU-caihong/blob/83a668013ae7aa476dbc0172d852ef2873149fa7/tests/pad_audio_loudness.c)
+- `host`: [The limiter never exceeds full scale.](https://github.com/olivezane/UniXNU-caihong/blob/46d390f6d54c618c5bd670820618e4372927970f/tests/pad_audio_loudness.c)
   Command: <code>clang -O2 -fsanitize=address,undefined -I drivers/PadAudioHal tests/pad_audio_loudness.c -lm</code>. Revision: `4d6e4d2cdc2f8de28f39a1e01f0ea4624ab928ab`.
 
 ## 电源 {#power}
@@ -566,10 +576,12 @@ OnePlus Pad Pro OPD2404 with Android 17 firmware 17.0.0.101\(CN01\), macOS only.
 
 ### 证据 {#power-evidence}
 
-- `device`: [Asleep 2 min 15 s after the cover was closed, 415 s of standby at about 0.6 W, awake in the second the cover was opened.](https://github.com/olivezane/UniXNU-caihong/blob/83a668013ae7aa476dbc0172d852ef2873149fa7/HANDOFF.md)
+- `device`: [Asleep 2 min 15 s after the cover was closed, 415 s of standby at about 0.6 W, awake in the second the cover was opened.](https://github.com/olivezane/UniXNU-caihong/blob/46d390f6d54c618c5bd670820618e4372927970f/HANDOFF.md)
   Command: <code>scripts/tablet/standby_log.sh 3600</code>. Revision: `4d6e4d2cdc2f8de28f39a1e01f0ea4624ab928ab`.
-- `host`: [All cases right with an imitated battery.](https://github.com/olivezane/UniXNU-caihong/blob/83a668013ae7aa476dbc0172d852ef2873149fa7/tests/power_guard.sh)
+- `host`: [All cases right with an imitated battery.](https://github.com/olivezane/UniXNU-caihong/blob/46d390f6d54c618c5bd670820618e4372927970f/tests/power_guard.sh)
   Command: <code>bash tests/power_guard.sh</code>. Revision: `5849ab4a67f30f9008e48f82b6421da3487cf42b`.
+- `device`: [macOS 26C91 stays up with the watchdog and power drivers of this build; standby was not repeated on it.](https://github.com/olivezane/UniXNU-caihong/blob/46d390f6d54c618c5bd670820618e4372927970f/HANDOFF.md)
+  Command: <code>uptime</code>. Revision: `bb70612f75c80d330ccdaf80345012223b33e00a`.
 
 ## video {#video}
 
@@ -607,7 +619,7 @@ OnePlus Pad Pro OPD2404 with Android 17 firmware 17.0.0.101\(CN01\), macOS only.
 
 ### 证据 {#video-evidence}
 
-- `device`: [The owner watches web video in Safari; decoder errors 0.](https://github.com/olivezane/UniXNU-caihong/blob/83a668013ae7aa476dbc0172d852ef2873149fa7/HANDOFF.md)
+- `device`: [The owner watches web video in Safari; decoder errors 0.](https://github.com/olivezane/UniXNU-caihong/blob/46d390f6d54c618c5bd670820618e4372927970f/HANDOFF.md)
   Command: <code>sysctl hw.opd2404_iris33_status</code>. Revision: `edc484dfbf5fee7cb509e3a218898b719c80c2bd`.
 
 ## camera {#camera}
@@ -644,8 +656,10 @@ OnePlus Pad Pro OPD2404 with Android 17 firmware 17.0.0.101\(CN01\), macOS only.
 
 ### 证据 {#camera-evidence}
 
-- `device`: [Pictures of both cameras without the green cast, 16 frames/s at about 6 lux.](https://github.com/olivezane/UniXNU-caihong/blob/83a668013ae7aa476dbc0172d852ef2873149fa7/HANDOFF.md)
+- `device`: [Pictures of both cameras without the green cast, 16 frames/s at about 6 lux.](https://github.com/olivezane/UniXNU-caihong/blob/46d390f6d54c618c5bd670820618e4372927970f/HANDOFF.md)
   Command: <code>scripts/tablet_camera_mic.sh out/logs/camera-mic</code>. Revision: `7da643ae3f1233e759a209c04398b87888d1c918`.
+- `device`: [macOS 26C91 lists 2 cameras; no picture was taken on it yet.](https://github.com/olivezane/UniXNU-caihong/blob/46d390f6d54c618c5bd670820618e4372927970f/HANDOFF.md)
+  Command: <code>system_profiler SPCameraDataType</code>. Revision: `bb70612f75c80d330ccdaf80345012223b33e00a`.
 
 ## usb {#usb}
 
@@ -681,7 +695,7 @@ OnePlus Pad Pro OPD2404 with Android 17 firmware 17.0.0.101\(CN01\), macOS only.
 
 ### 证据 {#usb-evidence}
 
-- `device`: [The owner used a USB drive and charged the tablet after it.](https://github.com/olivezane/UniXNU-caihong/blob/83a668013ae7aa476dbc0172d852ef2873149fa7/HANDOFF.md)
+- `device`: [The owner used a USB drive and charged the tablet after it.](https://github.com/olivezane/UniXNU-caihong/blob/46d390f6d54c618c5bd670820618e4372927970f/HANDOFF.md)
   Command: <code>sysctl hw.opd2404_usb_otg</code>. Revision: `7da643ae3f1233e759a209c04398b87888d1c918`.
 
 ## 镜像组装 {#packaging}
@@ -692,7 +706,7 @@ OnePlus Pad Pro OPD2404 with Android 17 firmware 17.0.0.101\(CN01\), macOS only.
 
 ### 硬件与依赖 {#packaging-inputs}
 
-- macOS 26C62 images, the add-ons of the other areas and an owner trust bundle.
+- macOS 26C91 images, the add-ons of the other areas and an owner trust bundle.
 
 ### 配置 {#packaging-configuration}
 
@@ -705,6 +719,7 @@ OnePlus Pad Pro OPD2404 with Android 17 firmware 17.0.0.101\(CN01\), macOS only.
 ### 开发经验 {#packaging-findings}
 
 - ram-boot.img and userdata-boot.img come from the same boot volume, so an image tried from memory is the one that is flashed later.
+- The trust lists must come from the macOS build that is installed; the boot volume starts only the system it was signed for.
 
 ### 完成条件 {#packaging-completion}
 
@@ -720,8 +735,10 @@ OnePlus Pad Pro OPD2404 with Android 17 firmware 17.0.0.101\(CN01\), macOS only.
 
 ### 证据 {#packaging-evidence}
 
-- `device`: [Update installed, data kept.](https://github.com/olivezane/UniXNU-caihong/blob/83a668013ae7aa476dbc0172d852ef2873149fa7/HANDOFF.md)
+- `device`: [Update installed, data kept.](https://github.com/olivezane/UniXNU-caihong/blob/46d390f6d54c618c5bd670820618e4372927970f/HANDOFF.md)
   Command: <code>fastboot flash userdata out/first-boot/userdata-boot.img</code>. Revision: `4d6e4d2cdc2f8de28f39a1e01f0ea4624ab928ab`.
+- `device`: [macOS 26C91 installed over 26C62, data kept.](https://github.com/olivezane/UniXNU-caihong/blob/46d390f6d54c618c5bd670820618e4372927970f/HANDOFF.md)
+  Command: <code>fastboot flash userdata userdata-system.img</code>. Revision: `bb70612f75c80d330ccdaf80345012223b33e00a`.
 
 ## 诊断 {#diagnostics}
 
@@ -758,7 +775,7 @@ OnePlus Pad Pro OPD2404 with Android 17 firmware 17.0.0.101\(CN01\), macOS only.
 
 ### 证据 {#diagnostics-evidence}
 
-- `device`: [Boot records read over USB in about 8 s.](https://github.com/olivezane/UniXNU-caihong/blob/83a668013ae7aa476dbc0172d852ef2873149fa7/HANDOFF.md)
+- `device`: [Boot records read over USB in about 8 s.](https://github.com/olivezane/UniXNU-caihong/blob/46d390f6d54c618c5bd670820618e4372927970f/HANDOFF.md)
   Command: <code>python3 scripts/pad_reader.py trace out/logs/trace</code>. Revision: `082e65d975a6387cb7d2bff60e9dbf963b30a6da`.
 
 </div>
