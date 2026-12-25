@@ -6,7 +6,7 @@
 
 Xiaomi Pad 6 Pro \(liuqin\) running native 2.8K iPadOS 18.7.10 \(22H374 / Darwin 24\) on SM8475: UEFI, 8-core SMP, UFS/APFS, Adreno 730 GPU, NT36532 touch, KTZ8866 backlight, 2.8K native keyboard, ADSP battery, USB-CDC + panic flush, and QCA6490 Wi-Fi are device-verified; audio \(CS35L41\) and Bluetooth remain pending
 
-Source record: [porting.toml](https://github.com/document97/UniXNU-liuqin/blob/78033bbebb7c70be3564d34d57a22f61925890c5/porting.toml), `78033bbebb7c70be3564d34d57a22f61925890c5`.
+Source record: [porting.toml](https://github.com/document97/UniXNU-liuqin/blob/74111f89ce037fc93852a39630570f60e922caad/porting.toml), `74111f89ce037fc93852a39630570f60e922caad`.
 
 This page is generated from the device record.
 
@@ -69,7 +69,7 @@ Components: `PongPlatform24`.
 
 ### Evidence {#configuration-evidence}
 
-- `source`: [Board data file read by scripts/make-pong-adt-ipados18.py --board liuqin.](https://github.com/document97/UniXNU-liuqin/blob/78033bbebb7c70be3564d34d57a22f61925890c5/configs/liuqin-board.json)
+- `source`: [Board data file read by scripts/make-pong-adt-ipados18.py --board liuqin.](https://github.com/document97/UniXNU-liuqin/blob/74111f89ce037fc93852a39630570f60e922caad/configs/liuqin-board.json)
 - `device`: [Booted liuqin-xnu-initial.img via RAM-only fastboot boot to native 1800x2880 iPadOS 18.7.10 SpringBoard with 8-core SMP, GPU, touch, backlight, 2.8K keyboard, USB-CDC console and Wi-Fi.](https://github.com/document97/UniXNU-liuqin/actions/runs/47274391177)
   Command: <code>fastboot boot liuqin-xnu-initial.img</code>. Revision: `2caeaee1b738864218f6b8a0be17af7e88061773`.
 
@@ -111,7 +111,7 @@ Components: `PongPlatform24`.
 
 ### Evidence {#firmware-evidence}
 
-- `source`: [Documents the PONGFAT1 CRC32 layout and verification workflow.](https://github.com/document97/UniXNU-liuqin/blob/78033bbebb7c70be3564d34d57a22f61925890c5/docs/pongfat-crc.zh.md)
+- `source`: [Documents the PONGFAT1 CRC32 layout and verification workflow.](https://github.com/document97/UniXNU-liuqin/blob/74111f89ce037fc93852a39630570f60e922caad/docs/pongfat-crc.zh.md)
 - `device`: [UEFI + DarwinBoot handed off to XNU 11417.140.69 on liuqin hardware via fastboot boot.](https://github.com/document97/UniXNU-liuqin/actions/runs/47274391177)
   Command: <code>fastboot boot liuqin-xnu-initial.img</code>. Revision: `2caeaee1b738864218f6b8a0be17af7e88061773`.
 
@@ -153,7 +153,7 @@ Components: `PongPlatform24`.
 
 ### Evidence {#memory-evidence}
 
-- `source`: [Generates 5 DRAM banks, 99 reserved entries, and 12 allocatable ranges.](https://github.com/document97/UniXNU-liuqin/blob/78033bbebb7c70be3564d34d57a22f61925890c5/scripts/gen-liuqin-memory.py)
+- `source`: [Generates 5 DRAM banks, 99 reserved entries, and 12 allocatable ranges.](https://github.com/document97/UniXNU-liuqin/blob/74111f89ce037fc93852a39630570f60e922caad/scripts/gen-liuqin-memory.py)
 - `device`: [Device ran iPadOS 18.7.10 SpringBoard, Safari/WebKit, GPU and 64 MiB Wi-Fi SMMU DMA arena cleanly with zero memory faults.](https://github.com/document97/UniXNU-liuqin/actions/runs/47274391177)
   Command: <code>fastboot boot liuqin-xnu-initial.img</code>. Revision: `2caeaee1b738864218f6b8a0be17af7e88061773`.
 
@@ -198,7 +198,7 @@ Components: `PongPlatform24`.
 
 ### Evidence {#display-evidence}
 
-- `source`: [KTZ8866 GENI I2C backlight driver with CoreBrightness conformance.](https://github.com/document97/UniXNU-liuqin/blob/78033bbebb7c70be3564d34d57a22f61925890c5/drivers/PongPower/LiuqinBacklight.cpp)
+- `source`: [KTZ8866 GENI I2C backlight driver with CoreBrightness conformance.](https://github.com/document97/UniXNU-liuqin/blob/74111f89ce037fc93852a39630570f60e922caad/drivers/PongPower/LiuqinBacklight.cpp)
 - `device`: [Verified native 1800x2880 display, KTZ8866 brightness control, and properly scaled 2.8K iPadOS soft keyboard on hardware.](https://github.com/document97/UniXNU-liuqin/actions/runs/47274391177)
   Command: <code>fastboot boot liuqin-xnu-initial.img</code>. Revision: `2caeaee1b738864218f6b8a0be17af7e88061773`.
 
@@ -241,7 +241,7 @@ Components: `PongPlatform24`.
 
 ### Evidence {#input-evidence}
 
-- `source`: [NT36532 SPI firmware download and 65-byte touch report driver.](https://github.com/document97/UniXNU-liuqin/blob/78033bbebb7c70be3564d34d57a22f61925890c5/drivers/LiuqinTouch/liuqin_nvt.c)
+- `source`: [NT36532 SPI firmware download and 65-byte touch report driver.](https://github.com/document97/UniXNU-liuqin/blob/74111f89ce037fc93852a39630570f60e922caad/drivers/LiuqinTouch/liuqin_nvt.c)
 - `device`: [Verified responsive multi-touch and native 2.8K keyboard input on hardware.](https://github.com/document97/UniXNU-liuqin/actions/runs/47274391177)
   Command: <code>fastboot boot liuqin-xnu-initial.img</code>. Revision: `2caeaee1b738864218f6b8a0be17af7e88061773`.
 
@@ -283,7 +283,7 @@ Components: `PongPlatform24`.
 
 ### Evidence {#storage-evidence}
 
-- `source`: [Records LUN 0 GPT derivation and four independent cross-checks.](https://github.com/document97/UniXNU-liuqin/blob/78033bbebb7c70be3564d34d57a22f61925890c5/docs/userdata-geometry.zh.md)
+- `source`: [Records LUN 0 GPT derivation and four independent cross-checks.](https://github.com/document97/UniXNU-liuqin/blob/74111f89ce037fc93852a39630570f60e922caad/docs/userdata-geometry.zh.md)
 - `device`: [Flashed userdata.sparse.img \(105.795 GiB window\) and mounted APFS OS/SystemOS/Data volumes on hardware.](https://github.com/document97/UniXNU-liuqin/actions/runs/46603935169)
   Command: <code>fastboot boot liuqin-xnu-initial.img</code>. Revision: `2caeaee1b738864218f6b8a0be17af7e88061773`.
 
@@ -368,7 +368,7 @@ Components: `PongPlatform24`.
 
 ### Evidence {#cpu-evidence}
 
-- `source`: [Synchronizes CNTV offset across SM8475 SMP bring-up.](https://github.com/document97/UniXNU-liuqin/blob/78033bbebb7c70be3564d34d57a22f61925890c5/patches/xnu-ipados18/zzzzzzzzzzzzzzzz-liuqin-smp-cntvoff-sync.patch)
+- `source`: [Synchronizes CNTV offset across SM8475 SMP bring-up.](https://github.com/document97/UniXNU-liuqin/blob/74111f89ce037fc93852a39630570f60e922caad/patches/xnu-ipados18/zzzzzzzzzzzzzzzz-liuqin-smp-cntvoff-sync.patch)
 - `device`: [8-core SMP verified live on hardware across SpringBoard, WebKit and sustained Wi-Fi traffic.](https://github.com/document97/UniXNU-liuqin/actions/runs/47274391177)
   Command: <code>fastboot boot liuqin-xnu-initial.img</code>. Revision: `2caeaee1b738864218f6b8a0be17af7e88061773`.
 
@@ -414,7 +414,7 @@ Components: `PongPlatform24`.
 
 ### Evidence {#gpu-evidence}
 
-- `source`: [Full Dec 2026 GPU/Metal/WebKit root-cause findings and handoff checklist.](https://github.com/document97/UniXNU-liuqin/blob/78033bbebb7c70be3564d34d57a22f61925890c5/docs/HANDOFF-2026-12.zh.md)
+- `source`: [Full Dec 2026 GPU/Metal/WebKit root-cause findings and handoff checklist.](https://github.com/document97/UniXNU-liuqin/blob/74111f89ce037fc93852a39630570f60e922caad/docs/HANDOFF-2026-12.zh.md)
 - `device`: [Verified max\_pages=8, expanded GPU VA pool, and 5.0x IOSurface explicit cache sync reduction on Xiaomi Pad 6 Pro via fastboot boot.](https://github.com/document97/UniXNU-liuqin/actions/runs/47310475626)
   Command: <code>fastboot boot liuqin-xnu-initial.img</code>. Revision: `7697ee32b3baf625d06ce56c0efcd2a39130e591`.
 
@@ -460,7 +460,7 @@ Components: `PongPlatform24`.
 
 ### Evidence {#network-evidence}
 
-- `source`: [SM8475 PCIe0 cold start, SID 0x1c01 SMMU DMA, SPI 141 DesignWare MSI setup, and burst-drain worker loop.](https://github.com/document97/UniXNU-liuqin/blob/78033bbebb7c70be3564d34d57a22f61925890c5/drivers/PongWifi/PongWifiPlatform.cpp)
+- `source`: [SM8475 PCIe0 cold start, SID 0x1c01 SMMU DMA, SPI 141 DesignWare MSI setup, and burst-drain worker loop.](https://github.com/document97/UniXNU-liuqin/blob/74111f89ce037fc93852a39630570f60e922caad/drivers/PongWifi/PongWifiPlatform.cpp)
 - `device`: [Verified QCA6490 scan \(41 networks\), WPA2-PSK association, DHCPv4, and 104,257 RX / 61,684 TX packets \(\~150 MB\) on hardware with zero panics.](https://github.com/document97/UniXNU-liuqin/actions/runs/47274391177)
   Command: <code>fastboot boot liuqin-xnu-initial.img</code>. Revision: `2caeaee1b738864218f6b8a0be17af7e88061773`.
 
@@ -500,7 +500,7 @@ Components: `PongPlatform24`.
 
 ### Evidence {#audio-evidence}
 
-- `source`: [kernel\_args keep pong\_audio=0 while pong\_adsp=2 runs battery/PMIC GLINK.](https://github.com/document97/UniXNU-liuqin/blob/78033bbebb7c70be3564d34d57a22f61925890c5/board.toml)
+- `source`: [kernel\_args keep pong\_audio=0 while pong\_adsp=2 runs battery/PMIC GLINK.](https://github.com/document97/UniXNU-liuqin/blob/74111f89ce037fc93852a39630570f60e922caad/board.toml)
 
 ## Power {#power}
 
@@ -541,7 +541,7 @@ Components: `PongPlatform24`.
 
 ### Evidence {#power-evidence}
 
-- `source`: [Rebuilds unmodified signed adsp.mbn from split stock segments.](https://github.com/document97/UniXNU-liuqin/blob/78033bbebb7c70be3564d34d57a22f61925890c5/scripts/merge-qcom-mdt.py)
+- `source`: [Rebuilds unmodified signed adsp.mbn from split stock segments.](https://github.com/document97/UniXNU-liuqin/blob/74111f89ce037fc93852a39630570f60e922caad/scripts/merge-qcom-mdt.py)
 - `device`: [Verified ADSP PAS1, PMIC GLINK USB session reporting \(source=pmic\), and hardware buttons on device.](https://github.com/document97/UniXNU-liuqin/actions/runs/47274391177)
   Command: <code>fastboot boot liuqin-xnu-initial.img</code>. Revision: `2caeaee1b738864218f6b8a0be17af7e88061773`.
 
@@ -583,7 +583,7 @@ Components: `PongPlatform24`.
 
 ### Evidence {#diagnostics-evidence}
 
-- `source`: [Hooks pong\_ramoops\_console\_write under panic\_active\(\) to synchronously flush via pong\_usb\_panic\_flush\(\).](https://github.com/document97/UniXNU-liuqin/blob/78033bbebb7c70be3564d34d57a22f61925890c5/patches/xnu-ipados18/zzzzzzzzzzzzzzzzzz-liuqin-panic-usb-flush.patch)
+- `source`: [Hooks pong\_ramoops\_console\_write under panic\_active\(\) to synchronously flush via pong\_usb\_panic\_flush\(\).](https://github.com/document97/UniXNU-liuqin/blob/74111f89ce037fc93852a39630570f60e922caad/patches/xnu-ipados18/zzzzzzzzzzzzzzzzzz-liuqin-panic-usb-flush.patch)
 - `device`: [Captured 2.2 MB continuous live kernel + Wi-Fi + WebKit console log over USB-CDC on hardware.](https://github.com/document97/UniXNU-liuqin/actions/runs/47274391177)
   Command: <code>fastboot boot liuqin-xnu-initial.img</code>. Revision: `2caeaee1b738864218f6b8a0be17af7e88061773`.
 

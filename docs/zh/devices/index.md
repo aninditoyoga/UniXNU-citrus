@@ -110,7 +110,7 @@
 | [Dell Latitude 7455 \(Snapdragon X Elite X1E-80-100, Adreno X1-85\): native EL1 4 KiB macOS 27.3 bring-up via stock ARM64 UEFI](/zh/devices/models/latitude-7455) | latitude-7455 | X1E-80-100 | 1 |
 | [Xiaomi Redmi Note 7 \(eMMC, 4 GB DRAM, 1080x2340 panel\)](/zh/devices/models/lavender) | lavender | SDM660 | 1 |
 | [一加 9R](/zh/devices/models/lemonades) | lemonades | SM8250 | 1 |
-| [小米平板 6 Pro](/zh/devices/models/liuqin) | liuqin | SM8475 | 8 |
+| [小米平板 6 Pro](/zh/devices/models/liuqin) | liuqin | SM8475 | 9 |
 | [Redmi K30 Pro 变焦版](/zh/devices/models/lmipro) | lmipro | SM8250 | 2 |
 | [Microsoft Lumia 950](/zh/devices/models/lumia950) | lumia950 | MSM8992 | 4 |
 | [小米 Civi 5 Pro](/zh/devices/models/luming) | luming | SM8735 | 2 |
@@ -134,6 +134,7 @@
 | [小米平板 5](/zh/devices/models/nabu) | nabu | SM8150 | 9 |
 | [摩托罗拉 Moto Z2 Force](/zh/devices/models/nash) | nash | MSM8998 | 1 |
 | [一加 10 Pro 5G](/zh/devices/models/negroni) | negroni | SM8450 | 1 |
+| [Xiaomi 17 Ultra](/zh/devices/models/nezha) | nezha | SM8850 | 1 |
 | [MOTO Edge S \(XT2125-4\) / SM8250-AC UniXNU bring-up](/zh/devices/models/nio) | nio | SM8250 | 1 |
 | [小米 13 Pro](/zh/devices/models/nuwa) | nuwa | SM8550 | 5 |
 | [中兴努比亚 Z60 Ultra](/zh/devices/models/nx721j) | nx721j | Pineapple | 1 |
@@ -178,6 +179,7 @@
 | [OPPO R11](/zh/devices/models/r11) | r11 | SDM660 | 2 |
 | [Samsung Galaxy S20 FE](/zh/devices/models/r8q) | r8q | SM8250 | 1 |
 | [Redmi K20 Pro / Mi 9T Pro](/zh/devices/models/raphael) | raphael | SM8150 | 7 |
+| [realme X \(RMX1901\), Snapdragon 710, 2x Cortex-A75 + 6x Cortex-A55](/zh/devices/models/rmx1901) | rmx1901 | SDM710 | 1 |
 | [Realme 5 Pro](/zh/devices/models/rmx1971) | rmx1971 | SDM710 | 1 |
 | [realme GT2 Master Explorer \(RMX3551\): UniXNU UEFI bring-up](/zh/devices/models/rmx3551) | rmx3551 | SM8475 | 1 |
 | [realme GT5 240W \(RMX3823\), kalama, 24 GiB, 1240x2772 AMOLED](/zh/devices/models/rmx3823) | rmx3823 | SM8550 | 1 |
@@ -220,6 +222,7 @@
 | [Xiaomi 11T Pro \(vili, 2107113SG\), SM8350 / Snapdragon 888](/zh/devices/models/vili) | vili | SM8350 | 1 |
 | [Xiaomi Redmi 5 Plus \(vince, Snapdragon 625, 8x Cortex-A53\)](/zh/devices/models/vince) | vince | MSM8953 | 1 |
 | [Xiaomi Pad 7S Pro \(O81A, XRING O1\)](/zh/devices/models/violin) | violin | XRING O1 | 1 |
+| [REDMI K90 Ultra \(M332BF\)](/zh/devices/models/warsaw) | warsaw | SM8750 | 1 |
 | [Xiaomi Mi 6X \(2018\)](/zh/devices/models/wayne) | wayne | SDM660 | 2 |
 | [Xiaomi Redmi Note 5](/zh/devices/models/whyred) | whyred | SDM636 | 1 |
 | [Lenovo Legion Y700 Wuji \(TB324ZC, qcom,canoe, SM8850, 12 GiB\)](/zh/devices/models/wuji) | wuji | SM8850 | 1 |
