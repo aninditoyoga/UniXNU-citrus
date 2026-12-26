@@ -6,7 +6,7 @@
 
 Xiaomi 13 \(fuxi, SM8550\) running iOS 27.0.1 \(24A446, V57AP\) arm64e with 16 KiB CPU / 4 KiB GPU hybrid paging, NativeMetal, locked 120 Hz DPU 9.0 UBWC 4.0 scanout, pure-kernel audio/haptics/camera/sensors/baseband, QcomIris decode+encode, and AppleAuthStore.
 
-源记录: [porting.toml](https://github.com/UniXNU/UniXNU-fuxi/blob/702626f01948924e77c6be61f94fb215b2c18ab2/porting.toml), `702626f01948924e77c6be61f94fb215b2c18ab2`.
+源记录: [porting.toml](https://github.com/UniXNU/UniXNU-fuxi/blob/338701bd8b3c99da9ec61703034690945e557624/porting.toml), `338701bd8b3c99da9ec61703034690945e557624`.
 
 本页按设备记录自动生成。
 
@@ -82,7 +82,7 @@ Xiaomi 13 \(fuxi, SM8550\) running iOS 27.0.1 \(24A446, V57AP\) arm64e with 16 K
 
 ### 证据 {#configuration-evidence}
 
-- `source`: [16K/4K hybrid, NativeMetal, locked 120 Hz, LUN 0 userdata, and zero-config HyperOS firmware extraction configured in board.toml.](https://github.com/UniXNU/UniXNU-fuxi/blob/702626f01948924e77c6be61f94fb215b2c18ab2/board.toml)
+- `source`: [16K/4K hybrid, NativeMetal, locked 120 Hz, LUN 0 userdata, and zero-config HyperOS firmware extraction configured in board.toml.](https://github.com/UniXNU/UniXNU-fuxi/blob/338701bd8b3c99da9ec61703034690945e557624/board.toml)
 
 ## 固件与启动 {#firmware}
 
@@ -124,7 +124,7 @@ Xiaomi 13 \(fuxi, SM8550\) running iOS 27.0.1 \(24A446, V57AP\) arm64e with 16 K
 
 ### 证据 {#firmware-evidence}
 
-- `source`: [Zero-config HyperOS OS3.0.310.0.WMCCNXM firmware and sensor-pack extractor implemented.](https://github.com/UniXNU/UniXNU-fuxi/blob/702626f01948924e77c6be61f94fb215b2c18ab2/scripts/extract-fuxi-firmware.py)
+- `source`: [Zero-config HyperOS OS3.0.310.0.WMCCNXM firmware and sensor-pack extractor implemented.](https://github.com/UniXNU/UniXNU-fuxi/blob/338701bd8b3c99da9ec61703034690945e557624/scripts/extract-fuxi-firmware.py)
 
 ## CPU 与中断 {#cpu}
 
@@ -164,7 +164,7 @@ Xiaomi 13 \(fuxi, SM8550\) running iOS 27.0.1 \(24A446, V57AP\) arm64e with 16 K
 
 ### 证据 {#cpu-evidence}
 
-- `source`: [SM8550 3-domain EPSS DVFS and L3/LPDDR5X BCM scaling wired with fuxi handheld thermal policy.](https://github.com/UniXNU/UniXNU-fuxi/blob/702626f01948924e77c6be61f94fb215b2c18ab2/package/CpuFreqProbe.cpp)
+- `source`: [SM8550 3-domain EPSS DVFS and L3/LPDDR5X BCM scaling wired with fuxi handheld thermal policy.](https://github.com/UniXNU/UniXNU-fuxi/blob/338701bd8b3c99da9ec61703034690945e557624/package/CpuFreqProbe.cpp)
 
 ## 内存与 DMA {#memory}
 
@@ -205,7 +205,7 @@ Xiaomi 13 \(fuxi, SM8550\) running iOS 27.0.1 \(24A446, V57AP\) arm64e with 16 K
 
 ### 证据 {#memory-evidence}
 
-- `source`: [Xiaomi 13 SM8550 board device tree with memory map, SMMU streams, and peripheral bindings.](https://github.com/UniXNU/UniXNU-fuxi/blob/702626f01948924e77c6be61f94fb215b2c18ab2/dts/fuxi.dts)
+- `source`: [Xiaomi 13 SM8550 board device tree with memory map, SMMU streams, and peripheral bindings.](https://github.com/UniXNU/UniXNU-fuxi/blob/338701bd8b3c99da9ec61703034690945e557624/dts/fuxi.dts)
 
 ## 存储与根卷 {#storage}
 
@@ -245,7 +245,7 @@ Xiaomi 13 \(fuxi, SM8550\) running iOS 27.0.1 \(24A446, V57AP\) arm64e with 16 K
 
 ### 证据 {#storage-evidence}
 
-- `source`: [LUN 0 userdata geometry \(3110976..62165000\) and upstream ShengUfs wired.](https://github.com/UniXNU/UniXNU-fuxi/blob/702626f01948924e77c6be61f94fb215b2c18ab2/board.toml)
+- `source`: [LUN 0 userdata geometry \(3110976..62165000\) and upstream ShengUfs wired.](https://github.com/UniXNU/UniXNU-fuxi/blob/338701bd8b3c99da9ec61703034690945e557624/board.toml)
 
 ## 显示 {#display}
 
@@ -304,7 +304,7 @@ Xiaomi 13 \(fuxi, SM8550\) running iOS 27.0.1 \(24A446, V57AP\) arm64e with 16 K
 
 ### 证据 {#display-evidence}
 
-- `source`: [16K-aligned V57AP LegacyDisplay, SoftwareAES, and AKS builder aligned with upstream GopFramebuffer.](https://github.com/UniXNU/UniXNU-fuxi/blob/702626f01948924e77c6be61f94fb215b2c18ab2/scripts/build-fuxi-legacy-display-27.py)
+- `source`: [16K-aligned V57AP LegacyDisplay, SoftwareAES, and AKS builder aligned with upstream GopFramebuffer.](https://github.com/UniXNU/UniXNU-fuxi/blob/338701bd8b3c99da9ec61703034690945e557624/scripts/build-fuxi-legacy-display-27.py)
 
 ## 输入 {#input}
 
@@ -350,7 +350,7 @@ Xiaomi 13 \(fuxi, SM8550\) running iOS 27.0.1 \(24A446, V57AP\) arm64e with 16 K
 
 ### 证据 {#input-evidence}
 
-- `source`: [Pure-kernel touch, HID buttons, and PM8550B LRA haptics integrated with V57AP PAC verification.](https://github.com/UniXNU/UniXNU-fuxi/blob/702626f01948924e77c6be61f94fb215b2c18ab2/scripts/build-fuxi-touch-hid-27.py)
+- `source`: [Pure-kernel touch, HID buttons, and PM8550B LRA haptics integrated with V57AP PAC verification.](https://github.com/UniXNU/UniXNU-fuxi/blob/338701bd8b3c99da9ec61703034690945e557624/scripts/build-fuxi-touch-hid-27.py)
 
 ## GPU {#gpu}
 
@@ -404,7 +404,7 @@ Xiaomi 13 \(fuxi, SM8550\) running iOS 27.0.1 \(24A446, V57AP\) arm64e with 16 K
 
 ### 证据 {#gpu-evidence}
 
-- `source`: [QcomIris compiled with -DQCOM\_IRIS\_ENABLE\_ENCODER=1 -DQCOM\_IRIS\_HEAP\_TABLES=1 and verified with host ASan+UBSan tests.](https://github.com/UniXNU/UniXNU-fuxi/blob/702626f01948924e77c6be61f94fb215b2c18ab2/scripts/build-qcom-iris.py)
+- `source`: [QcomIris compiled with -DQCOM\_IRIS\_ENABLE\_ENCODER=1 -DQCOM\_IRIS\_HEAP\_TABLES=1 and verified with host ASan+UBSan tests.](https://github.com/UniXNU/UniXNU-fuxi/blob/338701bd8b3c99da9ec61703034690945e557624/scripts/build-qcom-iris.py)
 
 ## 网络 {#network}
 
@@ -446,7 +446,7 @@ Xiaomi 13 \(fuxi, SM8550\) running iOS 27.0.1 \(24A446, V57AP\) arm64e with 16 K
 
 ### 证据 {#network-evidence}
 
-- `source`: [Ath12kWifi kernel compilation and Wi-Fi/AWDL host test suites pass.](https://github.com/UniXNU/UniXNU-fuxi/blob/702626f01948924e77c6be61f94fb215b2c18ab2/scripts/build-ath12k-wifi.py)
+- `source`: [Ath12kWifi kernel compilation and Wi-Fi/AWDL host test suites pass.](https://github.com/UniXNU/UniXNU-fuxi/blob/338701bd8b3c99da9ec61703034690945e557624/scripts/build-ath12k-wifi.py)
 
 ## 音频 {#audio}
 
@@ -490,7 +490,7 @@ Xiaomi 13 \(fuxi, SM8550\) running iOS 27.0.1 \(24A446, V57AP\) arm64e with 16 K
 
 ### 证据 {#audio-evidence}
 
-- `source`: [Pure-kernel NativeIOA2Audio + QcomCs35l41Audio + QcomPmicHaptics wiring complete.](https://github.com/UniXNU/UniXNU-fuxi/blob/702626f01948924e77c6be61f94fb215b2c18ab2/package/AudioProbe.cpp)
+- `source`: [Pure-kernel NativeIOA2Audio + QcomCs35l41Audio + QcomPmicHaptics wiring complete.](https://github.com/UniXNU/UniXNU-fuxi/blob/338701bd8b3c99da9ec61703034690945e557624/package/AudioProbe.cpp)
 
 ## 电源 {#power}
 
@@ -539,7 +539,7 @@ Xiaomi 13 \(fuxi, SM8550\) running iOS 27.0.1 \(24A446, V57AP\) arm64e with 16 K
 
 ### 证据 {#power-evidence}
 
-- `source`: [Xiaomi 13 10-channel ADC5 Gen3 thermistor table and MiCode thermal ceilings verified by host tests.](https://github.com/UniXNU/UniXNU-fuxi/blob/702626f01948924e77c6be61f94fb215b2c18ab2/package/FuxiAdc5Therm.h)
+- `source`: [Xiaomi 13 10-channel ADC5 Gen3 thermistor table and MiCode thermal ceilings verified by host tests.](https://github.com/UniXNU/UniXNU-fuxi/blob/338701bd8b3c99da9ec61703034690945e557624/package/FuxiAdc5Therm.h)
 
 ## 镜像组装 {#packaging}
 
@@ -592,7 +592,7 @@ Xiaomi 13 \(fuxi, SM8550\) running iOS 27.0.1 \(24A446, V57AP\) arm64e with 16 K
 
 ### 证据 {#packaging-evidence}
 
-- `source`: [Unified 16K runtime addon builder with input-fingerprint cache for NativeMetal, AppleAuthStore, QcomCellularAgent, Wi-Fi/BT, AppSync, and firmware.](https://github.com/UniXNU/UniXNU-fuxi/blob/702626f01948924e77c6be61f94fb215b2c18ab2/scripts/build-fuxi-runtime.py)
+- `source`: [Unified 16K runtime addon builder with input-fingerprint cache for NativeMetal, AppleAuthStore, QcomCellularAgent, Wi-Fi/BT, AppSync, and firmware.](https://github.com/UniXNU/UniXNU-fuxi/blob/338701bd8b3c99da9ec61703034690945e557624/scripts/build-fuxi-runtime.py)
 - `host`: [Green macos-26 package CI \(b03fd85\): artifact images-ios-27.0.1-24A446-v57ap-16k-12gb \(183,328,409 B\), boot-12gb.img 54,501,376 B \(&lt;= 201,326,592 B\).](https://github.com/UniXNU/UniXNU-fuxi/actions/runs/51335587900)
   Command: <code>gh workflow run package.yml -R UniXNU/UniXNU-fuxi -f use_github_hosted=true -f ram=12gb -f init_data=true</code>. Revision: `b03fd856135d3cf05f6d5005af87ba1e35a71169`.
 
@@ -663,7 +663,7 @@ Xiaomi 13 \(fuxi, SM8550\) running iOS 27.0.1 \(24A446, V57AP\) arm64e with 16 K
 
 ### 证据 {#diagnostics-evidence}
 
-- `source`: [Automated 7-stage local pre-push verification gate passing cleanly.](https://github.com/UniXNU/UniXNU-fuxi/blob/702626f01948924e77c6be61f94fb215b2c18ab2/scripts/pre-push-check.py)
+- `source`: [Automated 7-stage local pre-push verification gate passing cleanly.](https://github.com/UniXNU/UniXNU-fuxi/blob/338701bd8b3c99da9ec61703034690945e557624/scripts/pre-push-check.py)
 
 ## camera {#camera}
 
@@ -710,15 +710,20 @@ Xiaomi 13 \(fuxi, SM8550\) running iOS 27.0.1 \(24A446, V57AP\) arm64e with 16 K
 - Bumped drivers/FuxiCamera to 6ee8f28 \(FuxiCamera\#37: remove spurious normal-boot qcom\_cam\_cdm\_reset\_embedded\(IPE0/BPS\) that triggered PS\_HOLD HARD\_RESET after ICP SYS\_INIT\_DONE, check UBWC/IPE0/BPS/handover errors with rollback and -43/-51/-52/-53 diagnostics, hw\_lock-protect IPE0/BPS/ICP/SFE clocks and new qcom\_cam\_hw\_set\_gdsc\_hw\_mode wired into QcomCameraDarwin.cpp, and align Titan 780 32-bit DMI opcode to verified 0x01\).
 - Bumped drivers/FuxiCamera to 19353a9 \(FuxiCamera\#38: fix SEL 8 LoadSetfile arg order and retain per-channel setfile bytes, implement SEL 56 CopySetfile so CopyLSCGainGrid reads authentic 0xc01c LSCGainGrid sections under stock AVCaptureSession.plist, and fix FuxiH16CalNvmLsc header to u8 num\_x / u8 num\_y matching H16ISP.mediacapture 0x24eb8ce18\).
 - Bumped drivers/FuxiCamera to 0508be9 \(FuxiCamera\#39: add one-shot synchronous boot\_log\_flush\_now\(\) SEL 54 bringup step trace s=10..38\) and disabled AppleM2ScalerCSC-dependent SoftISP/SWFR/SushiRaw flags in scripts/stage-cmcapture-v57.py so iOS Camera consumes pure-hardware Titan 780 ISP YUV output cleanly without BWGraph.m:1397 \(-666\).
-- Bumped drivers/FuxiCamera to 8040c82fffa9bc5e8689bdbb505fe08c6e1fddd3 \(FuxiCamera\#40: enable BPS0/IPE0 GDSCs + clocks BEFORE CAMERA\_ICP.mbn PIL boot and GP\_2=1 matching camera.ko cam\_icp\_mgr\_hw\_open and CAMERA\_ICP.elf InitBpsModule/InitIpeModule -&gt; HardwareDriver\_Init -&gt; ResetHw; align IFE780 WM +0x04..+0x18/+0x1C/+0x20 emissions to vfe780\_bus\_hw\_info; emit LSC421/GAMMA151 +0x58..+0x60 headers before DMI matching camera.qcom.so; add 331/332 sync CDM trace and icp\_c50/c54/c80 diag\).
-- Bumped drivers/FuxiCamera to 7401cfee6c8c9557647e204101cdfb7eaba43a37 \(FuxiCamera\#41-\#44: CB\_CDM T0SZ=28 + SPI intid, IFE780 AHB hole audit, RT-CDM0 PS\_HOLD hard-reset fix, CSID780 TOP\_IRQ bit 13 Full-IFE comp\_grp 0..11 BUF\_DONE routing via 0x008C, IFE780 TOP\_IRQ\_CMD 0x0030 / BUS\_IRQ0 0xD0000000 / 0x0C58=0x1036 / 0x0C64/0x0C68/0x0C70 violation diag, WM +0x28/+0x84, 1D stats WM IMAGE\_CFG\_0=0/stride=1 fixing IMAGE\_SIZE\_VIOLATION 0x40000000, and libcamximageformatutils UBWC\_MODE\_CFG/UBWC\_CTRL\_2 parity\).
-- Bumped drivers/FuxiCamera to e59f41ce65ed5406247f4fb2236b28eb7c74e957 \(FuxiCamera\#45: align CSID780 IPP/PPP register map +0x318/+0x334/+0x35C/+0x360/+0x374..+0x390 without touching CAMIF\_FRM\_CFG +0x330, CFG0 TS\_STB\_SOF 2&lt;&lt;8 without bogus bit 1 V\_CROP\_EN, CFG1 bit 14 0x4000 + FMT\_MEAS\_EN bit 8 + crop bits 12/13, and exact CSID780\_PATH\_IRQ\_\* bitmasks verbatim to Xiaomi 13 camera.ko\).
-- Bumped drivers/FuxiCamera to 6fabf98519c1d0fdbe9ffb5ba7639024a943752f \(FuxiCamera\#46: return FUXI\_H16\_META\_BUF\_SIZE 0x16000 in CISP 0x0126 SetMetadataSectionEnabled +0x10 eliminating cameracaptured 6.5 GiB STILLMETA IOSurface Jetsam OOM, and align CSID780 IPP start sequence + RX\_CFG1 MISR\_EN\|ECC\_EN + RX\_IRQ\_MASK + RX\_TOTAL\_PKTS\_RCVD 0x0240 verbatim to SM8550 camera.ko with IFE780 RT-CDM programmed before CSID780 start\).
-- Bumped drivers/FuxiCamera to f0c4e48271aa791ce031b034dc565ceea690882d \(FuxiCamera\#47: switch H16AsyncHelper::setRef to 5-arg IOUserClient::setAsyncReference64\(..., task\) setting kIOUCAsync64Flag so XNU \_sendAsyncResult64 emits 64-bit OSNotificationHeader64 preserving arm64e PACIZA callbacks and fixing cameracaptured EXC\_ARM\_PAC\_FAIL in IODispatchCalloutFromCFMessage + 276, plus read-only H16CamHw14 CSID0/VFE0 register readback\).
-- Bumped drivers/FuxiCamera to 7fc701d3e53d270be18ea62aa4617d5ae754bb56 \(FuxiCamera\#48: align IFE780 IFEMNDS23, IFERoundClamp12/IFECrop12 Y+C, BUS\_WR PACKER\_CFG/WM26 2D LTM, stop writing LLCC SCID +0x68 on WMs, and emit IFE\_TOP PERIOD/IRQ\_SUB\_PATTERN/EPOCH/DIAG/TOP\_IRQ\_MASK\_0/1 strictly matching Xiaomi 13 SM8550 camera.qcom.so and camera.ko\).
-- Bumped drivers/FuxiCamera to 900affa9d2b3271f8961e9919c0a71bc25b6f4f4 \(FuxiCamera\#49: align IFE780 CORE\_CFG\_0 0x0024 bit0=0 live CSID + 0x1E000 non-R2PD, IFELSC421 0x4368..0x4398 13-reg layout, Bayer-quad dims for AEC\_BE/AWB\_BG/RS16 eliminating CLC\_STATS\_RS 0x3d IPP violation, BG +0x04/+0x08 swap, bypass unpopulated inline BLTM121/CAF10, and latch TOP\_IRQ\_STATUS\_0/1 in H16CamHw14\).
-- Bumped drivers/FuxiCamera to 63c521f8bd6cd5144384d7ad08030ff30e1e2b76 \(FuxiCamera\#50: align IFEBayerRSStats16Titan780 shift\_bits/luma\_weights/PWL to Xiaomi 13 camera.qcom.so &amp; libisphwsetting.so, defer initial CSID780 RUP\_AUP\_CMD until IPP\_CFG0 is enabled, enable BUS\_DEBUG\_STATUS\_TOP\_CFG, and publish VFE0 TOP\_DEBUG + BUS\_IRQ\_STATUS\_0 telemetry in H16CamHw15\).
-- Bumped drivers/FuxiCamera to fae213ec7e02e1df61458fdb919597b7fceb2d67 \(FuxiCamera\#51: align IFELSC421Titan780 21-reg subgrid solver 0x4360..0x43B8, zero DMI table 3 when bit 1 == 0, and 8-bit IFEDemosaic361 0x5668/0x566C verbatim to Xiaomi 13 camera.qcom.so &amp; libisphwsetting.so, plus expose VFE0 TOP\_DEBUG\[11..12\] in H16CamHw15\).
+- Bumped drivers/FuxiCamera to c1d896a54226f62f24bc90687355f8e3ab7f5677 \(FuxiCamera\#40: enable BPS0/IPE0 GDSCs + clocks BEFORE CAMERA\_ICP.mbn PIL boot and GP\_2=1 matching camera.ko cam\_icp\_mgr\_hw\_open and CAMERA\_ICP.elf InitBpsModule/InitIpeModule -&gt; HardwareDriver\_Init -&gt; ResetHw; align IFE780 WM +0x04..+0x18/+0x1C/+0x20 emissions to vfe780\_bus\_hw\_info; emit LSC421/GAMMA151 +0x58..+0x60 headers before DMI matching camera.qcom.so; add 331/332 sync CDM trace and icp\_c50/c54/c80 diag\).
+- Bumped drivers/FuxiCamera to afb6c532f236969a2696e81e9d5a0bb70e184efa \(FuxiCamera\#41-\#44: CB\_CDM T0SZ=28 + SPI intid, IFE780 AHB hole audit, RT-CDM0 PS\_HOLD hard-reset fix, CSID780 TOP\_IRQ bit 13 Full-IFE comp\_grp 0..11 BUF\_DONE routing via 0x008C, IFE780 TOP\_IRQ\_CMD 0x0030 / BUS\_IRQ0 0xD0000000 / 0x0C58=0x1036 / 0x0C64/0x0C68/0x0C70 violation diag, WM +0x28/+0x84, 1D stats WM IMAGE\_CFG\_0=0/stride=1 fixing IMAGE\_SIZE\_VIOLATION 0x40000000, and libcamximageformatutils UBWC\_MODE\_CFG/UBWC\_CTRL\_2 parity\).
+- Bumped drivers/FuxiCamera to afb6c532f236969a2696e81e9d5a0bb70e184efa \(FuxiCamera\#45: align CSID780 IPP/PPP register map +0x318/+0x334/+0x35C/+0x360/+0x374..+0x390 without touching CAMIF\_FRM\_CFG +0x330, CFG0 TS\_STB\_SOF 2&lt;&lt;8 without bogus bit 1 V\_CROP\_EN, CFG1 bit 14 0x4000 + FMT\_MEAS\_EN bit 8 + crop bits 12/13, and exact CSID780\_PATH\_IRQ\_\* bitmasks verbatim to Xiaomi 13 camera.ko\).
+- Bumped drivers/FuxiCamera to afb6c532f236969a2696e81e9d5a0bb70e184efa \(FuxiCamera\#46: return FUXI\_H16\_META\_BUF\_SIZE 0x16000 in CISP 0x0126 SetMetadataSectionEnabled +0x10 eliminating cameracaptured 6.5 GiB STILLMETA IOSurface Jetsam OOM, and align CSID780 IPP start sequence + RX\_CFG1 MISR\_EN\|ECC\_EN + RX\_IRQ\_MASK + RX\_TOTAL\_PKTS\_RCVD 0x0240 verbatim to SM8550 camera.ko with IFE780 RT-CDM programmed before CSID780 start\).
+- Bumped drivers/FuxiCamera to afb6c532f236969a2696e81e9d5a0bb70e184efa \(FuxiCamera\#47: switch H16AsyncHelper::setRef to 5-arg IOUserClient::setAsyncReference64\(..., task\) setting kIOUCAsync64Flag so XNU \_sendAsyncResult64 emits 64-bit OSNotificationHeader64 preserving arm64e PACIZA callbacks and fixing cameracaptured EXC\_ARM\_PAC\_FAIL in IODispatchCalloutFromCFMessage + 276, plus read-only H16CamHw14 CSID0/VFE0 register readback\).
+- Bumped drivers/FuxiCamera to afb6c532f236969a2696e81e9d5a0bb70e184efa \(FuxiCamera\#48: align IFE780 IFEMNDS23, IFERoundClamp12/IFECrop12 Y+C, BUS\_WR PACKER\_CFG/WM26 2D LTM, stop writing LLCC SCID +0x68 on WMs, and emit IFE\_TOP PERIOD/IRQ\_SUB\_PATTERN/EPOCH/DIAG/TOP\_IRQ\_MASK\_0/1 strictly matching Xiaomi 13 SM8550 camera.qcom.so and camera.ko\).
+- Bumped drivers/FuxiCamera to afb6c532f236969a2696e81e9d5a0bb70e184efa \(FuxiCamera\#49: align IFE780 CORE\_CFG\_0 0x0024 bit0=0 live CSID + 0x1E000 non-R2PD, IFELSC421 0x4368..0x4398 13-reg layout, Bayer-quad dims for AEC\_BE/AWB\_BG/RS16 eliminating CLC\_STATS\_RS 0x3d IPP violation, BG +0x04/+0x08 swap, bypass unpopulated inline BLTM121/CAF10, and latch TOP\_IRQ\_STATUS\_0/1 in H16CamHw14\).
+- Bumped drivers/FuxiCamera to afb6c532f236969a2696e81e9d5a0bb70e184efa \(FuxiCamera\#50: align IFEBayerRSStats16Titan780 shift\_bits/luma\_weights/PWL to Xiaomi 13 camera.qcom.so &amp; libisphwsetting.so, defer initial CSID780 RUP\_AUP\_CMD until IPP\_CFG0 is enabled, enable BUS\_DEBUG\_STATUS\_TOP\_CFG, and publish VFE0 TOP\_DEBUG + BUS\_IRQ\_STATUS\_0 telemetry in H16CamHw15\).
+- Bumped drivers/FuxiCamera to afb6c532f236969a2696e81e9d5a0bb70e184efa \(FuxiCamera\#51: align IFELSC421Titan780 21-reg subgrid solver 0x4360..0x43B8, zero DMI table 3 when bit 1 == 0, and 8-bit IFEDemosaic361 0x5668/0x566C verbatim to Xiaomi 13 camera.qcom.so &amp; libisphwsetting.so, plus expose VFE0 TOP\_DEBUG\[11..12\] in H16CamHw15\).
+- Bumped drivers/FuxiCamera to afb6c532f236969a2696e81e9d5a0bb70e184efa \(FuxiCamera\#52: align UBWC 4.0 SetupUBWCPlanes meta\_stride = sb\_cols \* 1024, UBWC\_META\_CFG = meta\_stride only, GetUBWCPartialTileInfo UBWC\_CTRL\_2 = 40&lt;&lt;23 for 4096x3072 TP10, WM0/1 FRAME\_INCR + meta\_size, and post-WM\_CFG DEBUG\_STATUS\_CFG verbatim to Xiaomi 13 libcamximageformatutils.so, camera.qcom.so, and cam\_vfe\_bus\_ver3.c, plus 27-WM constraint scan &amp; TOP\_DEBUG\[13..14\]\).
+- Bumped drivers/FuxiCamera to afb6c532f236969a2696e81e9d5a0bb70e184efa \(FuxiCamera\#53: align 1D stats WMs WM11/14/16/18/BHIST/IHIST to PACKER\_FMT\_VER3\_PLAIN\_128 0x00 eliminating WM18 DEBUG\_STATUS\_1=0x80 and BUS\_IRQ0=0x10000000, fix IFEAWBBGStats17/IFEAECBEStats17 MODULE\_CFG\[31:16\]=0xFFFF/+0x04=0/even rgn dims verbatim to Xiaomi 13 camera.qcom.so, fix BUS\_IRQ0 bit labels, and add TOP\_DEBUG\[3..4\] + WM0/8 ADDR\_STATUS\_0 + WM0 UBWC\_MODE\_CFG telemetry\).
+- Bumped drivers/FuxiCamera to afb6c532f236969a2696e81e9d5a0bb70e184efa \(FuxiCamera\#54: align 1D stats WMs WM11/14/16/18/BHIST/IHIST to PACKER\_FMT\_VER3\_PLAIN\_8 0x01 verbatim to Xiaomi 13 camera.qcom.so TranslateToCSLFormat 0x795548 ChiFormatBlob-&gt;CAM\_FORMAT\_PLAIN8=0x14 eliminating WM11/14/18 DEBUG\_STATUS\_1=0x1000 and BUS\_IRQ0=0x10000000, add 0x7660 GTM\_FD\_OUT safe bypass, and snapshot TOP\_DEBUG\[7,9,10\] + WM0 DEBUG\_STATUS\_0\).
+- Bumped drivers/FuxiCamera to afb6c532f236969a2696e81e9d5a0bb70e184efa \(FuxiCamera\#55: fix swapped IFECrop12Titan680 first/last bitfields in ife780\_emit\_output\_path verbatim to Xiaomi 13 camera.qcom.so 0xef0070/0x9c4964 unblocking 100% of VIDEO\_FULL WM0/1, DISPLAY\_FULL WM4/5, and FD\_Y WM8 pixels, and align 1D stats packer WM11/14=PLAIN\_64 0x0A and WM18/CAF/Hist=PLAIN\_32 0x09\).
+- Bumped drivers/FuxiCamera to afb6c532f236969a2696e81e9d5a0bb70e184efa \(FuxiCamera\#56: align IFEMNDS23 +0x08 to IN\_SIZE \(\(in\_w-1\)&lt;&lt;16\|\(in\_h-1\)\), fix IFECrop12 +0x08=CROP\_V/+0x0C=CROP\_H order, enable IFERoundClamp12 CROP\_EN bit 9 \(0xE01/0x3E01\) verbatim to Xiaomi 13 camera.qcom.so, keep Path-A CSID\_IPP RUP alive on SOF, and expose WM0\_IMAGE\_ADDR + WM0\_ADDR\_STATUS\_3 in H16CamHw15\).
 
 ### 完成条件 {#camera-completion}
 
@@ -734,7 +739,7 @@ Xiaomi 13 \(fuxi, SM8550\) running iOS 27.0.1 \(24A446, V57AP\) arm64e with 16 K
 
 ### 证据 {#camera-evidence}
 
-- `source`: [Pure-kernel Virtual UVC 1.1 builder with PAC-verified V57AP IOUSBHostFamily bindings.](https://github.com/UniXNU/UniXNU-fuxi/blob/702626f01948924e77c6be61f94fb215b2c18ab2/scripts/build-fuxi-uvc.py)
+- `source`: [Pure-kernel Virtual UVC 1.1 builder with PAC-verified V57AP IOUSBHostFamily bindings.](https://github.com/UniXNU/UniXNU-fuxi/blob/338701bd8b3c99da9ec61703034690945e557624/scripts/build-fuxi-uvc.py)
 
 ## sensors {#sensors}
 
@@ -775,7 +780,7 @@ Xiaomi 13 \(fuxi, SM8550\) running iOS 27.0.1 \(24A446, V57AP\) arm64e with 16 K
 
 ### 证据 {#sensors-evidence}
 
-- `source`: [V57AP IOHIDEventService PAC fixture extended with verified ambientLightSensorEvent binding.](https://github.com/UniXNU/UniXNU-fuxi/blob/702626f01948924e77c6be61f94fb215b2c18ab2/scripts/hid-event-service-24A446-v57ap.json)
+- `source`: [V57AP IOHIDEventService PAC fixture extended with verified ambientLightSensorEvent binding.](https://github.com/UniXNU/UniXNU-fuxi/blob/338701bd8b3c99da9ec61703034690945e557624/scripts/hid-event-service-24A446-v57ap.json)
 
 ## baseband {#baseband}
 
@@ -822,6 +827,6 @@ Xiaomi 13 \(fuxi, SM8550\) running iOS 27.0.1 \(24A446, V57AP\) arm64e with 16 K
 
 ### 证据 {#baseband-evidence}
 
-- `source`: [Thin fuxi board adapter wiring UniXNU/QcomSdx70Baseband to UFS GPT/FAT, AppsSmmuLock, CS35L41 voice, and GNSS.](https://github.com/UniXNU/UniXNU-fuxi/blob/702626f01948924e77c6be61f94fb215b2c18ab2/package/ModemProbe.cpp)
+- `source`: [Thin fuxi board adapter wiring UniXNU/QcomSdx70Baseband to UFS GPT/FAT, AppsSmmuLock, CS35L41 voice, and GNSS.](https://github.com/UniXNU/UniXNU-fuxi/blob/338701bd8b3c99da9ec61703034690945e557624/package/ModemProbe.cpp)
 
 </div>

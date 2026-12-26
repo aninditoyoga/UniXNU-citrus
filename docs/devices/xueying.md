@@ -6,7 +6,7 @@
 
 Format 2 UniXNU port for OnePlus Open \(CPH2551 / xueying, SM8550\) targeting macOS 27.3 \(26C5035r, Mac17,11\) on unfolded inner display \(2440x2268\) with a dedicated 150 GiB unixnu GPT partition.
 
-Source record: [porting.toml](https://github.com/semmmlee/UniXNU-xueying/blob/3bc2ad89fcd7363a742a28653d311a443208734a/porting.toml), `3bc2ad89fcd7363a742a28653d311a443208734a`.
+Source record: [porting.toml](https://github.com/semmmlee/UniXNU-xueying/blob/97f2be9f9797c02d871eb73f21c8e13e38394daa/porting.toml), `97f2be9f9797c02d871eb73f21c8e13e38394daa`.
 
 This page is generated from the device record.
 
@@ -22,10 +22,10 @@ This page is generated from the device record.
 | [GPU](#gpu) | `implemented` |
 | [Network](#network) | `implemented` |
 | [usb](#usb) | `implemented` |
-| [Audio](#audio) | `planned` |
+| [Audio](#audio) | `implemented` |
 | [Power](#power) | `implemented` |
-| [video](#video) | `planned` |
-| [foldable](#foldable) | `planned` |
+| [video](#video) | `implemented` |
+| [foldable](#foldable) | `implemented` |
 | [Image assembly](#packaging) | `implemented` |
 | [Diagnostics](#diagnostics) | `implemented` |
 
@@ -78,8 +78,8 @@ Components: `AppleKeyStoreState`, `SoftwareAES`.
 
 ### Evidence {#configuration-evidence}
 
-- `source`: [Added touch-flip=6 \(90 deg CCW\) override to kernel\_args for 30s payload/bootimg repack.](https://github.com/semmmlee/UniXNU-xueying/blob/3bc2ad89fcd7363a742a28653d311a443208734a/board.toml)
-- `source`: [Wave-3.1 \(d2b3ec1\) verified smooth DPU direct scanout and normal GT9966 touch logic on hardware.](https://github.com/semmmlee/UniXNU-xueying/blob/3bc2ad89fcd7363a742a28653d311a443208734a/configs/xueying_macos_defconfig)
+- `source`: [Added touch-flip=6 \(90 deg CCW\) override to kernel\_args for 30s payload/bootimg repack.](https://github.com/semmmlee/UniXNU-xueying/blob/97f2be9f9797c02d871eb73f21c8e13e38394daa/board.toml)
+- `source`: [Wave-3.1 \(d2b3ec1\) verified smooth DPU direct scanout and normal GT9966 touch logic on hardware.](https://github.com/semmmlee/UniXNU-xueying/blob/97f2be9f9797c02d871eb73f21c8e13e38394daa/configs/xueying_macos_defconfig)
 
 ## Firmware and boot {#firmware}
 
@@ -121,9 +121,9 @@ Components: `DarwinBoot`.
 
 ### Evidence {#firmware-evidence}
 
-- `source`: [FD base/size updated to 0xA7100000/0x300000 matching dumped OEM uefiplat.cfg window.](https://github.com/semmmlee/UniXNU-xueying/blob/3bc2ad89fcd7363a742a28653d311a443208734a/uefi-overlay/Resources/Configs/xueying.toml)
-- `source`: [Pinned upstream WCN7850 Wi-Fi firmware manifest \(no binaries\).](https://github.com/semmmlee/UniXNU-xueying/blob/3bc2ad89fcd7363a742a28653d311a443208734a/firmware/wcn7850/manifest.json)
-- `source`: [Pinned upstream QCA Bluetooth firmware manifest \(no binaries\).](https://github.com/semmmlee/UniXNU-xueying/blob/3bc2ad89fcd7363a742a28653d311a443208734a/firmware/bluetooth/manifest.json)
+- `source`: [FD base/size updated to 0xA7100000/0x300000 matching dumped OEM uefiplat.cfg window.](https://github.com/semmmlee/UniXNU-xueying/blob/97f2be9f9797c02d871eb73f21c8e13e38394daa/uefi-overlay/Resources/Configs/xueying.toml)
+- `source`: [Pinned upstream WCN7850 Wi-Fi firmware manifest \(no binaries\).](https://github.com/semmmlee/UniXNU-xueying/blob/97f2be9f9797c02d871eb73f21c8e13e38394daa/firmware/wcn7850/manifest.json)
+- `source`: [Pinned upstream QCA Bluetooth firmware manifest \(no binaries\).](https://github.com/semmmlee/UniXNU-xueying/blob/97f2be9f9797c02d871eb73f21c8e13e38394daa/firmware/bluetooth/manifest.json)
 
 ## CPU and interrupts {#cpu}
 
@@ -155,6 +155,7 @@ Components: `ArmDTPlatform`, `ArmCpu`.
 - Wave 4.6 further relaxes only tier 0: d2 \(single Cortex-X3\) gets a 2956 MHz ceiling while d1 stays at 2496 MHz and d0 at 1555 MHz; hotter tiers fall back to the shared 2054/1670/1210 MHz ceilings. gCapKHz default rises to 2956000 so the higher d2 OPP is not prefiltered.
 - Wave 4.7 adds one reversible HID boost renewal policy in CpuFreqSnapshot.h, consumed only at the existing boostEnd renewal site: normal mode keeps the full 1000 ms window for the first report after idle and for every report in an unbroken stream, and renews a discrete re-activation after a quiet gap \(default 32 ms\) while a boost is armed with 300 ms \(cpufreq-hid-renew-ms, 0 disables\). An explicit cpufreq-boost-ms restores the legacy full window for every report. Low-power/thermal-gentle remains capped at 200 ms; panel-off/thermal-off remains disabled; load, turbo, frame-floor and thermal votes are untouched. Baseline shares native\_hid\_input\_events\[6\] across on-screen keyboard taps, drags and scrolls \(native\_keyboard\_hid\_stats is only a zero fallback\), so the policy scopes shortening by report timing rather than claiming semantic keyboard detection; host logic only, no hardware speed or temperature gain is claimed.
 - Wave 4.7.1 hardware log \(745 s, CPU peak 81.1 C, steady 49-55 C, 0 LMH, d0 321/321 and d1 456/456 saturated\) showed headroom under 89 C; Wave 4.8 aligns OpenCooling ceilings to exact 19.2 MHz LUT steps \(d0 1785.6/1555.2/1555.2/1209.6 MHz, d1 2707.2/2188.8/1670.4/1209.6 MHz, d2 2956.8/2476.8/1670.4/1209.6 MHz\) to eliminate the 76 C tier-1 cliff, and raises gCapKHz default to 2956800.
+- Wave 5.1 \(c64e817, hardware-verified\) unlocks full SM8550-AB ceilings \(d0 2016/1785.6/1555.2, d1 2803.2/2476.8/2054.4/1555.2, d2 3187.2/2803.2/2323.2/1555.2, GPU L8/L6/L4/L2, 85/91/96 C hysteresis\), enables Cortex-X3 turbo, disables panel-off core parking/throttling so background AI/builds keep all 8 cores online while dark, and raises kern.maxvnodes to 131072 and vm\_compression\_limit to 327680 on 14.17 GiB RAM \(vsync=60 retained\).
 
 ### Completion criteria {#cpu-completion}
 
@@ -170,9 +171,9 @@ Components: `ArmDTPlatform`, `ArmCpu`.
 
 ### Evidence {#cpu-evidence}
 
-- `source`: [SM8550 EPSS governor, thermal monitoring, and BoardClock added to Wave-2 build; Wave 4.7 wires the pure HID boost renewal helper at the former boostEnd renewal site.](https://github.com/semmmlee/UniXNU-xueying/blob/3bc2ad89fcd7363a742a28653d311a443208734a/package/CpuFreqProbe.cpp)
-- `source`: [Wave 4.7 adds sheng\_cpufreq\_hid\_boost\_report with 300 ms default renewal, 32 ms quiet-gap scope, explicit cpufreq-boost-ms override, and low-power/panel-off guards.](https://github.com/semmmlee/UniXNU-xueying/blob/3bc2ad89fcd7363a742a28653d311a443208734a/package/CpuFreqSnapshot.h)
-- `source`: [Deterministic host coverage for first full boost, sustained typing renewals, idle fallback, uninterrupted drag/scroll tail, explicit override, disabled renewal, low power, panel-off and thermal caps.](https://github.com/semmmlee/UniXNU-xueying/blob/3bc2ad89fcd7363a742a28653d311a443208734a/package/tests/cpufreq_host.cpp)
+- `source`: [SM8550 EPSS governor, thermal monitoring, and BoardClock added to Wave-2 build; Wave 4.7 wires the pure HID boost renewal helper at the former boostEnd renewal site.](https://github.com/semmmlee/UniXNU-xueying/blob/97f2be9f9797c02d871eb73f21c8e13e38394daa/package/CpuFreqProbe.cpp)
+- `source`: [Wave 4.7 adds sheng\_cpufreq\_hid\_boost\_report with 300 ms default renewal, 32 ms quiet-gap scope, explicit cpufreq-boost-ms override, and low-power/panel-off guards.](https://github.com/semmmlee/UniXNU-xueying/blob/97f2be9f9797c02d871eb73f21c8e13e38394daa/package/CpuFreqSnapshot.h)
+- `source`: [Deterministic host coverage for first full boost, sustained typing renewals, idle fallback, uninterrupted drag/scroll tail, explicit override, disabled renewal, low power, panel-off and thermal caps.](https://github.com/semmmlee/UniXNU-xueying/blob/97f2be9f9797c02d871eb73f21c8e13e38394daa/package/tests/cpufreq_host.cpp)
 
 ## Memory and DMA {#memory}
 
@@ -214,9 +215,9 @@ Components: `ArmSmmu4K`.
 
 ### Evidence {#memory-evidence}
 
-- `source`: [Silicon-verified CPH2551 memory map and carveouts reconciled against live DTB and uefiplat.cfg.](https://github.com/semmmlee/UniXNU-xueying/blob/3bc2ad89fcd7363a742a28653d311a443208734a/docs/HARDWARE.md)
-- `source`: [RAII lock wrapper for shared SM8550 apps\_smmu context bank access.](https://github.com/semmmlee/UniXNU-xueying/blob/3bc2ad89fcd7363a742a28653d311a443208734a/package/AppsSmmuLock.h)
-- `source`: [SM8550 SMMU bypass and helper headers staged for Wave-2 Wi-Fi/BT/GPU.](https://github.com/semmmlee/UniXNU-xueying/blob/3bc2ad89fcd7363a742a28653d311a443208734a/package/SmmuBypass.h)
+- `source`: [Silicon-verified CPH2551 memory map and carveouts reconciled against live DTB and uefiplat.cfg.](https://github.com/semmmlee/UniXNU-xueying/blob/97f2be9f9797c02d871eb73f21c8e13e38394daa/docs/HARDWARE.md)
+- `source`: [RAII lock wrapper for shared SM8550 apps\_smmu context bank access.](https://github.com/semmmlee/UniXNU-xueying/blob/97f2be9f9797c02d871eb73f21c8e13e38394daa/package/AppsSmmuLock.h)
+- `source`: [SM8550 SMMU bypass and helper headers staged for Wave-2 Wi-Fi/BT/GPU.](https://github.com/semmmlee/UniXNU-xueying/blob/97f2be9f9797c02d871eb73f21c8e13e38394daa/package/SmmuBypass.h)
 
 ## Storage and root {#storage}
 
@@ -259,7 +260,7 @@ Components: `ShengUfs`, `VirtioMmioBlock`, `VerifiedRoot`, `RamBlock`.
 
 ### Evidence {#storage-evidence}
 
-- `source`: [Verified sda15 unixnu LBAs \(84491008..123812607, 4096 B/sector\) recorded.](https://github.com/semmmlee/UniXNU-xueying/blob/3bc2ad89fcd7363a742a28653d311a443208734a/board.toml)
+- `source`: [Verified sda15 unixnu LBAs \(84491008..123812607, 4096 B/sector\) recorded.](https://github.com/semmmlee/UniXNU-xueying/blob/97f2be9f9797c02d871eb73f21c8e13e38394daa/board.toml)
 
 ## Display {#display}
 
@@ -289,6 +290,7 @@ Components: `GopFramebuffer`.
 - Ported the SM8550 DP hotplug, EDID, link training and external framebuffer path using FSA4480 at 0x42 on 0x988000. No PS5169 transactions or orientation GPIO 11.
 - The Open reported HPD and pin C but failed FSA4480 setup before AUX. Apply the live DT hub2 GPIO20/21 state, restore missing I2C timing only on a confirmed XO source, and record setup and transfer errors.
 - The HID build inputs include the volume button chord header. The scanout configuration is unchanged.
+- Wave 4.10 adds OpenPanel.cpp \(DSI0 0x0AE94000 MIPI DCS 0x51 3-byte big-endian DBV, normal range 16..3059, default 1638, level 0 true OLED black\), AppleARMBacklight.cpp \(PAC-safe AppleARMBacklight impersonation for macOS CoreBrightness slider + sheng\_display\_standby\_notify/sleepWake blanking\), BacklightProbe.cpp \(gated by backlight=1\), ButtonProbe.cpp power-button wake \(swallowing wake press so it never re-sleeps\), and TouchProbe.cpp panel-off touch suppression \(cmdline 987 B -&gt; 999 B\).
 
 ### Completion criteria {#display-completion}
 
@@ -296,16 +298,18 @@ Components: `GopFramebuffer`.
 
 ### Current limits {#display-limits}
 
-- External DP requires a compatible Alt Mode sink and device testing. The foldable panel target remains the unfolded inner display. DCS backlight control is pending.
+- External DP display verified on hardware \(Wave 5.1, c64e817\). Inner display runs at 60 Hz with fb-gpu=1 and DCS 0x51 brightness/standby. Wave 6 enables ShengDpu9Backend \(dpu-ubwc=2 default\) and OpenDpuVblank \(dpu-vblank=1 default with 50 ms CMD/video fail-safe self-test\) plus ShengAls \(als=2 default\), awaiting hardware verification.
 
 ### Next action {#display-next_action}
 
-- Rebuild Wave-3.1 on the M4 Mac and verify dpu-scanout=2 zero-copy frame rate on hardware.
+- Build and temporarily boot Wave 6; verify open-dpu9 UBWC 4.0, open-vblank self-test mode/cnt, and open-als QSH ambient\_light behavior.
 
 ### Evidence {#display-evidence}
 
-- `source`: [Wave-3.1 enables dpu-scanout=2, sheng-dpu-scanout=2, fb-half=2, ca-triple-buffer=1, and log-display=1.](https://github.com/semmmlee/UniXNU-xueying/blob/3bc2ad89fcd7363a742a28653d311a443208734a/board.toml)
-- `source`: [Wave-3 probes native\_touch\_probe\(\), sheng\_buttons\_probe\(\), and native\_hid\_input\_probe\(\) verified on hardware.](https://github.com/semmmlee/UniXNU-xueying/blob/3bc2ad89fcd7363a742a28653d311a443208734a/package/LegacyDisplayProbe.cpp)
+- `source`: [Wave-3.1 enables dpu-scanout=2, sheng-dpu-scanout=2, fb-half=2, ca-triple-buffer=1, and log-display=1.](https://github.com/semmmlee/UniXNU-xueying/blob/97f2be9f9797c02d871eb73f21c8e13e38394daa/board.toml)
+- `source`: [Wave-3 probes native\_touch\_probe\(\), sheng\_buttons\_probe\(\), and native\_hid\_input\_probe\(\) verified on hardware.](https://github.com/semmmlee/UniXNU-xueying/blob/97f2be9f9797c02d871eb73f21c8e13e38394daa/package/LegacyDisplayProbe.cpp)
+- `source`: [Wave 4.10 adds DSI0 DCS 0x51 OLED backlight/blanking with power-button wake and touch suppression.](https://github.com/semmmlee/UniXNU-xueying/blob/97f2be9f9797c02d871eb73f21c8e13e38394daa/package/OpenPanel.cpp)
+- `source`: [Wave 6 adds lean GIC SPI 83 VBlank provider with INTF\_1\_TEAR/VSYNC auto-detect and 50 ms fail-safe self-test.](https://github.com/semmmlee/UniXNU-xueying/blob/97f2be9f9797c02d871eb73f21c8e13e38394daa/package/OpenDpuVblank.cpp)
 
 ## Input {#input}
 
@@ -350,9 +354,9 @@ Components: `QcomGeniSpi`, `ShengHidInput`, `ShengNovatekTouch`.
 
 ### Evidence {#input-evidence}
 
-- `source`: [Clean BSD-2-Clause-Patent Goodix Berlin SPI protocol core verified on hardware \(625 frames decoded in Wave-3\).](https://github.com/semmmlee/UniXNU-xueying/blob/3bc2ad89fcd7363a742a28653d311a443208734a/package/GoodixGt9966.c)
-- `source`: [Wave-3.1 fixes falling-edge GPIO 25 pulse handling and sets default gFlip = 5 \(90 deg CW\).](https://github.com/semmmlee/UniXNU-xueying/blob/3bc2ad89fcd7363a742a28653d311a443208734a/package/TouchProbe.cpp)
-- `source`: [PMK8550/PM8550 buttons verified on hardware \(volume HUD appeared in Wave-3\).](https://github.com/semmmlee/UniXNU-xueying/blob/3bc2ad89fcd7363a742a28653d311a443208734a/package/ButtonProbe.cpp)
+- `source`: [Clean BSD-2-Clause-Patent Goodix Berlin SPI protocol core verified on hardware \(625 frames decoded in Wave-3\).](https://github.com/semmmlee/UniXNU-xueying/blob/97f2be9f9797c02d871eb73f21c8e13e38394daa/package/GoodixGt9966.c)
+- `source`: [Wave-3.1 fixes falling-edge GPIO 25 pulse handling and sets default gFlip = 5 \(90 deg CW\).](https://github.com/semmmlee/UniXNU-xueying/blob/97f2be9f9797c02d871eb73f21c8e13e38394daa/package/TouchProbe.cpp)
+- `source`: [PMK8550/PM8550 buttons verified on hardware \(volume HUD appeared in Wave-3\).](https://github.com/semmmlee/UniXNU-xueying/blob/97f2be9f9797c02d871eb73f21c8e13e38394daa/package/ButtonProbe.cpp)
 
 ## GPU {#gpu}
 
@@ -396,8 +400,8 @@ Components: `Adreno740`, `NativeMetal`, `Sm8550Platform`, `AdrenoPM4`, `AdrenoFi
 
 ### Evidence {#gpu-evidence}
 
-- `source`: [GMU/SQE/ZAP firmware embedding wired using scripts/data/xueying-gpu-inputs.json \(no binary in Git\).](https://github.com/semmmlee/UniXNU-xueying/blob/3bc2ad89fcd7363a742a28653d311a443208734a/scripts/build-adreno740-kits.py)
-- `source`: [Adreno 740 GMU/SQE/ZAP/NativeMetal power &amp; bring-up probe added.](https://github.com/semmmlee/UniXNU-xueying/blob/3bc2ad89fcd7363a742a28653d311a443208734a/package/GpuPowerProbe.cpp)
+- `source`: [GMU/SQE/ZAP firmware embedding wired using scripts/data/xueying-gpu-inputs.json \(no binary in Git\).](https://github.com/semmmlee/UniXNU-xueying/blob/97f2be9f9797c02d871eb73f21c8e13e38394daa/scripts/build-adreno740-kits.py)
+- `source`: [Adreno 740 GMU/SQE/ZAP/NativeMetal power &amp; bring-up probe added.](https://github.com/semmmlee/UniXNU-xueying/blob/97f2be9f9797c02d871eb73f21c8e13e38394daa/package/GpuPowerProbe.cpp)
 
 ## Network {#network}
 
@@ -439,8 +443,8 @@ Components: `Ath12kWifi`, `QcaBluetooth`.
 
 ### Evidence {#network-evidence}
 
-- `source`: [Added sheng-wifi=5 alongside wifi=5 after verifying PCIe0 iommu-map stream ID 0x1401 in xueying\_live.dtb.](https://github.com/semmmlee/UniXNU-xueying/blob/3bc2ad89fcd7363a742a28653d311a443208734a/board.toml)
-- `source`: [QcaBluetooth hardware-verified on CPH2551 with 5766 BLE scan reports.](https://github.com/semmmlee/UniXNU-xueying/blob/3bc2ad89fcd7363a742a28653d311a443208734a/package/BluetoothProbe.cpp)
+- `source`: [Added sheng-wifi=5 alongside wifi=5 after verifying PCIe0 iommu-map stream ID 0x1401 in xueying\_live.dtb.](https://github.com/semmmlee/UniXNU-xueying/blob/97f2be9f9797c02d871eb73f21c8e13e38394daa/board.toml)
+- `source`: [QcaBluetooth hardware-verified on CPH2551 with 5766 BLE scan reports.](https://github.com/semmmlee/UniXNU-xueying/blob/97f2be9f9797c02d871eb73f21c8e13e38394daa/package/BluetoothProbe.cpp)
 
 ## usb {#usb}
 
@@ -470,6 +474,7 @@ Components: `QcomDwc3`.
 - Wave 4.1 reached ADSP stage 13 and xHCI on the Open. BC notified 0x50 while PMIC flags stayed at 0x61 and no peripheral enumerated. Wave 4.2 handles completion without a value echo, bounds AP retries and records the actual SET response for verification.
 - Wave 4.2 saw USB product IDs before manual unplug. Wave 4.3 separates provisional children, registered devices, interfaces and media without holding the role lock during IORegistry traversal.
 - Wave 4.6 identified a mouse and iPhone but did not register their interfaces. Use the OnePlus Open Android xHCI low-then-high split-register write order instead of the inherited high-then-low sequence.
+- Wave 6 enables direct QMP USB3/DP combo PHY \(0x088e8000\) SuperSpeed mode \(usb-ss=1 default, usb-ss=0 fallback to USB 2.0 UTMI\) using TLMM GPIO 11 orientation serialized with qcom\_qmp\_set\_dp\_mode\(\) under gPhyMuxLock, without touching i2c@a80000 NXP NFC.
 
 ### Completion criteria {#usb-completion}
 
@@ -477,20 +482,20 @@ Components: `QcomDwc3`.
 
 ### Current limits {#usb-limits}
 
-- USB data stays at High Speed. Power requests are conditional on the Open PMIC protocol. Measure VBUS and verify enumeration on hardware.
+- SuperSpeed QMP USB 3.0 path \(without PS5169 retimer\) awaits Wave 6 hardware verification with DP hotplug/unplug.
 
 ### Next action {#usb-next_action}
 
-- Build and temporarily boot the revised USB host driver. Check configuration descriptor completion and registered interfaces before testing both plug orientations, hot-unplug and OTG shutdown.
+- Build and temporarily boot Wave 6; verify qcom-dwc3 usb3 qmp=1 log, SuperSpeed SSD/hub enumeration, both plug orientations, and DP Alt Mode coexistence.
 
 ### Evidence {#usb-evidence}
 
-- `source`: [PM8550B repeater tuning updated to match xueying\_live.dtb.](https://github.com/semmmlee/UniXNU-xueying/blob/3bc2ad89fcd7363a742a28653d311a443208734a/drivers/QcomDwc3/QcomEusb2Phy.h)
-- `source`: [Removed Xiaomi PS5169 retimer \(NXP NFC conflict on i2c@a80000\) and forced safe USB 2.0 HS path.](https://github.com/semmmlee/UniXNU-xueying/blob/3bc2ad89fcd7363a742a28653d311a443208734a/drivers/QcomDwc3/QcomDwc3.cpp)
+- `source`: [PM8550B repeater tuning updated to match xueying\_live.dtb.](https://github.com/semmmlee/UniXNU-xueying/blob/97f2be9f9797c02d871eb73f21c8e13e38394daa/drivers/QcomDwc3/QcomEusb2Phy.h)
+- `source`: [Removed Xiaomi PS5169 retimer \(NXP NFC conflict on i2c@a80000\) and forced safe USB 2.0 HS path.](https://github.com/semmmlee/UniXNU-xueying/blob/97f2be9f9797c02d871eb73f21c8e13e38394daa/drivers/QcomDwc3/QcomDwc3.cpp)
 
 ## Audio {#audio}
 
-`planned`
+`implemented`
 
 ### Hardware and dependencies {#audio-inputs}
 
@@ -498,36 +503,34 @@ Components: `QcomDwc3`.
 
 ### Configuration {#audio-configuration}
 
-- Read-only TFA9873 probe with battery worker. NativeIOA2Audio is not selected.
+- audio=1 enables XueyingAudioProbe + ShengAudioService + CoreAudio ShengAudio.driver HAL \(OnePlus Open Speakers\); Wave4Battery skips read-only amp probe when audio \!= 0.
 
 ### Procedure {#audio-procedure}
 
-- Bring up ADSP/GLINK/AudioReach first, then configure 4-slot 32-bit 48 kHz Secondary TDM and TFA9873 init.
+- Bring up ADSP/GLINK/AudioReach Secondary TDM \(4-slot 32-bit 48 kHz, 6.144 MHz BCLK\), configure 3x TFA9873 B0 with 0x36 phase inversion and hardware/software protection, and publish ShengAudio for CoreAudio HAL.
 
 ### Development findings {#audio-findings}
 
 - Verified in live CPH2551 DTB: i2c@a98000/tfa98xx@&\#123;34,35,36&\#125; \(nxp,tfa98xx, status=ok\). Amplifier 0x36 \(top-right\) is wired 180 degrees out of phase relative to 0x34 and 0x35 and requires sign inversion.
-- ShengAudioAbi.h supplies declarations only. No audio output has been verified.
-- ADSP and GLINK use the Open reserved region. Wave4Battery reads TFA9873 revision words only. The host test covers four-slot Q31 packing with polarity inversion on 0x36.
-- The read-only amplifier probe shares Wave4Battery.cpp and depends on the complete IOKit platform provider type at compile time.
-- Wave 4 stopped at ADSP firmware open with EFTYPE. Use the modem-specific FAT reader for the signed ADSP/DTB pair. PAS authentication and the carveout limits are unchanged.
-- The ADSP reached the channel stage on Wave 4.1. The hub2 recovery in Wave 4.2 is specific to the DP switch and does not change amplifier programming.
+- Implemented Wave 5 triple-speaker playback stack \(GPR\_MAX\_PACKET=1024, pure AudioReach Secondary TDM 520 B graph open matching OpenAudio v1.0.0.39, calibrated TFA9873 B0 init with BYHWCLIP=0 and DCVOS=47 adaptive boost, 82 Hz HPF + C1 soft limiter + 2 ms fade-in/out, ShengAudioService IOKit user client, and macOS CoreAudio ShengAudio.driver HAL plug-in\) — hardware-verified on CPH2551 in Wave 5.1 \(c64e817\) with OnePlus Open Speakers playback and volume control working.
+- Wave4Battery skips probeAmps\(\) when boot-arg audio \!= 0 so XueyingAudioProbe exclusively owns QUPv3 SE6 and reset GPIOs 50/56/173.
+- Wave 5.2 adds WCD9385 TX SoundWire built-in microphone capture \(ldob15 1.8 V, GPIO 108 reset, PRM LPASS\_CORE/DCODEC/TX\_CORE\_MCLK, VA+TX macros, SWR TX 0x06d30000, MICBIAS3 2.75 V -&gt; AMIC3 -&gt; ADC2 -&gt; TX DEC0, AudioReach subgraphs 0x4e07/0x4e03, disjoint DMA half at 0xD0008000\) gated by optional audio-mic=1 default.
 
 ### Completion criteria {#audio-completion}
 
-- All three TFA9873 speaker amplifiers play clean 48 kHz audio without clipping or phase cancellation.
+- All three TFA9873 speaker amplifiers play clean 48 kHz audio without clipping or phase cancellation; WCD9385 built-in microphone captures clean 48 kHz mono PCM.
 
 ### Current limits {#audio-limits}
 
-- No speaker playback. Board calibration, protected amplifier programming and the AudioReach TDM path remain pending.
+- Triple-speaker playback and volume control are hardware-verified; WCD9385 microphone capture awaits Wave 5.2 hardware verification.
 
 ### Next action {#audio-next_action}
 
-- Collect revision words, stock amplifier profiles and calibration data privately. Validate the playback graph and protection before unmuting.
+- Build and temporarily boot Wave 5.2; check xueying-mic log \(ready dev=1 peak/mean/nz\) and test recording in macOS Voice Memos / Sound Settings via existing ShengAudio.driver.
 
 ### Evidence {#audio-evidence}
 
-Collect evidence using the next action.
+- `source`: [Implements AudioReach Secondary TDM + 3x TFA9873 B0 + ShengAudio service integration.](https://github.com/semmmlee/UniXNU-xueying/blob/97f2be9f9797c02d871eb73f21c8e13e38394daa/package/XueyingAudioProbe.cpp)
 
 ## Power {#power}
 
@@ -552,6 +555,7 @@ Collect evidence using the next action.
 - Read ZY0602 registers at 0x55 on 0x880000 and 0x98c000. The macOS power source uses 69:31 weighting and registers after both gauges validate.
 - Wave4Battery includes IOPlatformExpert.h so the compiler can convert the platform provider to IOService for attach and detach.
 - The AP retry path keeps OTG dependent on a BC request, a safe gauge pair and UCSI source role. An ambiguous late enable response requires another disable transaction.
+- Wave 4.10 fixes frozen battery percentage by adding GENI I2C recovery and a 6 ms per-phase poll window on both ZY0602 buses, reading mAh registers 0x10/0x12, publishing macOS 27.3 powerd keys \(AppleRawExternalConnected, AppleRawCurrentCapacity, BatteryData, ChargerData, AdapterDetails, Serial, BatteryHealth\), syncing IOPMrootDomain AC state, fixing temperature scale to 0.01 C, and removing the GaugeDataValid property that triggered dasd sandbox denials.
 
 ### Completion criteria {#power-completion}
 
@@ -567,27 +571,29 @@ Collect evidence using the next action.
 
 ### Evidence {#power-evidence}
 
-- `source`: [Provides sheng\_power\_mode and IOPMrootDomain PM settings controller for Wave-2 kernel link.](https://github.com/semmmlee/UniXNU-xueying/blob/3bc2ad89fcd7363a742a28653d311a443208734a/package/ShengPowerPolicy.cpp)
+- `source`: [Provides sheng\_power\_mode and IOPMrootDomain PM settings controller for Wave-2 kernel link.](https://github.com/semmmlee/UniXNU-xueying/blob/97f2be9f9797c02d871eb73f21c8e13e38394daa/package/ShengPowerPolicy.cpp)
 
 ## video {#video}
 
-`planned`
+`implemented`
+
+Components: `QcomIris`.
 
 ### Hardware and dependencies {#video-inputs}
 
-- Qualcomm SM8550 Iris VPU30 \(0x0AA00000, apps\_smmu CB12, SIDs 0x1940/0x1947, VIDEO\_CC\_PLL0 720 MHz, TZ SCM PAS\_ID=9\) and OEM-signed vpu30\_4v.mbn.
+- Qualcomm SM8550 Iris VPU30 \(0x0AA00000, SPI 174, SIDs 0x1940/0x1947, video\_region@9bb00000+0x700000, TZ SCM PAS\_ID=9\) and OEM-signed vpu30\_4v.mbn \(supplied out-of-tree via /Users/Shared/unixnu-fw/vpu30\_4v.mbn or /private/var/ngpu/firmware/qcom/sm8550/sheng/vpu30\_4v.mbn\).
 
 ### Configuration {#video-configuration}
 
-- Deferred; QcomIris is not selected in board.toml yet.
+- QcomIris included in board.toml \[components\]; sheng-video=1 default \(sheng-video=0 disables\); C++23 volatile-safe VideoProbe.cpp + VideoToolboxProbe.cpp linked via build-gop-legacy-display-27.py.
 
 ### Procedure {#video-procedure}
 
-- After Stage-A and GPU bring-up, extract vpu30\_4v.mbn and integrate QcomIris.
+- Stage out-of-tree vpu30\_4v.mbn \(SHA-256 recorded in proprietary-files.txt\) to /Users/Shared/unixnu-fw/vpu30\_4v.mbn on the macOS Data volume, build Wave 6, and boot via fastboot boot.
 
 ### Development findings {#video-findings}
 
-- OnePlus Open Iris VPU30 hardware matches the SM8550 reference block; vpu30\_4v.mbn has been backed up locally outside Git.
+- Verified in live CPH2551 DTB: /soc/qcom,vidc@aa00000 \(qcom,msm-vidc-iris3, SPI 0xae, pas-id=9\), video\_region@9bb00000+0x700000, aop\_cmd\_db\_region@81c60000+0x20000, non\_secure\_cb 0x1940, and non\_secure\_pixel\_cb 0x1947 match SM8550 reference identically.
 
 ### Completion criteria {#video-completion}
 
@@ -595,51 +601,52 @@ Collect evidence using the next action.
 
 ### Current limits {#video-limits}
 
-- Deferred; not enabled yet.
+- Implemented in Wave 6; awaits build and hardware verification with out-of-tree vpu30\_4v.mbn.
 
 ### Next action {#video-next_action}
 
-- Extract vpu30\_4v.mbn and validate VPU carveout address after Stage-A boot.
+- Build and temporarily boot Wave 6; verify xueying-video ready/fw loaded logs and test VideoToolbox H.264/HEVC playback.
 
 ### Evidence {#video-evidence}
 
-Collect evidence using the next action.
+- `source`: [Wave 6 enables SM8550 Iris VPU30 with fallback firmware path /Users/Shared/unixnu-fw/vpu30\_4v.mbn and C++23 volatile fixes.](https://github.com/semmmlee/UniXNU-xueying/blob/97f2be9f9797c02d871eb73f21c8e13e38394daa/package/VideoProbe.cpp)
 
 ## foldable {#foldable}
 
-`planned`
+`implemented`
 
 ### Hardware and dependencies {#foldable-inputs}
 
-- Cover display panel, cover touch controller, hinge hall sensor, and electrical panel-off controls.
+- Cover display panel \(AC052 S 3 A0001, 1116x2484 on DSI1 @ 0x0AE96000 + VIG2/VIG3 @ 0x0AE09000/0x0AE0B000 scanning 0xB951C400\), cover touch controller, hinge hall sensor, and electrical panel-off controls.
 
 ### Configuration {#foldable-configuration}
 
-- Initial bring-up strictly targets the unfolded inner display only.
+- Initial bring-up targets the unfolded inner display; OpenPanel.cpp turns off the outer cover display automatically on boot \(cover-off=1 default, cover-off=0 disables\).
 
 ### Procedure {#foldable-procedure}
 
-- Always boot unfolded during Stages 0-3. Defer cover display, electrical panel-off, and fold-state switching to a later milestone.
+- Boot unfolded; open\_cover\_panel\_off\(\) verifies DISP\_CC gates and VIG2/VIG3 non-overlapping cover FB geometry, zeros the cover FB using volatile WC stores, and sends DSI1 DCS 0x51 0x00 0x00 + 0x28 + 0x10.
 
 ### Development findings {#foldable-findings}
 
 - iPadOS/XNU has no native foldable dual-panel dynamic switching; booting unfolded keeps ABL output fixed on the inner 2440x2268 panel.
+- Wave 5.1 \(c64e817, hardware-verified\) completely turns off the garbled outer cover display via cover FB clear + DSI1 DCS 0x51/0x28/0x10 sleep.
 
 ### Completion criteria {#foldable-completion}
 
-- Cover panel safely powered off when unfolded, or clean fold-state switching if implemented later.
+- Cover panel safely turned off when unfolded.
 
 ### Current limits {#foldable-limits}
 
-- Cover display and hinge sensor are out of scope for initial bring-up.
+- Dynamic fold-state switching and hinge hall sensor remain deferred.
 
 ### Next action {#foldable-next_action}
 
-- Confirm unfolded inner display behavior during Stage-1 UEFI testing before touching cover panel hardware.
+- Keep cover-off=1 default for unfolded daily-driver use.
 
 ### Evidence {#foldable-evidence}
 
-Collect evidence using the next action.
+- `source`: [Wave 5.1 \(c64e817\) hardware-verified outer cover display turned off cleanly via cover FB clear + DSI1 DCS 0x51/0x28/0x10.](https://github.com/semmmlee/UniXNU-xueying/blob/97f2be9f9797c02d871eb73f21c8e13e38394daa/package/OpenPanel.cpp)
 
 ## Image assembly {#packaging}
 
@@ -682,8 +689,8 @@ Components: `XnuPrelink`.
 
 ### Evidence {#packaging-evidence}
 
-- `source`: [Wave-3 builder adds HID/GT9966/buttons build and PAC vtable audit against hid-device-26C5035r.json.](https://github.com/semmmlee/UniXNU-xueying/blob/3bc2ad89fcd7363a742a28653d311a443208734a/scripts/build-gop-legacy-display-27.py)
-- `source`: [Expanded preflight checks for Wave-3 input files, scripts, archive ordering, and &lt;= 1000B cmdline.](https://github.com/semmmlee/UniXNU-xueying/blob/3bc2ad89fcd7363a742a28653d311a443208734a/scripts/check-package.py)
+- `source`: [Wave-3 builder adds HID/GT9966/buttons build and PAC vtable audit against hid-device-26C5035r.json.](https://github.com/semmmlee/UniXNU-xueying/blob/97f2be9f9797c02d871eb73f21c8e13e38394daa/scripts/build-gop-legacy-display-27.py)
+- `source`: [Expanded preflight checks for Wave-3 input files, scripts, archive ordering, and &lt;= 1000B cmdline.](https://github.com/semmmlee/UniXNU-xueying/blob/97f2be9f9797c02d871eb73f21c8e13e38394daa/scripts/check-package.py)
 
 ## Diagnostics {#diagnostics}
 
@@ -726,7 +733,7 @@ Components: `XnuPrelink`.
 
 ### Evidence {#diagnostics-evidence}
 
-- `source`: [OnePlus Open hardware dossier and SM8550 diff table written.](https://github.com/semmmlee/UniXNU-xueying/blob/3bc2ad89fcd7363a742a28653d311a443208734a/docs/HARDWARE.md)
-- `source`: [Wave 4.7 host test entry point compiles and runs cpufreq\_host.cpp with the existing Wave-4 cases.](https://github.com/semmmlee/UniXNU-xueying/blob/3bc2ad89fcd7363a742a28653d311a443208734a/scripts/test-wave4.sh)
+- `source`: [OnePlus Open hardware dossier and SM8550 diff table written.](https://github.com/semmmlee/UniXNU-xueying/blob/97f2be9f9797c02d871eb73f21c8e13e38394daa/docs/HARDWARE.md)
+- `source`: [Wave 4.7 host test entry point compiles and runs cpufreq\_host.cpp with the existing Wave-4 cases.](https://github.com/semmmlee/UniXNU-xueying/blob/97f2be9f9797c02d871eb73f21c8e13e38394daa/scripts/test-wave4.sh)
 
 </div>
