@@ -145,7 +145,7 @@
 | [Xiaomi Redmi 7 / Redmi Y3 \(onclite\), Qualcomm MSM8953 Snapdragon 632, 3 GiB RAM](/zh/devices/models/onclite) | onclite | MSM8953 | 1 |
 | [一加 13T](/zh/devices/models/oneplus13t) | oneplus13t | SM8750 | 2 |
 | [Redmi Turbo 4 Pro](/zh/devices/models/onyx) | onyx | SM8735 | 2 |
-| [OnePlus Pad Pro OPD2404 / OP5D77L1, native 16 KiB macOS port](/zh/devices/models/opd2404) | opd2404 | SM8650 | 2 |
+| [OnePlus Pad Pro OPD2404 / OP5D77L1, native 16 KiB macOS port](/zh/devices/models/opd2404) | opd2404 | SM8650 | 3 |
 | [OPPO Pad 5 Pro \(OPD2511, OP6546L1, canoe\): UniXNU bring-up](/zh/devices/models/opd2511) | opd2511 | SM8850P | 1 |
 | [OPPO Pad mini 5G \(OPD2515, SM8845P / Alor\)](/zh/devices/models/opd2515) | opd2515 | SM8845 | 2 |
 | [Orange Pi 5 Plus \(RK3588, 8 GB, SD only, HDMI only\)](/zh/devices/models/opi5plus) | opi5plus | RK3588 | 1 |
@@ -167,6 +167,7 @@
 | [Redmi K30 5G](/zh/devices/models/picasso) | picasso | SM7250 | 9 |
 | [小米平板 6](/zh/devices/models/pipa) | pipa | SM8250 | 7 |
 | [一加 Ace 3（PJE110）](/zh/devices/models/pje110) | pje110 |  | 1 |
+| [OPPO Reno11 5G \(PJH110, MediaTek MT6896 / Dimensity 8200\) UniXNU bring-up](/zh/devices/models/pjh110) | pjh110 | MT6896 | 1 |
 | [HUAWEI MateBook E 2019 \(SDM850\)](/zh/devices/models/planck) | planck | SDM845 | 1 |
 | [OPPO Find X9 Ultra](/zh/devices/models/pma120) | pma120 | SM8850 | 1 |
 | [小米 MIX 2S](/zh/devices/models/polaris) | polaris | SDM845 | 4 |

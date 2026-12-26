@@ -6,7 +6,7 @@
 
 XREAL Android XR Puck \(Aura\), Qualcomm SXR2330P. visionOS 27.2.1 \(24N124\) reaches the Home View over DisplayPort, tethered: RAM-booted with fastboot boot, root and Data served by a host over USB. Android stays the default boot.
 
-Source record: [porting.toml](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/cb162d0d19eccf2c2287d7132d4f45d5060a2817/porting.toml), `cb162d0d19eccf2c2287d7132d4f45d5060a2817`.
+Source record: [porting.toml](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/7855570127a541772b95c0a001b6bb971f4770c8/porting.toml), `7855570127a541772b95c0a001b6bb971f4770c8`.
 
 This page is generated from the device record.
 
@@ -49,14 +49,18 @@ Components: `ArmDTPlatform`, `ArmCpu`, `XnuPrelink`, `SoftwareAES`.
 
 ### Development findings {#configuration-findings}
 
+- visionOS 27 installs network rules \(NECP\) with a signing identifier and no program UUID, one for each app that is not Apple's; XNU 12377 needs patches/xnu-12377/niobe-necp-signing-identifier.patch, or each of them applies to every program.
 - No prelink bindings exist for a RealityDevice kernelcache, so the kernel side stays on 24A446 while userspace is 24N124.
 - visionOS daemons need visionOS's own sandbox collections: scripts/patch-sandbox-collections.py puts them in the payload's kernel.
 - visionOS offers environments on a board it takes for a virtual device only with the feature flag RealityEnvironment/ShowEnvironmentsOnSimulator; niobe-feature-flags.patch writes it into Data before launchd starts \(niobe-feature-flags=0 leaves it out\).
 - locationd crash-looped until the feature flag CoreLocation/CLAutoCohort was switched off; the same patch writes it.
 - Kernel flags in axrpuck\_defconfig may not point at files an archive builder stages: the first pass of a new output tree compiles before those builders run.
 - The kernel command line holds 1000 bytes; settings every run uses belong in the code as defaults, not in board.toml.
+- Trust modules can be added at run time only with apps=1 \(niobe-apps-trust.patch\); without it the runtime is initialized as Apple does for this kind of kernel.
 - launchd and MobileGestalt look for device tree nodes named wlan and bluetooth. niobe-bluetooth-addon.patch puts the adapted bluetoothd over /usr/sbin only after its library is over /usr/lib, and only when both match their SHA-256.
 - The result of a Wi-Fi join is longer than kev\_post\_msg takes; sheng-wifi-association-event.patch raises the limit for Apple's 802.11 events only.
+- The Cortex-A78C has no FJCVTZS, which Apple's JavaScriptCore uses without asking; niobe-emulate-fjcvtzs.patch emulates it for user processes. Before that Safari's pages ended in a crash loop.
+- niobe-prof=2 and 3 follow one of the Home View's threads with all its stacks \(niobe-thread-top-profile.patch\).
 
 ### Completion criteria {#configuration-completion}
 
@@ -73,9 +77,9 @@ Components: `ArmDTPlatform`, `ArmCpu`, `XnuPrelink`, `SoftwareAES`.
 
 ### Evidence {#configuration-evidence}
 
-- `source`: [Component, archive, prelink and identity selection.](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/cb162d0d19eccf2c2287d7132d4f45d5060a2817/board.toml)
-- `source`: [Replaces the sandbox profile collections with 24N124's.](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/cb162d0d19eccf2c2287d7132d4f45d5060a2817/scripts/patch-sandbox-collections.py)
-- `source`: [A kernel build from an empty output tree passed under visionos-27.2.1-24N124 on 2026-12-22, without warnings in the kernel passes' output.](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/cb162d0d19eccf2c2287d7132d4f45d5060a2817/configs/axrpuck_defconfig)
+- `source`: [Component, archive, prelink and identity selection.](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/7855570127a541772b95c0a001b6bb971f4770c8/board.toml)
+- `source`: [Replaces the sandbox profile collections with 24N124's.](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/7855570127a541772b95c0a001b6bb971f4770c8/scripts/patch-sandbox-collections.py)
+- `source`: [A kernel build from an empty output tree passed under visionos-27.2.1-24N124 on 2026-12-22, without warnings in the kernel passes' output.](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/7855570127a541772b95c0a001b6bb971f4770c8/configs/axrpuck_defconfig)
 
 ## Firmware and boot {#firmware}
 
@@ -114,8 +118,8 @@ Components: `DarwinBoot`.
 
 ### Evidence {#firmware-evidence}
 
-- `source`: [First firmware boots, payload discovery and the Android chainload.](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/cb162d0d19eccf2c2287d7132d4f45d5060a2817/reports/bringup-2026-12-16.md)
-- `source`: [Names the optional radio files a user takes from their own puck; none is pinned or included.](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/cb162d0d19eccf2c2287d7132d4f45d5060a2817/proprietary-files.txt)
+- `source`: [First firmware boots, payload discovery and the Android chainload.](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/7855570127a541772b95c0a001b6bb971f4770c8/reports/bringup-2026-12-16.md)
+- `source`: [Names the optional radio files a user takes from their own puck; none is pinned or included.](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/7855570127a541772b95c0a001b6bb971f4770c8/proprietary-files.txt)
 
 ## CPU and interrupts {#cpu}
 
@@ -129,6 +133,7 @@ Components: `DarwinBoot`.
 
 - smp=1 cpus=5: five cores run XNU, the sixth is kept for the RAM-log escape; cpu0-1 are tagged E, cpu2-5 P.
 - cf=2 raises the CPU clocks \(up to 2707 MHz\) and ddr=4224 votes for the memory speed Android pairs with them; both are the defaults.
+- llcc=3 \(the default\) turns on the system cache as Android does, for the CPUs, the SMMUs' walks, writes and the GPU; llcc=2 leaves the GPU out, llcc=1 only reads it.
 
 ### Procedure {#cpu-procedure}
 
@@ -140,6 +145,7 @@ Components: `DarwinBoot`.
 - Secondary start needed an MPIDR mask, cache cleaning of what the cores read uncached, and recovery of a lost start-up IPI \(UniXNU-niobe-common\).
 - Without a memory vote from the CPUs, DDR stays at the display's request, about 750 MHz. With windows open on the glasses, 4224 MHz gives 42 to 44 pictures a second instead of 29 to 30.
 - The wlan and bluetooth nodes of the device tree describe no processor or clock; the processor nodes are unchanged.
+- The firmware leaves the system cache behind the 4 MiB L3 inactive. With the CPUs' 4 MiB slice on, a dependent load over 8 MiB takes 38.5 ns instead of 63.4, and the home menu over a window is drawn at the full 72 Hz about 65 percent of the time under a turning head instead of 16.
 
 ### Completion criteria {#cpu-completion}
 
@@ -155,8 +161,9 @@ Components: `DarwinBoot`.
 
 ### Evidence {#cpu-evidence}
 
-- `source`: [CPU topology and PSCI enable method.](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/cb162d0d19eccf2c2287d7132d4f45d5060a2817/dts/axrpuck.dts)
-- `source`: [CPU, L3 and memory votes with a temperature limit.](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/cb162d0d19eccf2c2287d7132d4f45d5060a2817/package/AxrpuckCpuFreq.cpp)
+- `source`: [CPU topology and PSCI enable method.](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/7855570127a541772b95c0a001b6bb971f4770c8/dts/axrpuck.dts)
+- `source`: [CPU, L3 and memory votes with a temperature limit.](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/7855570127a541772b95c0a001b6bb971f4770c8/package/AxrpuckCpuFreq.cpp)
+- `source`: [System cache slices, set up as the vendor's driver does.](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/7855570127a541772b95c0a001b6bb971f4770c8/package/AxrpuckLlcc.cpp)
 
 ## Memory and DMA {#memory}
 
@@ -198,9 +205,9 @@ Components: `DarwinBoot`.
 
 ### Evidence {#memory-evidence}
 
-- `source`: [Board SMMU domains.](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/cb162d0d19eccf2c2287d7132d4f45d5060a2817/package/AxrpuckSmmu.cpp)
-- `source`: [Kernel map split that leaves room for GPU buffers.](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/cb162d0d19eccf2c2287d7132d4f45d5060a2817/patches/xnu-12377/niobe-kmem-shared-range.patch)
-- `source`: [Bootstrap tables and address space for a 10 GiB window.](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/cb162d0d19eccf2c2287d7132d4f45d5060a2817/patches/xnu-12377/niobe-memory-window.patch)
+- `source`: [Board SMMU domains.](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/7855570127a541772b95c0a001b6bb971f4770c8/package/AxrpuckSmmu.cpp)
+- `source`: [Kernel map split that leaves room for GPU buffers.](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/7855570127a541772b95c0a001b6bb971f4770c8/patches/xnu-12377/niobe-kmem-shared-range.patch)
+- `source`: [Bootstrap tables and address space for a 10 GiB window.](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/7855570127a541772b95c0a001b6bb971f4770c8/patches/xnu-12377/niobe-memory-window.patch)
 
 ## Storage and root {#storage}
 
@@ -215,6 +222,7 @@ Components: `AppleKeyStoreState`.
 ### Configuration {#storage-configuration}
 
 - No UFS node in the DTS. qcom-usb-block=1 attaches a block device served by a host over USB: the unmodified visionOS System image read-only, and a writable Data container.
+- apps=1 \(default off\) lets a root program with the entitlement com.unixnu.puck.apps fetch a file the host has waiting on that link and add code hashes to the trust cache until the next start \(package/AxrpuckApps.cpp\).
 
 ### Procedure {#storage-procedure}
 
@@ -227,6 +235,7 @@ Components: `AppleKeyStoreState`.
 - Display pictures share the bridge's USB link; at 3840x1200 they come from a buffer allocated when the display mode changes, not from the bridge's memory.
 - macOS's ioreg writes control characters of other USB devices' strings into its XML; the log collector removes them before parsing.
 - The USB disk works unchanged beside the smaller log backlog \(224 KiB\) of the same module: visionOS boots from it with both radios on.
+- AMFI of 24A446 takes raw version-2 trust modules of the legacy type at run time once the runtime is initialized to allow them.
 
 ### Completion criteria {#storage-completion}
 
@@ -243,7 +252,9 @@ Components: `AppleKeyStoreState`.
 
 ### Evidence {#storage-evidence}
 
-- `source`: [Starts the USB block bridge before root matching.](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/cb162d0d19eccf2c2287d7132d4f45d5060a2817/patches/xnu-12377/niobe-usb-block-start.patch)
+- `source`: [Starts the USB block bridge before root matching.](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/7855570127a541772b95c0a001b6bb971f4770c8/patches/xnu-12377/niobe-usb-block-start.patch)
+- `source`: [Trust modules at run time with apps=1. On 2026-12-25 an ad-hoc signed app sent over the link was installed and ran, also after a restart.](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/7855570127a541772b95c0a001b6bb971f4770c8/patches/xnu-12377/niobe-apps-trust.patch)
+- `source`: [2026-12-25: with an outside app installed, visionOS 27 adds a network rule that has a signing identifier and no program UUID. XNU read the identifier only beside a UUID, so the rule cut every program off the local network, the glasses' USB network link too. Fixed: the app stays refused, other programs get through \(seen on the device with 111 rules loaded\).](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/7855570127a541772b95c0a001b6bb971f4770c8/patches/xnu-12377/niobe-necp-signing-identifier.patch)
 
 ## Display {#display}
 
@@ -258,7 +269,7 @@ Components: `GopFramebuffer`.
 ### Configuration {#display-configuration}
 
 - adsp=2 ucsi=1 dp=4: the DPU scans out over DisplayPort, 1920x1080 for a monitor or 3840x1200 side by side for the glasses \(chosen from the EDID at start-up\).
-- dp-hz=72 or 90 drives the glasses faster than 60 Hz, in YCbCr 4:2:2.
+- The glasses run at 72 Hz; dp-hz=60 or 90 changes that. 72 and 90 Hz go out as YCbCr 4:2:2.
 - On the glasses the DPU reads the compositor's surfaces itself \(dp-direct=0 copies\); on a monitor the CPU copies them.
 
 ### Procedure {#display-procedure}
@@ -272,12 +283,17 @@ Components: `GopFramebuffer`.
 - The compositor starts only with stand-ins for the headset's display services and the virtual RealityDevice product ID.
 - RealityKit fills the second eye's slice only through vertex amplification.
 - backboardd's sandbox maps no library from /usr/libexec, so the stereo library lives in the Metal driver's bundle.
-- The glasses turn each picture for the head's motion since it was drawn, from the pose in its header; they correct turns only, not a change of place.
+- The glasses turn each picture for the head's motion since it was drawn, from the pose in its header; they correct turns only, not a change of place. For that the compositor looks every layer up from where the eyes will be when its picture is lit \(view-move=1, the default\): the same picture shown twice, at half rate, still stands still while the head moves sideways.
+- That needs the distance of every pixel. Without it a window 2 m away, taken for 1.2 m, moved 1.7 times too far. The depth unit has no linear mode, so a shared depth texture reaches no other process: xr/AxrpuckDepth.h copies it, a quarter as wide and high, into the texture's own surface.
+- A picture is drawn with the pose first asked for at its time. The render loop asks again after encoding, but nothing is drawn with that answer; stamping it puts the picture 14 ms off.
+- The USB grab reads the buffer on screen for 27 ms: only its top 350 rows or so belong to the picture stamped in the first row. Measure there.
 - For a display that is not a headset's own, wakeboardd composites on its own 60 Hz timer whatever the panel does. xr/AxrpuckXr.c replaces that timer with frames counted from the panel's refreshes \(kern.axrpuck\_refresh\), so at 90 Hz it composites up to 90 times a second.
 - wakeboardd's deadline \(wb-early\) is 7.5 ms before the refresh at 72 Hz and 5 ms at higher rates, and the flush is taken until 1.7 ms before it \(dp-cut\); with 0.5 ms or less the picture misses the refresh and the rate locks at 45.
 - backboardd chooses between the full and half rate itself \(RealitySimulation's automatic frame rate\): it goes back to the full rate only when a picture's expected time fits in one refresh and its drawing thread is idle for more than one refresh in two. In the Home View that thread needs about 10 ms of 11.1; streaming the system's log to the host costs enough to hold it at half rate \(measured 2026-12-24, xr/AxrpuckXr.c reports both numbers\).
 - RealityKit simulates and draws one after the other on one thread, which does not fit into a refresh here. RealitySimulation's MultithreadedRenderingEnabled gives drawing its own thread, but visionOS 27.2.1 leaves it off and incomplete: the library joins that thread to the render loop's workgroup, and NativeMetal lets it commit past a place the simulation has reserved in the GPU queue \(NATIVE\_METAL\_RESERVATIONS\_PER\_THREAD\). Without the first backboardd is killed, without the second it freezes for 10 s at a time. re-mt=0 turns it off.
 - At 72 Hz with the Home View over a window, 5 ms before the refresh gave 66 to 67 pictures a second and 7 ms or more gives 72, with the same 83 ms from pose to light \(measured 2026-12-25 with the log stream off; dp rate in the kernel log\).
+- dp rate counts the compositor's pictures. How often the Home View itself is drawn is in the plug-in's line 'pace of 6 minutes'.
+- 72 Hz is the built-in rate for the glasses: every image used it, and the kernel command line has no room left for it.
 
 ### Completion criteria {#display-completion}
 
@@ -296,8 +312,9 @@ Components: `GopFramebuffer`.
 
 ### Evidence {#display-evidence}
 
-- `source`: [DisplayPort bring-up, bandwidth votes and DPU scanout.](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/cb162d0d19eccf2c2287d7132d4f45d5060a2817/package/AxrpuckDp.cpp)
-- `source`: [Compositor frames counted from the panel's refreshes; checked on the host by test\_frames in xr/tests, and worn on 2026-12-24 at 90 Hz: 90 composites a second in the Home View.](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/cb162d0d19eccf2c2287d7132d4f45d5060a2817/xr/AxrpuckFrames.h)
+- `source`: [DisplayPort bring-up, bandwidth votes and DPU scanout.](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/7855570127a541772b95c0a001b6bb971f4770c8/package/AxrpuckDp.cpp)
+- `source`: [Composite that follows the head's place. Measured 2026-12-25 with a made-up head swinging 5 cm either way at 1.5 Hz: Settings, 2 m away, goes 41.3 px either way, as when it is drawn there \(41.4\), and is right 52 ms after its pose, when it is lit. The GPU needs about 2 ms for it. Geometry checked by test\_layer\_move, test\_places and test\_light in xr/tests.](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/7855570127a541772b95c0a001b6bb971f4770c8/xr/AxrpuckMove.h)
+- `source`: [Compositor frames counted from the panel's refreshes; checked on the host by test\_frames in xr/tests, and worn on 2026-12-24 at 90 Hz: 90 composites a second in the Home View.](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/7855570127a541772b95c0a001b6bb971f4770c8/xr/AxrpuckFrames.h)
 
 ## Input {#input}
 
@@ -340,11 +357,11 @@ Components: `GopFramebuffer`.
 
 ### Evidence {#input-evidence}
 
-- `source`: [HID pointer service.](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/cb162d0d19eccf2c2287d7132d4f45d5060a2817/package/AxrpuckTouchHid.cpp)
-- `source`: [Button polling and Crown mapping.](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/cb162d0d19eccf2c2287d7132d4f45d5060a2817/package/AxrpuckButtons.cpp)
-- `source`: [The glasses' motion sensor over USB; kern.axrpuck\_head and kern.axrpuck\_refresh give userspace the head's pose and the panel's refresh.](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/cb162d0d19eccf2c2287d7132d4f45d5060a2817/package/AxrpuckGlassesUsb.cpp)
-- `source`: [Head position between the tracker's results; worn with 6DoF on 2026-12-23, without visible overshoot.](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/cb162d0d19eccf2c2287d7132d4f45d5060a2817/package/AxrpuckHeadPlace.h)
-- `source`: [Not input: the host test of area wireless, kept with the other tests.](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/cb162d0d19eccf2c2287d7132d4f45d5060a2817/package/tests/wireless_host.c)
+- `source`: [HID pointer service.](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/7855570127a541772b95c0a001b6bb971f4770c8/package/AxrpuckTouchHid.cpp)
+- `source`: [Button polling and Crown mapping.](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/7855570127a541772b95c0a001b6bb971f4770c8/package/AxrpuckButtons.cpp)
+- `source`: [The glasses' motion sensor over USB; kern.axrpuck\_head and kern.axrpuck\_refresh give userspace the head's pose, place and speed and the panel's refresh.](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/7855570127a541772b95c0a001b6bb971f4770c8/package/AxrpuckGlassesUsb.cpp)
+- `source`: [Head position between the tracker's results; worn with 6DoF on 2026-12-23, without visible overshoot.](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/7855570127a541772b95c0a001b6bb971f4770c8/package/AxrpuckHeadPlace.h)
+- `source`: [Not input: the host test of area wireless, kept with the other tests.](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/7855570127a541772b95c0a001b6bb971f4770c8/package/tests/wireless_host.c)
 
 ## GPU {#gpu}
 
@@ -370,6 +387,8 @@ Components: `GopFramebuffer`.
 - The White Sands environment draws completely since 2026-12-22. It needed a 1 GiB GPU window for RealityEnvironment, VK\_KHR\_fragment\_shader\_barycentric in Turnip, and constant samplers merged by branches in the shader translator.
 - Mesa's ir3 let a mad read its last source too early when that is half of a full register, and looked at one word only of a 128-wide wave's vote. scripts/data/mesa corrects both; measured on the device before and after.
 - NativeMetal, ported to this GPU outside this repository, has drawn the boot logo, the Home View and environments since 2026-12-23. Apps still use AdrenoMetal and Turnip.
+- The GPU's system cache slices \(llcc=3\) do not shorten any pass: switched every 80 s, the Home View's took 7.59 and 7.63 ms, an environment's 5.29 and 5.28 ms.
+- The board's other kernel objects \(trackpad, sensors, AxrpuckApps.cpp and more\) are compiled and linked by build-axrpuck-gpu.py too.
 
 ### Completion criteria {#gpu-completion}
 
@@ -387,9 +406,9 @@ Components: `GopFramebuffer`.
 
 ### Evidence {#gpu-evidence}
 
-- `source`: [Board glue of the Adreno830 driver.](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/cb162d0d19eccf2c2287d7132d4f45d5060a2817/package/AxrpuckGpuBoard.cpp)
-- `source`: [The mad timing rule, with the measurement it comes from.](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/cb162d0d19eccf2c2287d7132d4f45d5060a2817/scripts/data/mesa/ir3-mad-mixed-size-delay.patch)
-- `source`: [Not GPU: called by build-axrpuck-gpu.py, which fills the kernel archive, for area wireless.](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/cb162d0d19eccf2c2287d7132d4f45d5060a2817/scripts/axrpuck_wireless.py)
+- `source`: [Board glue of the Adreno830 driver.](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/7855570127a541772b95c0a001b6bb971f4770c8/package/AxrpuckGpuBoard.cpp)
+- `source`: [The mad timing rule, with the measurement it comes from.](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/7855570127a541772b95c0a001b6bb971f4770c8/scripts/data/mesa/ir3-mad-mixed-size-delay.patch)
+- `source`: [Not GPU: called by build-axrpuck-gpu.py, which fills the kernel archive, for area wireless.](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/7855570127a541772b95c0a001b6bb971f4770c8/scripts/axrpuck_wireless.py)
 
 ## Network {#network}
 
@@ -411,6 +430,7 @@ Components: `GopFramebuffer`.
 
 - Only event ring 0 has an interrupt line, so rings 1 and 2 are polled.
 - With two DisplayPort lanes the PHY runs in combined mode, so the glasses have SuperSpeed next to the picture \(dp-usb3=0: DisplayPort only\). They attach before the host controller runs, so their connector is reset once it does.
+- The glasses restart themselves about a minute after a start at 72 Hz, and sometimes their USB link does not train again until the connector is reset.
 
 ### Completion criteria {#network-completion}
 
@@ -427,7 +447,7 @@ Components: `GopFramebuffer`.
 
 ### Evidence {#network-evidence}
 
-- `source`: [USB host bring-up on port 0.](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/cb162d0d19eccf2c2287d7132d4f45d5060a2817/package/AxrpuckUsbHost.cpp)
+- `source`: [USB host bring-up on port 0, and attaching the glasses again when they went and do not come back.](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/7855570127a541772b95c0a001b6bb971f4770c8/package/AxrpuckUsbHost.cpp)
 
 ## wireless {#wireless}
 
@@ -455,6 +475,9 @@ Components: `GopFramebuffer`.
 - visionOS's wifid starts only with a device tree node wlan and speaks iPadOS 27's Apple80211 layouts.
 - Settings offers Bluetooth only with a device tree node bluetooth, and bluetoothd wants local-mac-address in it.
 - Aborting the UART engine leaves its DMA with the old buffer; without a reset the controller's first answer after a restart is lost.
+- wifid aborts after a join unless MobileGestalt knows the Wi-Fi address \(/chosen mac-address-wifi0\), and waits for ever on a scan of held results that gets no end event.
+- On 2026-12-25 the puck joined a WPA2 network from Settings and loaded pages in Safari, and headphones paired and played sound.
+- wifid asks for the bounds of the signal \(request 106\). Left unanswered, its threshold is +7 dBm and it joins nothing by itself; with -90, -40 and -75 dBm it joined the known network after a boot \(2026-12-25\).
 
 ### Completion criteria {#wireless-completion}
 
@@ -462,18 +485,17 @@ Components: `GopFramebuffer`.
 
 ### Current limits {#wireless-limits}
 
-- Settings lists Wi-Fi networks; joining one was never tried.
-- Settings switches Bluetooth off and on and scans; nothing was paired yet.
+- An iPhone does not pair, in either direction.
 - The driver polls instead of taking interrupts.
 
 ### Next action {#wireless-next_action}
 
-- Join a Wi-Fi network and pair a Bluetooth device \(WIFI\_BLUETOOTH.md sections 8 and 9\).
+- Find why an iPhone does not pair.
 
 ### Evidence {#wireless-evidence}
 
-- `source`: [Wiring with sources, steps, review list and plan of the first boots.](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/cb162d0d19eccf2c2287d7132d4f45d5060a2817/WIFI_BLUETOOTH.md)
-- `source`: [Host tests of the computations: DMA tables, allocator, resource-manager registers, UART rates, file names.](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/cb162d0d19eccf2c2287d7132d4f45d5060a2817/package/tests/wireless_host.c)
+- `source`: [Wiring with sources, steps, review list and plan of the first boots.](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/7855570127a541772b95c0a001b6bb971f4770c8/WIFI_BLUETOOTH.md)
+- `source`: [Host tests of the computations: DMA tables, allocator, resource-manager registers, UART rates, file names.](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/7855570127a541772b95c0a001b6bb971f4770c8/package/tests/wireless_host.c)
 
 ## Audio {#audio}
 
@@ -511,8 +533,8 @@ Components: `GopFramebuffer`.
 
 ### Evidence {#audio-evidence}
 
-- `source`: [Null-sink CoreAudio driver.](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/cb162d0d19eccf2c2287d7132d4f45d5060a2817/hal/AxrpuckAudio/README.md)
-- `source`: [DisplayPort playback through the ADSP: 48000 frames/s for nine minutes, no stall; the test tone was heard on the monitor and visionOS's own sound was recorded from the port.](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/cb162d0d19eccf2c2287d7132d4f45d5060a2817/package/AxrpuckDpAudio.cpp)
+- `source`: [Null-sink CoreAudio driver.](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/7855570127a541772b95c0a001b6bb971f4770c8/hal/AxrpuckAudio/README.md)
+- `source`: [DisplayPort playback through the ADSP: 48000 frames/s for nine minutes, no stall; the test tone was heard on the monitor and visionOS's own sound was recorded from the port.](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/7855570127a541772b95c0a001b6bb971f4770c8/package/AxrpuckDpAudio.cpp)
 
 ## Power {#power}
 
@@ -552,8 +574,8 @@ Components: `GopFramebuffer`.
 
 ### Evidence {#power-evidence}
 
-- `source`: [Temperature sensors and fan control.](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/cb162d0d19eccf2c2287d7132d4f45d5060a2817/package/AxrpuckThermal.cpp)
-- `source`: [ADSP start and the RPMh votes for rails, bandwidth and memory speed.](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/cb162d0d19eccf2c2287d7132d4f45d5060a2817/package/AxrpuckAdsp.cpp)
+- `source`: [Temperature sensors and fan control.](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/7855570127a541772b95c0a001b6bb971f4770c8/package/AxrpuckThermal.cpp)
+- `source`: [ADSP start and the RPMh votes for rails, bandwidth and memory speed.](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/7855570127a541772b95c0a001b6bb971f4770c8/package/AxrpuckAdsp.cpp)
 
 ## Image assembly {#packaging}
 
@@ -617,6 +639,7 @@ Collect evidence using the next action.
 - Screenshots follow the display mode: the USB side takes a new framebuffer when the glasses' 3840x1200 one replaces the firmware's.
 - The USB log collector reads ioreg's XML; control characters in other devices' strings made it invalid, so they are removed first.
 - The kernel keeps 224 KiB of log for the host instead of 256: with both radio drivers linked in, the kernel's data segment was 7.6 KB too large.
+- The link's vendor interface also carries files to the device and its answers \(UXBK PACKAGE and REPORT\). The device asks; a host without them does not answer, which costs the disk half a second, so the device then asks only every 30 seconds.
 
 ### Completion criteria {#diagnostics-completion}
 
@@ -632,6 +655,6 @@ Collect evidence using the next action.
 
 ### Evidence {#diagnostics-evidence}
 
-- `source`: [Log drain and PSCI reset after a panic.](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/cb162d0d19eccf2c2287d7132d4f45d5060a2817/patches/xnu-12377/niobe-panic-psci-reset.patch)
+- `source`: [Log drain and PSCI reset after a panic.](https://github.com/shinyquagsire23/UniXNU-axrpuck/blob/7855570127a541772b95c0a001b6bb971f4770c8/patches/xnu-12377/niobe-panic-psci-reset.patch)
 
 </div>

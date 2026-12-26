@@ -770,6 +770,11 @@
     "title_zh": "pje110"
   },
   {
+    "name": "models/pjh110",
+    "title": "pjh110",
+    "title_zh": "pjh110"
+  },
+  {
     "name": "models/planck",
     "title": "planck",
     "title_zh": "planck"
