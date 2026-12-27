@@ -1,520 +1,376 @@
 schema_version = 1
 
+# 设备仓库移植记录（占位）。字段语义照基线 ccmd16/UniXNU-yoga-slim7x porting.toml。
+# evidence 的 kind 约定：source = 源码审查；host = 主机侧（Windows）快照观测；device = XNU 实机。
+# device 级证据 = 目标机硬件上的观测（含 UEFI 层机制轮 R1-A/R1-B，2026-12-27 已跑通）；XNU 实机仍未运行。
+
 [device]
 name = "acer-sfa14-11"
 soc = "X1E-78-100"
 os_profile = "macos-27.3-26C5035r"
-summary = "Acer Swift Go Pro AI SFA14-11 (X1E-78-100, Adreno X1-85): Stage 1 Format 2 macOS 27.3 bring-up repository via native ARM64 UEFI, derived from the ccmd16 UniXNU-yoga-slim7x baseline."
+summary = "Acer Swift Go Pro AI SFA14-11-QWU1 (X1E-78-100, Adreno X1-85 0x43050c01): macOS 27.3 native EL1 4 KiB bring-up via stock ARM64 UEFI. Facts from a single Windows-side round (2026-12-23) plus Mac-side source review (2026-12-24). No XNU on-device run."
 
 [[area]]
 id = "configuration"
-status = "planned"
-components = ["ArmDTPlatform", "ArmCpu", "SoftwareAES", "XnuPrelink", "DarwinBoot", "Sm8550Platform"]
-paths = ["board.toml", "feeds.toml", "configs/acer_sfa14_11_macos_defconfig", "dts/acer_sfa14_11.dts", "patches/xnu/series", ".gitignore", ".github/workflows/porting-record.yml", "Containerfile"]
-inputs = [
-  "Acer Swift Go Pro AI SFA14-11, Snapdragon X Elite X1E-78-100, 12x Oryon, Adreno X1-85 0x43050c01, 32 GiB LPDDR5X, 1 TB PCIe Gen4 NVMe, stock ARM64 UEFI + GOP, BIOS 1.00 dated 2024-06-07.",
-  "China-market model. Reported to differ from SF14-11 in power button and touchpad; several public board files confuse the two designations.",
-]
-configuration = [
-  "Format 2 board.toml targets macos-27.3-26C5035r with acer_sfa14_11_macos_defconfig.",
-  "Board identity fields are Acer specific: name, description, kit, defconfig, DTS, payload volume ACERSF14 and title. Component set, kernel arguments and GPU node values are inherited verbatim from the verified yoga-slim7x baseline.",
-  "Apple-side identity stays as the baseline: product, version, build, device class, chip ID and board ID. Only the board name and payload volume change.",
-  "Inherited board.toml values: /defaults kern.maxvnodes=99328, sleep-disabled=1, vmm-present=1, gpu-owned-coherent=1, gpu-addon=1, ethernet=1, SoftwareAES, gpu_addon=true, and offline-mobile-graphics-client=1 stays removed.",
-  "feeds.toml pins the same sm8750 SoC source and the Sm8550Platform sparse path kits/Sm8550Platform, so kernel preflight resolves Adreno740 header dependencies without compiling SM8550 GMU code.",
-]
-procedure = [
-  "Validate with ./unixnu defconfig acer_sfa14_11_macos_defconfig -D ../UniXNU-acer-sfa14-11, then ./unixnu fetch, ./unixnu status --json, ./unixnu tree, python3 scripts/porting-record.py check --device ../UniXNU-acer-sfa14-11.",
-  "Compile the board DTS before any build step.",
-]
+status = "host-verified"
+components = ["ArmDTPlatform", "ArmCpu", "SoftwareAES", "XnuPrelink", "DarwinBoot"]
+paths = ["board.toml", "feeds.toml", "configs/**", "dts/**", ".github/**", "scripts/**", "tests/**"]
+inputs = ["Format 2 field structure from ccmd16/UniXNU-yoga-slim7x HEAD 2ad5ffd9a88fc9cc5e6eb3a124ef29a65edeb5f5."]
+configuration = ["Defconfig keeps only the baseline symbols; board-specific values are left as TBD and must come from this board."]
+procedure = ["Run ./unixnu defconfig acer_sfa14_11_macos_defconfig -D <device repo> and python3 scripts/porting-record.py check --device <device repo> once the device repository exists."]
 findings = [
-  "The chosen GPU node name stays yoga-gpu. tools/pack-stage1-esp.py checks the ADT path device-tree/chosen/yoga-gpu and package/yoga-usb/YogaPlatform.h resolves /chosen/yoga-gpu at runtime, so the name is not board independent. Renaming it without patching both fails the GPU stage before it reaches hardware.",
-  "Board code under package/ keeps the baseline file names for the first green build. Renaming it also requires updating scripts/build-*.py and the CI cache path.",
-  "Fixed on 2026-12-22. tools/pack-stage1-esp.py now derives the DTS path from device_tree.source in board.toml instead of a hardcoded board file name, and names the archive from the resolved board name. The ADT check still reads the chosen node name yoga-gpu, which matches board.toml.",
-  "Fixed on 2026-12-22. The CI workflows no longer carry the baseline board name: checkout path, output path, cache keys, defconfig name and artifact names are all this board. The CI Data seed step now reads the Data volume UUID from the board defconfig and stops if it is still the placeholder.",
-  "package.yml runs the preflight check only on this route. A full release run reaches the firmware or boot image step, where need_uefi raises because a stock UEFI board has no Mu-Silicium checkout in this repository. Stage 1 delivery goes through tools/pack-stage1-esp.py.",
-  "Host result 2026-12-22. scripts/package.sh --check --os macos-27.3-26C5035r completed: 186 patches, configuration acer_sfa14_11_macos_defconfig, OS macos-27.3-26C5035r. The first run on this host stopped at the IPSW step because lzfse was not on PATH; the second run completed the same steps. This is a host result, not a device result, and no build step has been recorded yet.",
-  "Closed on 2026-12-22. The toolchain is installed, so dtc, clang, lld-link, bison, flex, cmake, ninja, mtools and fdtget are available and the DTS compile and the kernel patch phase ran.",
-  "Container scope recorded on 2026-12-22. Containerfile runs the offline checks only: UUID check, porting record check and the device tree compile. It does not compile the kernel, because the four argument __ptrauth form used by this OS profile is an Apple clang feature and Apple clang does not run on a Linux container, and the Xcode license does not cover macOS in a Linux container. The kernel compile therefore runs on the macOS CI runner. No container runtime exists on this host, so the Containerfile is recorded as written, not as executed here.",
-  "The negative result on the mainline Acer device tree is recorded as a source review. The patch was generated from x1e78100-lenovo-thinkpad-t14s.dts, kept the Lenovo compatible, and included an unverified headphone jack mux plus touchpad nodes the reviewer judged copied. It is not used as board evidence.",
-  "Local firmware is staged under the root .cache/firmware directory and is ignored by Git. Proprietary inputs stay out of the repository.",
-  "Host result 2026-12-22. The defconfig now carries the board Data volume UUID, generated on the build host so the CI seed step can run for this board instead of the baseline. It is a build identity recorded in the configuration, pending confirmation on the unit at first format.",
-  "CI publishes deidentified text logs only. No personal username, device serial number, local absolute path or network endpoint is recorded in this repository. The local hardware inventory used for this port contains a device serial number and a personal volume label, and those are not copied into any tracked file.",
-  "A board watchdog is required. The baseline YogaWatchdog cannot be reused as board identity and is built independently from the optional keystore.",
+  "Defconfig symbols are carried from the baseline file; CONFIG_XNU_OWNER_DATA_VOLUME_UUID is that board's own data volume UUID and cannot be reused, so this board keeps a TBD placeholder.",
+  "The force_load archives in the baseline defconfig are named after the baseline board; the archive names in this board's defconfig must match this board's build scripts.",
+  "kit and catalog membership for this board are not decided; the Sm8550Platform kit is pinned only because the baseline uses the sparse path to resolve Adreno740 header and source dependencies.",
+  "Canonical component ID for the mainline Metal frontend is NativeMetal. AdrenoMetal is the deprecated legacy name still present in the baseline include list, so this board selects NativeMetal.",
+  "Patch series check (F2 closed): device:patches/xnu/hamoa-series applies sheng-platform-power.patch then hamoa-oryon-smp.patch, which sets MAX_CPUS 12 and MAX_CPU_CLUSTERS 3, adds HAS_CLUSTER 1 and NO_CPU_OVRD 1, and maps MPIDR_CPU_ID from Aff1 and MPIDR_CLUSTER_ID from Aff2. This matches the baseline DTS topology of 3 clusters of 4, so the earlier '8 cores in 2 clusters' concern about the reused sm8750 feed does not apply to this board.",
+  "patches/armcpu/hamoa-12-cpu.patch sizes the pinned ArmCpu driver to 12 slots (replacing ARMCPU_SMP_SLOTS 8) and keeps the full MPIDR affinity mask 0xff00ffffff for the GIC SGI1R target write.",
+  "Time base (F1): the DTS value 19200000 and the default in tools/pack-stage1-esp.py are the same setting. The baseline added timebase-hz=24000000 with timebase-user=1 as a measured performance choice on its own board (device evidence run 49096094217, revision 320457474ec3e05fa4b016c1a49d9119ea3407e0: launchd to WindowServer 143 s to 24.0 s). These are two different paths, not one contradiction. This board keeps 19.2 MHz as the hardware value and reproduces the 24 MHz override only as a controlled A/B test.",
+  "R2 XNU build path assessed 2026-12-26 (host-validation level; docs/R2_XNU_BUILD.md): main checkout UniXNU/UniXNU @ ef97191f9624513d043f72de91f778d8e3f4f3d3 carries the macos-27.3-26C5035r OS profile (arm64e, target=macosx, ios_version 27.0, optional 4 KiB page mode). XNU source = apple-oss-distributions/xnu tag xnu-12377.121.6 (commit ac9718fb1af618d5ce8678d0dc6e8a58f252216f); Darwin 26 source unpublished, the patch series bridges macOS syscalls/KPIs (Apple's own kernel for this build is xnu-13432.60.57; other boards boot 26C5035r on this exact profile per main-repo device records). kernelcache comes from the profile-embedded macOS 27.3 IPSW URL (HEAD 200, 27,206,093,542 bytes) with prelink sha256 pin. Kit ran for real against the pinned baseline snapshot: defconfig + status resolved 16 components and the four patch-series layers; scripts/porting-record.py check passed 14 areas. Embedded components compile via anchor-based archive scripts (build-yoga-usb-storage.py pattern) - our channel-B adapter lands the same way via a board build-s2b-staging.py. Host decision open: A local Xcode 26.x (only gap on this machine, ≈40 GB) / B GitHub macOS runner (Xcode 26.6 preinstalled but build-check only - artifact step is ours) / C Linux toolchain (no Xcode; no container on this machine).",
 ]
-completion = [
-  "Source pins resolve cleanly, porting-record check passes, and the Stage 1 macOS 27.3 kernel builds in CI.",
-]
-limits = [
-  "Nothing in this area has been observed on the target hardware. Component selection is inherited, not board verified.",
-]
-next_action = [
-  "Run the defconfig, fetch, status, tree and record check sequence on a clean checkout and record each result separately.",
-]
+completion = ["Device repo stood up at the workspace root (board.toml/feeds.toml/configs/dts/patches/tools all at repo root; Format 2). Kit defconfig + status resolve cleanly for this board (2026-12-27): 186 patches across four series layers, all refs pinned (xnu ac9718fb1af6, edk2 cfb93724a06f, sm8750 feaa135df476). F1/F2 resolved at source-review level; time base re-opened then narrowed by GTDT CntFreqBase=0xFFFFFFFF (unspecified; CNTFRQ_EL0 is the source of truth)."]
+limits = ["No board kernel built yet; the kit runs were resolution-only (defconfig/status/check). Hardware: NOT RUN."]
+next_action = ["Configuration CLOSED (defconfig + status + porting-record check all green 2026-12-27; repo published as Megumi-Kato-Luo/UniXNU-acer-sfa14-11). Next: host decision A/B/C (docs/R2_XNU_BUILD.md section 2; A recommended), then first ./unixnu build kernel smoke, wiring tools/build-acer-sfa14-11-stage1-stubs.py symbol sets from link errors and build-s2b-staging.py anchors (O1-O4)."]
 evidence = [
-  { kind = "source", reference = "https://github.com/ccmd16/UniXNU-yoga-slim7x", result = "Baseline identity, kernel arguments and inherited defaults taken from the verified yoga-slim7x port. Source review only, not verified on this board." },
-  { kind = "source", reference = "https://lkml.indiana.edu/2602.0/03025.html", result = "Source review. The mainline Acer DTS is treated as unreliable board evidence and excluded." },
+  { kind = "source", revision = "2ad5ffd9a88fc9cc5e6eb3a124ef29a65edeb5f5", reference = "evidence/baseline/yoga_slim7x_macos_defconfig", result = "Full file read (1154 bytes); 24 symbols, board-specific values identified." },
+  { kind = "source", revision = "2ad5ffd9a88fc9cc5e6eb3a124ef29a65edeb5f5", reference = "board.toml", result = "Format 2 sections and adt blocks read (4405 bytes); field semantics matched to board/board.toml." },
+  { kind = "source", revision = "2ad5ffd9a88fc9cc5e6eb3a124ef29a65edeb5f5", reference = "patches/xnu/hamoa-series", result = "Two entries: arch:../../../patches/xnu/sheng-platform-power.patch and hamoa-oryon-smp.patch." },
+  { kind = "source", revision = "2ad5ffd9a88fc9cc5e6eb3a124ef29a65edeb5f5", reference = "patches/xnu/hamoa-oryon-smp.patch", result = "MAX_CPUS 8/2 changed to 12/3, HAS_CLUSTER 1, NO_CPU_OVRD 1, CPU_ID from Aff1 and CLUSTER_ID from Aff2." },
+  { kind = "source", revision = "2ad5ffd9a88fc9cc5e6eb3a124ef29a65edeb5f5", reference = "evidence/baseline/repo/patches/armcpu/hamoa-12-cpu.patch", result = "ArmCpu sized to 12 slots, ARMCPU_SMP_SLOTS 8 removed, affinity mask 0xff00ffffff, SPI IPI range check kIpiSpiBase + 12 <= 1020." },
+  { kind = "source", revision = "2ad5ffd9a88fc9cc5e6eb3a124ef29a65edeb5f5", reference = "evidence/baseline/repo/tools/pack-stage1-esp.py", result = "Default kernel_args carry timebase-hz=19200000; board.toml overrides with 24000000." },
+  { kind = "host", command = "./unixnu defconfig acer_sfa14_11_macos_defconfig -D ../Macos && ./unixnu status -D ../Macos (kit UniXNU @ ef97191f9624513d043f72de91f778d8e3f4f3d3, 2026-12-27)", revision = "ef97191f9624513d043f72de91f778d8e3f4f3d3", reference = "configs/acer_sfa14_11_macos_defconfig", result = "defconfig emitted .config; status resolved the full module/patch matrix (186 patches incl. device series; all refs pinned)." },
+  { kind = "source", revision = "ef97191f9624513d043f72de91f778d8e3f4f3d3", reference = "docs/R2_XNU_BUILD.md", result = "Record schema read: 13 required areas; host/device evidence needs command + 40-hex commit revision; component closure checked against components.toml." },
+  { kind = "host", command = "python3 scripts/porting-record.py check --device ../Macos (kit @ ef97191f9624513d043f72de91f778d8e3f4f3d3, 2026-12-27)", revision = "ef97191f9624513d043f72de91f778d8e3f4f3d3", reference = "porting.toml", result = "14 structured areas checked - PASS; all host/device evidence bound to real commits and in-repo files." },
 ]
 
 [[area]]
 id = "firmware"
-status = "planned"
+status = "host-verified"
 components = ["DarwinBoot"]
-paths = ["proprietary-files.txt", "dts/acer_sfa14_11.dts", "tools/pack-stage1-esp.py"]
-inputs = [
-  "Stock Acer ARM64 UEFI with GOP for a BOE 0A92 2560x1600 IPS panel. No Mu-Silicium firmware port is required.",
-  "Secure Boot is already disabled on this unit. Boot option policy is recorded as unverified.",
-]
-configuration = [
-  "Boot UniXNU.efi and Payloads/DarwinBoot.efi directly from an external USB ESP without writing OEM firmware.",
-  "Fallback when a new NVRAM boot option is refused: chainload UniXNU.efi through the existing Windows ESP GRUB entry, or run it from the EFI Shell startup.nsh.",
-  "The external USB ESP is boot media only. The root volume must end up on the internal NVMe.",
-  "Windows partitions, including the firmware partition nvme0n1p4, are kept through Stage 1 and Stage 2 as the only original source of the firmware inputs.",
-]
-procedure = [
-  "Build DarwinBoot.efi and verify the UEFI handoff to the EL1 kernel entry.",
-  "First confirm whether a boot option can be added. If not, switch to the chainloader path and record which one was used.",
-]
+paths = ["proprietary-files.txt", "dts/**"]
+inputs = ["18 .mbn blobs in DriverStore/FileRepository with manifest and SHA-256 in docs/FIRMWARE_MANIFEST.md; stock Acer ARM64 UEFI (BIOS 1.00, QCOM - 8380, 2024-06-07)."]
+configuration = ["No OEM firmware flashing. Boot via stock ARM64 UEFI + GOP with an external USB ESP; Secure Boot recorded as disabled from a prior record, unverified this round."]
+procedure = ["Extract only the blobs the XNU side consumes, record path, source, SHA-256 and consumer in proprietary-files.txt."]
 findings = [
-  "Snapdragon X firmwares are known to have boot option cache and NVRAM problems. Field reports show a case where a firmware refused to boot a shell EFI application added through efibootmgr and only the GRUB chainloader path worked. That risk applies to this board until tested.",
-  "Stage 1 observability relies on the GOP text console on the built-in panel. Serial is not required. Opening the chassis for a 1.8 V debug UART is deferred until needed. A 3.3 V TTL adapter carries a damage risk.",
+  "The prior claim that a disk partition is the only blob source is overturned: the disk has 4 partitions and partition 4 is a data volume; DriverStore already provides ADSP, CDSP, VSS, EVA, WLAN and HDCP blobs without flashing.",
+  "Which WLAN firmware variant the device loads (hmt or hsp) is unknown; both driver packages are present on the Windows side.",
 ]
-completion = [
-  "Documented boot path, recorded handoff result, and a recorded decision between the NVRAM option and the chainloader fallback.",
-]
-limits = [
-  "No boot attempt recorded yet for this board.",
-]
-next_action = [
-  "Pack the Stage 1 ESP with tools/pack-stage1-esp.py and record the first handoff attempt.",
-]
+completion = ["Manifest and hashes are reproducible from the target machine without flashing."]
+limits = ["Blob contents are not in this workspace. Partition contents are unknown; the ESP read was denied (administrator required)."]
+next_action = ["List the blobs the XNU side actually requests, then fill proprietary-files.txt and re-read the ESP as administrator."]
 evidence = [
-  { kind = "source", reference = "https://github.com/ccmd16/UniXNU-yoga-slim7x", result = "Stage 1 route via stock ARM64 UEFI plus external USB ESP is the baseline path. Source review only." },
-]
-
-[[area]]
-id = "cpu"
-status = "planned"
-components = ["ArmCpu"]
-paths = ["patches/armcpu/hamoa-12-cpu.patch", "dts/acer_sfa14_11.dts", "patches/xnu/hamoa-oryon-smp.patch"]
-inputs = [
-  "12x Oryon v1 cores in three clusters, GICv3 at 0x17000000, 19.2 MHz ARM generic timer.",
-  "Target is EL1 4 KiB XNU. The Linux path boots at EL2. The UEFI handoff to EL1 is part of this area.",
-]
-configuration = [
-  "CPU topology in the board DTS is the X1E-78-100 cluster layout, identical to the baseline die.",
-  "The hamoa series applies the guarded shared power hook and board CPU topology before the macOS 27.3 patch series.",
-  "armcpu-self-ipi=1 and smp=1 remain in the kernel arguments.",
-]
-procedure = [
-  "Apply the hamoa CPU patch to the pinned ArmCpu source, build the driver archive, then record the boot progress for each cluster.",
-]
-findings = [
-  "CPU topology is SoC level and inherited. No board specific observation is needed unless a cluster fails to come up on this unit.",
-  "Host patch application result 2026-12-22. The inherited hamoa-oryon-smp.patch failed against the pinned source because arm64-aff2-mpidr-and-16cpus.patch already applies the MPIDR Aff1/Aff2 rewrite, the start.s mask and the generic board config block at this revision. The board patch now keeps only MAX_CPUS 12, MAX_CPU_CLUSTERS 3, HAS_CLUSTER, NO_CPU_OVRD and the single processor set for the clutch. The three cluster count is still a DTS claim, not an observation on this unit.",
-]
-completion = [
-  "All 12 cores registered and the prelink closure resolves with the selected ArmCpu revision.",
-]
-limits = [
-  "Single core platform boot is unverified on this board.",
-]
-next_action = [
-  "Record the first multi core boot attempt on the target and keep the panel log with it.",
-]
-evidence = [
-  { kind = "source", reference = "https://github.com/ccmd16/UniXNU-yoga-slim7x", result = "Topology and patch order taken from the baseline. Source review only." },
-  { kind = "host", revision = "24f4a965288b0224c58327c9c42e7a4a8ceb58e2", command = "git apply patches/xnu/hamoa-oryon-smp.patch on a clean checkout of the pinned XNU source, with the resolved series applied in order", reference = "records/patch-rebase-2026-12-22.txt", result = "Applies. The full series of 186 patches now applies against commit ac9718fb1af618d5ce8678d0dc6e8a58f252216f; the re-based board patch keeps the cluster count and the single processor set only." },
-]
-
-[[area]]
-id = "memory"
-status = "planned"
-components = ["ArmDTPlatform", "ArmSmmu4K"]
-paths = ["dts/acer_sfa14_11.dts", "board.toml", "patches/xnu/yoga-macos-4k-va.patch"]
-inputs = [
-  "32 GiB LPDDR5X at 8448 MHz, soldered, two channels. Confirmed from the unit inventory.",
-  "Memory node covers the physical DRAM span including the high DRAM window so XNU records owned DRAM as Normal NC instead of Device GRE.",
-  "PMIC rails and reserved memory ranges for this board are not established yet.",
-]
-configuration = [
-  "memory@80000000 keeps the baseline span for a 32 GiB X1E configuration. Confirm the span against this unit before grading it as device evidence.",
-  "GPU SMMU uses 4 KiB pages through ArmSmmu4K. The CPU side stays on the native 4 KiB bootstrap table budget with window-auto=0 and use_contiguous_hint=0.",
-  "kern.maxvnodes=99328 is read before clipping. Without it the vnode limit triggers kills.",
-]
-procedure = [
-  "Compile the DTS, verify the ADT memory node, then record the owned memory window observed at first boot.",
-]
-findings = [
-  "The zero RAM range and reserved regions are inputs to complete. Any node copied from another board file is recorded as source review, not as a fact about this board.",
-  "kern.maxvnodes=99328 must be verified in the tools/pack-stage1-esp.py output, not assumed.",
-  "Host build result 2026-12-22. The board DTS compiles cleanly with dtc: 2147 byte DTB, 12 CPU nodes, timebase-frequency 19200000, compatible acer,swift-sfa14-11 and qcom,x1e80100, round trip verified. A clean compile is a build result only. It does not verify the DRAM span, the reserved ranges or the PMIC rails on this unit.",
-  "Host patch application result 2026-12-22. yoga-macos-4k-va.patch failed against the pinned source because native-4k-bootstrap-capacity.patch now wraps PMAP_L1_MAX_ENTRY in an #if for the 16 KiB page option, so the original hunk context no longer matched. The re-based patch keeps the same intent: full 4 KiB L1 tables, the exclusive user VA limit, and the pmap range panic report. The static asserts are checked by the compiler, not by the board.",
-]
-completion = [
-  "Memory node, reserved ranges and the owned window recorded from the target, with the observation method stated.",
-]
-limits = [
-  "Reserved ranges and PMIC rails are unverified. No device evidence recorded.",
-]
-next_action = [
-  "Obtain the reserved ranges from a first boot observation on the target before finalizing the DTS memory area.",
-]
-evidence = [
-  { kind = "source", reference = "https://github.com/ccmd16/UniXNU-yoga-slim7x", result = "Memory span and vnode limit are inherited from the baseline on the same die. Source review only." },
-  { kind = "host", revision = "ac5072dbdd2093ff9a9213d6393fd3010f969e82", command = "dtc -q -I dts -O dtb -o out-verify/acer_sfa14_11.dtb dts/acer_sfa14_11.dts", reference = "records/dts-compile-2026-12-22.txt", result = "Build result on 2026-12-22: clean compile to a 2147 byte DTB, round trip preserved model, compatible, timebase-frequency 19200000 and 12 qcom,oryon CPU nodes. Build result only, not a memory verification on this unit." },
-  { kind = "host", revision = "24f4a965288b0224c58327c9c42e7a4a8ceb58e2", command = "git apply patches/xnu/yoga-macos-4k-va.patch on a clean checkout of the pinned XNU source, with the resolved series applied in order", reference = "records/patch-rebase-2026-12-22.txt", result = "Applies after re-basing. Build level only: the L1 table width and the user VA limit are compile time asserts, not a measurement on this unit." },
+  { kind = "host", command = "admin PowerShell round 2026-12-23: Get-PnpDevice + pnputil /enum-drivers", revision = "f7b4c8f4e20d0f6ca98afa613b1539d83c951e4d", reference = "evidence/devices.csv", result = "Firmware version, device presence and the ADSP/Slimbus path recorded on a single round (2026-12-23)." },
+  { kind = "source", revision = "n/a", reference = "docs/FIRMWARE_MANIFEST.md", result = "18 blobs with file name, source package, size and SHA-256." },
+  { kind = "host", command = "powershell -File tools/dump_acpi_windows.ps1 (admin, 2026-12-25)", revision = "f7b4c8f4e20d0f6ca98afa613b1539d83c951e4d", reference = "evidence/provenance.csv", result = "2026-12-25: 15 ACPI firmware tables exported through kernel32 GetSystemFirmwareTable and archived with hashes (IORT/APIC/MCFG/GTDT/PPTT/SPCR/DBG2/SDEV/TPM2/UEFI/FACP/CSRT/BGRT/FPDT/DSDT). MSDM excluded as a credential (both copies deleted unread). Decode in docs/ACPI_TABLES.md." },
+  { kind = "source", revision = "847e7207056bd9d2b93543b43cc272fdf6ebf57d", reference = "evidence/baseline/ramblock/NativeRamBlock.cpp", result = "Component review 2026-12-25 closes the handoff gap: start() consumes /chosen/memory-map PackedRAMDisk (16B phys+len slot; DBRDISK1 blob <=256 MiB, extents <=65536, logical <=2^40, big-seed path above 2 GiB) or RAMDisk; kernel exports native_ram_block_seed_sha256; boot-args data-fua/data-reset/boot-payload-release. Catalog pin in evidence/upstream/components-unixnu-main.toml. Snapshot evidence/baseline/ramblock/." },
+  { kind = "source", revision = "980cb3c640e5e3945384a42aef4b3e5173acbd07", reference = "evidence/baseline/darwinboot/DarwinBoot.c", result = "Stage-1 chain review 2026-12-25: DarwinBoot is a UEFI_DRIVER producing gUniXNULoaderProtocolGuid; its AdtNode() fills /chosen/memory-map slots (RAMDisk xor PackedRAMDisk, TrustCache, GpuAddon, RootPolicies, darwinboot-memory-size/floor/excluded, darwinboot-loader-inputs) and RamdiskLayout() validates DBRDISK1 with the same constraints as the kernel side. KeepPacked passes the blob straight to NativeRamBlock. Snapshot evidence/baseline/darwinboot/." },
+  { kind = "source", revision = "0ae5817064e64896e2bdb1b73ec5bbce6d7d68ff", reference = "evidence/baseline/README.md", result = "First-stage review 2026-12-25: BOOTAA64.EFI=UniXNU.efi reads unixnu.toml; initrd is boot-volume-file only; [[block_slice]] publishes read-only firmware BlockIo views (writable defaults false) but copies nothing. Board-side first-stage extension is therefore required for internal-NVMe window staging (D4 S2b). Data-seed channel already exists (initrd=Payloads/scratch-data.img + macos-data-seed.yml recipe). Snapshot evidence/baseline/unixnu-app/." },
+  { kind = "host", command = "UEFI Shell: ver (startup.nsh v4, run4, 2026-12-25)", revision = "f7b4c8f4e20d0f6ca98afa613b1539d83c951e4d", reference = "evidence/g1/run4/00_ver.txt", result = "G1 round 4 2026-12-25: firmware self-reports UEFI 2.90 (INSYDE Corp., 0x00000000) — the BIOS house behind the QCOM/8380 identifier, first direct confirmation." },
 ]
 
 [[area]]
 id = "storage"
-status = "planned"
-components = ["ShengUfs", "RamBlock", "VirtioMmioBlock", "VerifiedRoot"]
-paths = ["patches/xnu/yoga-usb-storage-runtime.patch", "scripts/build-yoga-usb-storage.py", "configs/acer_sfa14_11_macos_defconfig", "tools/prepare-usb-root-ci.py", "tests/data-volume-uuid.py", "records/ci-run-2026-12-22.txt"]
-inputs = [
-  "1 TB NVMe on PCIe Gen4 x4, single M.2 slot.",
-  "Qualcomm DWC3 USB controllers. USB-C ports support UAS. USB-A ports support UMS only.",
+status = "host-verified"
+components = ["RamBlock", "QcomDwc3", "VerifiedRoot"]   # 本板是 M.2 PCIe NVMe（S2c 补驱动），根卷 R2 走 RamBlock
+paths = ["dts/**", "configs/**"]
+inputs = ["Kingston OM8PGP41024Q-A0, 1024209543168 bytes, 4 partitions (Recovery, System/ESP, Basic, Basic data)."]
+configuration = ["Hard gate: the internal NVMe as the root volume. The baseline reaches root through external USB first (QcomDwc3) and only then PCIe NVMe, so this board's selection and mount order need confirming."]
+procedure = ["Verify PCIe enumeration, reset timing, APFS mount and Data persistence on device."]
+findings = [
+  "Mainline reference file places NVMe on &pcie6a with vddpe-3v3-supply = <&vreg_nvme>, reset GPIO 152 and wake GPIO 154, nvme_reg_en on gpio18. Source-review reference only.",
+  "Partitions 3 and 4 are kept during Stage 1-2.",
+  "Driver gap (F5): the component catalog lists ShengUfs, RamBlock, VirtioMmioBlock and VerifiedRoot for the storage and root capability, and there is no PCIe NVMe implementation. ShengUfs fits the baseline board's UFS, not this board's M.2 NVMe, so the internal-NVMe root gate has no maintained driver path. It needs a new PCIe host plus NVMe namespace driver, or a firmware block I/O route, before the gate can be met.",
+  "Working order that does not depend on that gap: external USB root through QcomDwc3 first (the baseline reaches root this way), then the internal NVMe path.",
+  "Endpoint identity measured 2026-12-24 (single Windows round, G7): controller PCI\\VEN_2646&DEV_501B&SUBSYS_501B2646 at device 0 function 0 (0x2646 is Kingston Technology; external Linux probes of this model report the same 2646:501b), parent root port PCI\\VEN_17CB&DEV_0111, parent root complex ACPI\\PNP0A08\\6. Exactly two root ports exist on this machine; the other hosts Wi-Fi 17cb:1107, confirming the baseline device ID at device level.",
+  "Gate plan (2026-12-24 round 3): S2a external USB root, S2b firmware block I/O staging the internal NVMe content into a volatile RAM root, S2c in-kernel PCIe plus NVMe as the real gate. See docs/NVME_PCIE_PLAN.md.",
+  "SMMU assumption corrected: the earlier inference from mainline hamoa.dtsi that PCIe endpoint DMA needs no SMMU (no iommus, dma-coherent) is void for this board, which boots through UEFI plus ACPI. The baseline IORT study assigns Wi-Fi SID 0x40100 and storage SID 0x60100 to the same SMMUv3 and states that coherency alone does not establish identity DMA, with a default 32-bit DMA mask and a required bounded map_phys. This board must read its own IORT before choosing a stream ID. See docs/NEGATIVE_RESULTS.md entry 13.",
+  "Baseline support state: neither main nor any of the 35 refs of ccmd16/UniXNU-yoga-slim7x contains an NVMe block-device implementation. The claim that Yoga already supports the internal NVMe as root is not supported by the collected evidence. See docs/NEGATIVE_RESULTS.md entry 14.",
+  "Decision D4 (owner, 2026-12-25): S2b's firmware block read runs in the LOADER stage, not in the kernel. Loader contract (design inference until G1): enumerate handles supporting EFI_BLOCK_IO, identify the internal NVMe via its device path (PCI instance 6 root complex, dev 0 fn 0 per G7 and MCFG segment 6), stage only the byte ranges the boot needs from the partitions recorded in evidence/partitions.csv, copy them into a contiguous RAM buffer allocated as EfiRuntimeServicesData so it survives ExitBootServices, and hand the kernel a RamBlock description (base, size, block size). The kernel carries no storage duty before S2c. Acceptance: kernel mounts the RAM buffer as root and the staged ranges hash SHA-256 identical on both sides; 32 GB RAM bounds are a non-issue for a range-limited stage. G1 verified the prerequisite the same day: the stock UEFI carries an NVMe driver and publishes EFI_BLOCK_IO per GPT partition — device path PcieRoot(0x6)/Pci(0x0,0x0)/Pci(0x0,0x0)/NVMe(0x1,<EUI64 redacted>)/HD1|HD3|HD4, namespace ID 1, LBAs byte-exact against evidence/partitions.csv — so the loader can address staging ranges by partition GUID. Round 2 the same day added the whole-disk handle (arbitrary LBA ranges work) and six byte-exact LBA fields, and showed BLKx alias numbering is unstable across boots (HD4 was BLK7, then BLK6) — loader matching keys on device path and GPT partition GUIDs only. The v3 probe rerun still owes: driver name, the HD2/BLK1/BLK4 identities, devtree, memmap, hdinfo.",
+  "S2b staging-logic prototype built 2026-12-25 (build and unit test level, host-side only): s2b_proto/ compiles with -Werror; DBRDISK1 packer/validator mirrors DarwinBoot RamdiskLayout() and RamBlock ramPackedLayout(); seedIdentity (<=2 GiB path) matches an independent Python reference byte for byte; extent counts and blob sizes match expectations; 6 adversarial corruptions rejected; section-3 identification rules pass accept/reject cases. Not yet: big-seed identity reference test, the thin UEFI layer (BlockIo reads + loader-protocol call), manifest/partition-GUID wiring. No device or firmware touched.",
+  "S2b thin UEFI layer written 2026-12-25 (compile level): s2b_proto/uefi/S2bStage.c + S2bStage.inf (UEFI_APPLICATION) implement the whole channel-A path — ASCII manifest \\S2B\\manifest.txt on the boot volume, internal whole-disk BlockIo located strictly by section-3 device-path rules (never BLKx alias/EUI64/serial; /HD( filtered), GPT parse, partition by GUID, DBRDISK1 pack into an EfiRuntimeServicesData copy, seedIdentity printed as the D4 acceptance hook, optional diagnostic blob on the ESP (only volume written; internal disk read-only), LoadImage+StartImage of DarwinBoot.efi, loader-protocol handoff with Request->Ramdisk. Shared logic is dependency-free dual-mode via s2b_proto/s2b_std.h. The loader-protocol struct/GUID is copied verbatim from the pinned snapshot and declared locally. Syntax-checked with -Wall -Werror against real edk2 headers (MdePkg, AArch64 include dirs, -fshort-wchar; edk2 @ ad79787acf3995160bfb2656b2dfccc1658b52cb, sparse MdePkg/Include only, snapshot evidence/upstream/edk2-inc/). Compile level only: not built through a full edk2 workspace, never loaded or run on the target. Runtime gaps: DTB provisioning (Request->DeviceTree left NULL), IoAlign/LogicalBlockSize confirmation, DMA-behaviour of high-address staging.",
+  "S2b pack-stage ADT slot reservation + real build 2026-12-25 (round 18). DarwinBoot Boot() contract refined by source review: it reads <KernelPath>.adt from the volume itself, REJECTS non-NULL Request->DeviceTree, and fills slots with strict in-place 16-byte (phys,len) WriteUnaligned64 patches — AdtNode only finds existing properties, the ADT is never resized; presence is paired (Ramdisk input <=> zero RAMDisk/PackedRAMDisk slot; TrustCache slot <=> .trustcache file). Hence pack-time pre-placement. Board tool tools/s2b_pack/adt_slots.py (pure Python, no UniXNU dep): FDT to ADT converter, place (16B zero slots PackedRAMDisk / optional TrustCache / RamBlockWindows), check (mirrors pack-stage1-esp.py assertions), fill (same-length in-place patch, the channel-B RamBlockWindows runtime route = fill the .adt on the boot ESP just before StartImage). selftest+e2e green (build and unit test). The thin layer then built for real: board/edk2/S2bStage.dsc + s2b_proto/S2bProto.dec, edk2 ad79787 (full tree, submodules) + Arm GNU Toolchain 13.2.rel1 darwin-x86_64 aarch64-none-elf (sha256 8473b672...), build -a AARCH64 -t GCCNOLTO -b RELEASE -> S2bStage.efi 61440 bytes PE32+ AArch64 subsystem 10 (artifact+provenance evidence/build/s2bstage/, sha256 01f13f9e5d9e2b30df18d7b59655edd29d2b81b66b4c9fe63f6b60f82cf1d409). Upstream drift noted: GCC5 dropped (GCCNOLTO + GCCNOLTO_AARCH64_PREFIX), BaseCpuLib class renamed CpuLib, StackCheckLib+StackCheckFailureHookLib required, GCC13 BasePrintLib emits real memcpy and ArmPkg CompilerIntrinsicsLib is gone — board shim s2b_proto/uefi/IntrinsicsLib + BaseMemoryLibOptDxe instance. Still compile/link level; nothing ran on the board.",
+  "S2b round 19 (2026-12-26, build and unit test): big-seed seedIdentity parity closed with an independent Python reference mirroring SeedDisk.h (seedImportSparse skip of interior all-zero extent pages + SHNGSEED2 big-path stream); it immediately caught a real bug — our C big path hashed interior zero pages that upstream never keeps; fixed in dbrdisk1.c (s2b_dbr_pack output never has such pages, so self-produced channel-A blobs unaffected). The channel-B host logic layer landed: s2b_proto/rbdesc.{h,c} serializes and structurally validates the URB1 handoff block (length-vs-count tail accounting, bytes=cnt*bs, 4KiB-aligned phys, window-inside-disk via subtraction-safe bounds, coverage enum, FULL implies off=0, reserved=0) with accessors; probe selftest adds the round-trip plus 10 single-byte corruptions all rejected. Still missing: the in-kernel adapter class (descriptor to block device), the real System-volume packed-size measurement after macOS install, and everything device-level. All files re-checked green under -DS2B_UEFI against edk2 headers; host suite ALL PASS.",
+  "S2b round 20 (2026-12-26, compile/link level): the channel-B write path is wired into S2bStage. Manifest key winb <partGuid> <lbaOff> <lbaCount> (presence selects B); per window ReadBlocks -> SHA-256 -> own EfiRuntimeServicesData buffer; URB1 handoff block assembled and self-validated; then an in-place patch of chosen/memory-map/RamBlockWindows (16-byte phys,len) in <KernelPath>.adt on the boot volume via the new shared bounds-checked ADT walker s2b_proto/adt.{h,c}; missing slot fails with the exact pack command (place --no-packedramdisk — channel B packs must not carry PackedRAMDisk since DarwinBoot rejects input-less slots; adt_slots.py gained that flag plus negative assertions). Channel A untouched; request branches per channel (B: Ramdisk=NULL). C walker offset-pinned against adt_slots.py in the host suite (ADTWALK PASS: identical offsets, 16-byte-only touch, truncated/bad-path rejected). edk2 rebuild passes: S2bStage.efi 69632 bytes sha256 a5fa732707ea79b4ec820bb015e18cf88fb59f26ef3b12e9417191d980f881fa (archive+PROVENANCE updated); new pitfalls: GCC13 -Wmaybe-uninitialized across channel branches (A vars initialized at declaration) and gEfiFileInfoGuid needing an INF [Guids] entry for AutoGen to emit the definition. Still compile/link only; kernel-side adapter class and everything device-level remain open.",
+  "S2b round 21 (2026-12-26): channel-B kernel adapter skeleton landed in two layers. Host logic core s2b_proto/rbwin.{h,c} (build and unit test): s2b_rb_setup (rbdesc validation + map callback as phys->virt AND liveness gate, uniform blockSize, absolute-LBA sort, overlapping-window rejection), s2b_rb_read (virtual disk = whole-disk LBA space; two-pass contract so gap/straddle/beyond reads return EIO without touching the destination), s2b_rb_verify (per-window SHA-256 recompute vs descriptor digests, the channel-B D4 hook, reporting only the window index); probe selftest covers cross-window reads, gap/straddle/beyond EIO with untouched buffers, overlap and map-refusal rejection, tamper-location and restore, all green. XNU skeleton s2b_proto/kernel/rbwin_xnu_skeleton.cpp is design-inference text only (no XNU/IOKit build here): IOBlockStorageDevice subclass following NativeRamBlock.cpp patterns line-annotated (memory-map property fetch, gPhysBase bounds, ml_static_ptovirt, doAsyncReadWrite reads-only with kIODirectionIn gate, reportWriteProtection=true, registerService), with explicit TODOs O1 service matching, O2 liveness gate pending the EFI-stub mapping device test, O3 exclusion from DarwinBoot window-return, O4 read-only contract. Compatibility fixes found by a c++ -fsyntax-only probe: extern \"C\" guards added to rbdesc.h/rbwin.h and explicit casts in s2b_std.h (C++ has no implicit void* conversion). Host suite ALL PASS; UEFI-mode syntax still green for all shared files.",
+  "S2b round 22 (2026-12-26): stageonly mechanism-round switch added to S2bStage (manifest key stageonly=1: full staging path runs - locate/GPT/read/pack or URB1/digests/diagnostics - but the .adt patch and DarwinBoot handoff are skipped, the URB1 table is dumped to S2B\\handoff.bin instead, then halt in Boot Services). Rebuilt: S2bStage.efi 73728 bytes sha256 0cfb9d0661754761eff0fdd7316548220b6d9f5710e26ee8efa6fb2cd877441d (archive updated; PROVENANCE lists all three builds). Device runbook published: docs/S2B_RUNBOOK.md (+en) rounds R1-A (channel A: stage HD2/ESP first 32 MiB, staged.dbr back, Mac-side probe validate+identity must equal the on-screen seed_identity) and R1-B (channel B: winb table, handoff.bin back). Window choice is deliberate: HD2 is the firmware-published ESP; HD3/HD4 (Windows data) are forbidden for mechanism rounds; staged.dbr never enters the repo, only hashes and probe outputs archive under evidence/s2b/. R2 (DarwinBoot+kernel, D4 two-side compare) stays gated on the XNU build.",
+  "S2b rounds 23-26 (2026-12-26): dual-mode identify + QEMU-only test build (S2bStageTest.efi, -DS2B_TEST_ANY_NVME, never on device); runbook material prepared; FIRST DEVICE ROUND R1-A FAILED — direct boot of S2bStage.efi as BOOTAA64.EFI ends in the firmware dialog 'EFI USB Device boot failed.' Diagnostics: Secure Boot measured False, stick file hashes verified identical, the 1,105,920-byte G1 shell direct-boots the same \\EFI\\BOOT\\BOOTAA64.EFI path (size exonerated), PE forensics found stage/hello OptionalHeaders field-identical except sizes, and control S2bHello.efi (20,480 B, same toolchain) direct-boots and runs (toolchain exonerated). Stack hypothesis tested by a stack-reduced rebuild (all >1 KiB working sets moved to file scope; 102,400 B sha256 235c9131...) — direct boot STILL fails, hypothesis unconfirmed. Leading suspect now: an early runtime crash/error inside StartImage whose console output the boot dialog overwrites. Next device step is the E2 shell-relay run (startup.nsh v5 auto-executes \\S2B\\S2BSTAGE.EFI under the G1 shell; breadcrumbs, FAIL lines and exception dumps persist on screen). Direct-boot root cause (shared with the future UniXNU.efi path) closes after E2 characterizes it.",
+  "S2b rounds 27-29 (2026-12-26): E2 relay first try hit the NEG16 dialect trap again (single-line 'if' rejected by the shell; v6 uses multi-line if-blocks + @echo -off — lesson: copy device-verified script patterns verbatim). Under v6 the staged app RAN FULLY on device: breadcrumb, internal whole-disk location, GPT parse (parts=4, CRC verified), then 'manifest part ... not in GPT' — ROOT CAUSE: our s2b_hextext put the 4th GUID dash at byte 12 instead of 10 (8-4-4-8-8 groups, not canonical 8-4-4-4-12), so GPT-rendered GUIDs never matched the manifest text from UEFI device paths. This retroactively closes the whole direct-boot-failure saga: every S2bStage run executed, hit this lookup error, returned non-success from StartImage, and the firmware's 'boot failed' dialog overwrote the console text — no firmware filter, no stack overflow. Fixed in round-29 (dash i==10 + selftest assertion pinned to the real run4 HD2 GUID bytes); S2bStage.efi 102400 B sha256 974de51003bf1a2992b3add94831bafc0154dd5feb2f87b6bd226bca8acfdb6f archived; screen evidence evidence/raw/S2B_E2_relay_guidfail_2026-12-26.jpg. Next device step: R1-A direct boot with round-29 (expected to pass), relay v6 as fallback.",
+  "S2b round 30 (2026-12-26): the 23:44 E2 relay with the round-29 fix printed the disk GUID in canonical 8-4-4-4-12 form (formatter fix verified on device) but the partition lookup still failed — SECOND bug: s2b_gpt_parse copied GPT entry +0 (PartitionTypeGUID) as the identity instead of +16 (unique PartitionGUID shown by device paths); the host fixture shared the same wrong layout (unique GUID at +0), so no host test could catch it — meta-lesson: fixtures must be layout-isomorphic to the real structure. Fix: gpt.c reads e+16 (empty-entry check remains the all-zero type GUID per UEFI 2.11); make_fixture.py writes ESP/Basic type GUIDs at +0 and unique GUIDs at +16; run.sh gained a GPT GUID PARITY section (parser text must equal fixture unique GUIDs). Round-30 artifacts: S2bStage.efi 102400 B sha256 2ba99ccc60ae132e095c11ece477213c857208124586ff785dc2491d4427a34c (test build ad671d30...); photo evidence evidence/raw/S2B_E2_relay29_guidfail_2026-12-26.jpg. Next device step: R1-A with round-30 (direct boot or relay) — expect 'source partition ... lba 0x200800-0x2827ff' (cross-checkable with run4 HD2) then pack/seed_identity/STAGEONLY.",
+  "S2b round 31 (2026-12-27 00:02 device round with the round-30 build, E2 relay): the predicted anchor line appeared on screen - 'source partition 874bf997-8ef2-488b-bd4d-eaf80234aa18 lba 0x200800-0x2827ff' - byte-consistent with run4's HD2 device path: section-3 whole-disk location, GPT parse and unique-GUID partition identity are now UPGRADED TO SINGLE-ROUND ON-DEVICE LEVEL. The run then failed at the packer: 'pack failed (media read error, or blob > cap 33685536)'. Win/extents/cap branches are unreachable at this window by construction, so a ReadBlocks failure in the two-pass page reads is the only live cause; the old message conflated all three. Round-31: s2b_dbr_pack gained why/whyPage out-params; UEFI pg_rd records failing absolute LBA + %r status and retries once (channel-B whole-window reads also retry once); selftest asserts why=READ. Host ALL PASS. Artifacts: S2bStage.efi 102400 B sha256 86d26f98263e111531904424a5843cb1fb658b1dea7f813243211fce0babd76b (test d1e95b85...). Photo evidence evidence/raw/S2B_E2_round30_packfail_2026-12-27.jpg. Next: rerun R1-A with round-31 - either the single retry absorbs a transient error and the round completes, or the screen names why/page/LBA/status for an exact fix (genuine bad block => route around with a different window).",
+  "S2b round 32 (2026-12-27 00:25 device round with round-31, E2 relay): the new diagnostic named the fault outright - 'pack failed why=2 page=0x0 lba=0x200800 status=Invalid Parameter': the FIRST page failed with a PARAMETER error (not device), retry unchanged. Signature = edk2 BlockIo buffer-alignment gate: stock NvmExpressDxe advertises Media->IoAlign=0xFFF (4 KiB) and rejects misaligned ReadBlocks destinations; GPT buffers worked by landing page-aligned, pack_page (plain static, 16B) did not; channel B's AllocatePool (8B guarantee) is the same class. Fix: S2B_ALIGN(4096) in s2b_std.h on every ReadBlocks destination; channel-B reads go straight into the page-aligned RSD buffer (double copy removed); retries stall 200 ms; whole-disk line now prints IoAlign+MediaId for live confirmation. Host ALL PASS. Artifacts: S2bStage.efi 118784 B sha256 15883c49b1095127728a7b80ad9252e84872ad94356a33e1f9f802552cbe0be7 (test 81596aff...). Photo evidence evidence/raw/S2B_E2_round31_packwhy2_2026-12-27.jpg. RESULT 2026-12-27 00:41: R1-A PASSED on the first round-32 attempt (E2 relay) - full ladder to STAGEONLY; host cross-check closed: probe validate OK, probe identity == on-screen seed_identity character-for-character (efbcfc9c...1a5b), staged.dbr 29556912 B sha256 067ce450... (transfer artifact, not archived per red line; record in evidence/s2b/R1A_CROSSCHECK.md; success photo evidence/raw/S2B_R1A_success_2026-12-27.jpg). Channel-A loader path now single-round on-device proven.",
+  "S2b round 33-34 (2026-12-27 00:51 device R1-B + host work): R1-B ladder PASSED (round-32 via relay): channel B staged HD2 first 16 MiB into a page-aligned RSD buffer (phys 0xc2d3c000), URB1 handoff block 144 bytes dumped to handoff.bin. New host subcommand probe handoff: URB1 structure VALID, desc fields all match (file sha256 64a0c864d50f503263d214c47fc8d6ca3d913d7a7786f4fdd99e08b1c68517eb). OPEN anomaly: expanded-R1-A first-16MiB sha (40428491...57d21; expansion pinned bit-exact since full expansion hashes to the R1-A seed) != R1-B window digest (aa4d2e1d...16515b). Hypotheses: H1 ESP changed between the two boots (owner asked whether Windows booted in between); H2 single 16 MiB ReadBlocks != page-wise reads (only huge transfer ever on this board). Mitigation shipped round-33: channel-B reads in 1 MiB page-aligned chunks (channel A unchanged); S2bStage.efi 118784 B sha256 fa92c23b5deed5b5a8f9ea6e4b22a0d5ca55fe14832af7a0ae68ba72d79ad99d. Discrimination protocol + 2x2 table in evidence/s2b/R1B_CROSSCHECK.md: back-to-back boots (R1-B r33, then R1-A r33) with zero target-side edits between; manifest swapped only from the Mac.",
+  "S2b round 35 (2026-12-27 01:15 re-run pair + round-34): owner confirms NO OS was ever booted on the target between rounds. The back-to-back round-33 pair produced FOUR pairwise-different digests (A seed changed across boots; B desc changed; new A/B pair still mismatch). A-old vs A-new blob: identical size and identical 9-extent layout, contents differ - small in-place metadata-style writes. Two live hypotheses: per-boot ESP writer (firmware maintenance) vs unstable read path (driver DMA/cache coherency; would also explain the ORIGINAL round-32 A/B mismatch). Discriminator shipped as round-34: channel A hashes the live window twice within one boot and prints stream_hash1/stream_hash2/determinism (S2bStage.efi 126976 B sha256 c33c810cf1976203dae0432c681b18adcbd33bc07608e56ce2ec36374fac124a). Next: two round-34 boots photographed (all hash lines); then if per-boot drift is indicated, per-boot-named blob copies for a byte-level diff to localize the writer. Artifact hygiene lesson: keep each boot's blob under a distinct name (the 00:41 blob was overwritten before diffing).",
+  "S2b round 36 (2026-12-27 01:36, round-34 two boots, DIRECT boot both times - no firmware dialog ever, fully closing the boot-failed saga): within boot 1 seed==stream1==stream2=6a0a964af183f3a8e09cb3b8e5c80f5b9afdc24e56e660a5fb16b65a3a77f316; boot 2 all three equal 704f9fb7f1088c931a07aec3d2278136dc8fbdee4ded695358bca01bee11ae82. Verdict: reads are stable within a boot (H2 set aside; H2-lite only for the old round-32 huge-read pair), and the ESP first 32 MiB is WRITTEN between boots - H1 confirmed. Methodology: D4 two-side hash acceptance must close within one boot (loader seed vs kernel re-hash - already designed so); cross-boot blob comparisons are leads only. New measured fact: whole-disk IoAlign=0x8 MediaId=0x0 (previous 0xFFF was OCR error; round-31 INVALID_PARAMETER cause re-opened; 4 KiB alignment kept as defense). Photos evidence/raw/S2B_R34_boot1/2_2026-12-27.jpg (sha 30955de6.../c10c2050...). Next: two boots with per-boot-named staged blob copies for a byte-level diff to localize the ESP writer.",
+  "S2b round 37 (2026-12-27 01:51, writer identified via byte-level diff of a back-to-back round-34 blob pair saved under distinct names): extent tables identical; across the full 32 MiB exactly ONE page (1024) and within it TWO bytes (0x400096-97) differ. Decode: page 0x400000 is the ESP root-directory cluster; the entry is PERSIS~1BIN (LFN PersistentInfo.bin, ~70 MiB, first cluster 0x1C3D outside the window); the two bytes are the DOS last-write TIME: 2026-12-26 17:47:46 UTC vs 17:48:58 UTC - exactly the two boots (72 s apart). BOARD FACT: the firmware writes PersistentInfo.bin on the internal System/ESP at every boot (its content likely changes too, outside the window). This one fact retroactively explains ALL cross-boot digest mismatches (the round-32 A/B pair, the four-hash review, the new pair); H2/read-instability and the huge-transfer theory are fully retired; within-boot determinism stands. Rules: ESP forensics must close within one boot and record the boot id; the ported macOS ESP will carry this 70 MiB legacy file (capacity/volatility planning). Hashes: staged1 13b4564ce2d60e336565f999af5938aa3f1444fc316d534cdfa95d77e1fe1edf (expanded 6222d23b...), staged2 7f71005eb3dd40cc29e481045a2f8219d7fd7acb60e6a2cee8908593ce39132a (expanded 2d80fac3...). Record: evidence/s2b/R1B_CROSSCHECK.md (the writer named). R1-A and R1-B CLOSED; next is R2 per the roadmap.",
+  "S2b mechanism rounds PASSED on device 2026-12-27 (R1-A channel A and R1-B channel B): loader stages the ESP window into EfiRuntimeServicesData, packs DBRDISK1 and prints seed_identity; the host probe reproduced the digest character-for-character; URB1 handoff block validated structurally. Section-3 identity rules, GPT unique-GUID matching (entry +16), 4 KiB-aligned destinations and measured IoAlign=0x8 all proven on board.",
+  "Board rule: reads are deterministic WITHIN one boot, but the firmware writes the ESP file PersistentInfo.bin (~70 MiB) EVERY boot, so cross-boot content hashes always differ. All two-side hash acceptance must close within one boot (already the D4 design); cross-boot comparisons are leads. Records: evidence/s2b/R1A_CROSSCHECK.md and evidence/s2b/R1B_CROSSCHECK.md.",]
+completion = ["Geometry recorded from a read-only Windows round. Catalog search for a PCIe NVMe implementation returned no entry. Storage gate split into S2a/S2b/S2c with acceptance signals."]
+limits = ["No mount, no read-back, no cross-reboot persistence. Hardware: NOT RUN."]
+next_action = ["G7 collected 2026-12-24 (evidence/pci_topology.csv) and G8 closed on 2026-12-25 by the ACPI export (docs/ACPI_TABLES.md): storage SID 0x60100 through (segment<<16)|RID, pcie_smmu 0x15400000 exposed as a named component, MCFG segment 6 ECAM 0x70000000. The P1 probe still closes bus-1/RID-0x100 and the identity question behaviourally. S2b stays a regular stage between S2a and S2c, so G1 (whether the stock UEFI publishes EFI_BLOCK_IO for the internal NVMe) is promoted to a prerequisite of S2b and runs in the second batch. Third batch: G2, G9 and the read-only P1 DMA probe in the first device round. Any write to the internal NVMe needs separate explicit owner authorisation with a backup taken first. Decision D4 (2026-12-25, owner) closed the open placement question: S2b's EFI_BLOCK_IO read lives in the loader stage; the loader-to-kernel RamBlock contract is recorded in the findings. G1 fully closed on 2026-12-25 (fourth run, v4 probe pattern succeeded first try): driver NvmExpressDxe, whole-disk handle with BlockIo2, HD2/ESP identity, devtree and memmap (30 GiB contiguous block; ~445 MiB below 4 GiB) all captured; SimpleFileSystem exists only on the ESP so APFS staging must use raw BlockIo; the disk serial, EUI64 and Wi-Fi MAC are redacted in all documents. Next: board-side first-stage extension is now the concrete S2b coding target (chain reviewed 2026-12-25: UniXNU.efi reads unixnu.toml and loads DarwinBoot.efi, which fills the /chosen/memory-map slots — the slot filler needs no new code; snapshot evidence/baseline/darwinboot/ + evidence/baseline/unixnu-app/). Work items: extend the first stage to locate the internal disk per docs/S2B_RAMBLOCK_INTERFACE.md §3, read GPT+windows, and feed UNIXNU_LOADER_BOOT_REQUEST.Ramdisk a DBRDISK1 blob (channel A if measured packed size <=256 MiB — measure after macOS install) or the channel-B window manifest (needs a kernel adapter class, keep its buffers excluded from DarwinBoot's window-return); reserve the PackedRAMDisk/RamBlockWindows slots in our pack step (pack-stage1-esp.py mechanism); clone the macos-data-seed.yml recipe for our Data seed and validate seed format against the catalog-pinned DarwinBoot 847e7207 (baseline workflow pins 59fcf5d). Status 2026-12-25: the pure-logic layer of the first-stage extension is built and unit-tested at build-and-unit-test level (s2b_proto/ — packer/validator/seedIdentity/GPT/identification, all tests green against an independent Python reference); the thin UEFI layer is now written (s2b_proto/uefi/S2bStage.c + S2bStage.inf, compile-level: syntax-clean against real edk2 headers, never built in a full workspace nor run on device — see the findings row). Next code steps: the real edk2 workspace build of the INF passed the same day (S2bStage.efi 61440 bytes, evidence/build/s2bstage/) and the pack-time ADT slot tool landed (tools/s2b_pack/adt_slots.py: fdt2adt/place/check/fill, build-and-unit-test); remaining S2b code work is wiring the full board stage-1 pack (board DTB from the kit decision + board/dts, .adt with placed slots, S2B/manifest.txt generator with partition GUIDs after macOS install) and the channel-B kernel adapter class. Then first device rounds bring up S2a (QcomDwc3) and G2 with the six DSDT USB candidates narrowed by run4's URS0-2/USB3-4 rows. The S2b mechanism rounds R1-A/R1-B are now standalone-runnable on device per docs/S2B_RUNBOOK.md with the stageonly build (currently round-32, sha256 15883c49...). Status 2026-12-27 00:25: the pack failure was diagnosed live by the round-31 why-line (EFI_INVALID_PARAMETER at page 0 = BlockIo IoAlign gate) and fixed in round-32 (aligned destinations + page-aligned channel-B reads + media printout). Next device step: R1-B on the same round-32 binary (manifest swap to r1b, bring back handoff.bin for the rbdesc/rbwin host check); then R2 prep: board pack (board DTB + placed-slot .adt + DarwinBoot) on the device-repo/XNU-build track. Status 2026-12-27 00:41: R1-A PASSED with the two-side seedIdentity match (evidence/s2b/R1A_CROSSCHECK.md)."]
+evidence = [
+  { kind = "host", command = "admin PowerShell round 2026-12-23: Get-Disk and partition enumeration", revision = "f7b4c8f4e20d0f6ca98afa613b1539d83c951e4d", reference = "evidence/partitions.csv", result = "4 partitions with size, offset and hidden flags (single round, 2026-12-23)." },
+  { kind = "source", revision = "7bde0047368525887368ddf112ab590d2da6ea45", reference = "evidence/upstream/x1e78100-acer-sfa14-11.dts", result = "NVMe on &pcie6a with regulator and reset/wake GPIO; community derivative file, not a measurement of this board." },
+  { kind = "source", revision = "n/a", reference = "https://unixnu.com/porting/drivers", result = "Storage and root capability lists ShengUfs, RamBlock, VirtioMmioBlock, VerifiedRoot; no PCIe NVMe entry. Snapshot evidence/upstream/site-porting-drivers.txt." },
+  { kind = "source", revision = "n/a", reference = "https://unixnu.com/drivers/sheng-ufs", result = "ShengUfs scope is SM8550 UFS host, PHY, clocks and SMMU resources; runtime class NativeUfs; up to 32 concurrent commands, hybrid polling 200 us then sleep, zero-copy DMA up to 1 MiB per command. Snapshot evidence/upstream/site-drivers-sheng-ufs.txt." },
+  { kind = "source", revision = "30d22317dbf32214f923440cdd8494c687544c38", reference = "evidence/baseline/branch-pcie/yoga-wifi-pci.md", result = "IORT study: Wi-Fi SID 0x40100 and storage SID 0x60100 on one SMMUv3; coherency does not establish identity DMA; default 32-bit DMA mask; require bounded map_phys." },
+  { kind = "host", command = "G7 admin PowerShell round 2026-12-24: PnP tree with PCI instance paths", revision = "f7b4c8f4e20d0f6ca98afa613b1539d83c951e4d", reference = "evidence/pci_topology.csv", result = "G7 round 2026-12-24 (single device round, Windows side, serials redacted): controller 2646:501b dev0 fn0 under root port 17cb:0111 under ACPI PNP0A08 instance 6; Wi-Fi 17cb:1107 under the second root port; DEVPKEY_Device_PhysicalDeviceLocation returned Empty." },
+  { kind = "host", command = "powershell -File tools/dump_acpi_windows.ps1 (admin, 2026-12-25)", revision = "f7b4c8f4e20d0f6ca98afa613b1539d83c951e4d", reference = "evidence/acpi/IORT.bin", result = "ACPI export 2026-12-25: IORT closes G8 — SID=(segment<<16)|RID to pcie_smmu 0x15400000 (named component); storage SID 0x60100 under bus-1/RID-0x100 assumption. Full decode in docs/ACPI_TABLES.md." },
+  { kind = "host", command = "UEFI Shell startup.nsh v4 probe set (G1 runs 1-4, 2026-12-25)", revision = "f7b4c8f4e20d0f6ca98afa613b1539d83c951e4d", reference = "evidence/g1/00_screen_transcription_2026-12-25.txt", result = "G1 four runs 2026-12-25, fully closed (single rounds; originals evidence/g1/run4/ carry EUI64/serial/MAC, redacted digest evidence/g1/01_run4_findings.txt): the stock UEFI carries NvmExpressDxe; whole-disk handle with BlockIo2/DiskIO2/DiskInfo/StorageSecurityCommand (erase-class, red-lined) and DiskInfo string '<serial redacted>-KINGSTON OM8PGP41024Q-A0'; path PcieRoot(0x6)/Pci(0x0,0x0)/Pci(0x0,0x0)/NVMe(0x1,...) with HD1..HD4 all published, NSID 1, six LBA fields byte-exact with partitions.csv, text-version partition GUIDs in the digest; SimpleFileSystem only on HD2/ESP; BLKx aliases unstable across boots; memmap: 30 GiB contiguous block at 0x880000000 plus ~445 MiB below 4 GiB. Also observed: QCA UEFI WLAN Controller with a firmware Wi-Fi SNP stack under PcieRoot(0x4), and a VenHw(7CCE9C94-...) virtual block family (identity unresolved, excluded by matching rules)." },
+  { kind = "device", command = "docs/S2B_RUNBOOK.md R1-A ladder (round-34, direct BOOTAA64.EFI boot, 2026-12-27)", revision = "f7b4c8f4e20d0f6ca98afa613b1539d83c951e4d", reference = "evidence/s2b/R1A_CROSSCHECK.md", result = "R1-A PASSED: staged ESP 32 MiB -> DBRDISK1 29556912 B; on-screen seed_identity equals host probe identity character-for-character." },
+  { kind = "device", command = "docs/S2B_RUNBOOK.md R1-B ladder (round-33/34, relay v6, 2026-12-27)", revision = "f7b4c8f4e20d0f6ca98afa613b1539d83c951e4d", reference = "evidence/s2b/R1B_CROSSCHECK.md", result = "R1-B PASSED: URB1 handoff 144 B structurally VALID, desc fields match GPT; byte-level diff named the per-boot ESP writer (PersistentInfo.bin)." },
 ]
-configuration = [
-  "External USB root is used first for Stage 1 verification, then PCIe NVMe is brought up.",
-  "The internal NVMe root volume is a hard gate for this port. An external SSD is accepted as temporary verification media only, never as the final root.",
-  "Data volume UUID is board specific and must be generated on this unit. The baseline UUID is not reused.",
-  "USB root uses a USB-C SSD, not a USB-A drive.",
-]
+
+[[area]]
+id = "pcie"
+status = "host-verified"
+components = []   # no shared PCIe host component exists in the catalog; the reference implementation is board-level code in the baseline's unmerged branch
+paths = ["dts/**", "configs/**"]
+inputs = ["Internal NVMe on pcie6a (PARF 0x01bf8000, DBI 0x70000000, ELBI 0x70000f40, ATU 0x70001000, CONFIG 0x70100000, MHI 0x01bfb000); WCN7850 on pcie4 shares this layer."]
+configuration = ["Take over a firmware-initialised port rather than re-powering it: the reference implementation states that firmware owns reset, rails and clocks and only validates them."]
 procedure = [
-  "Build the USB root with tools/build-usb-root.py, boot from the USB ESP, then test the NVMe path separately and record which path produced the mount.",
-  "Check for APFS and IOStorageFamily in the prelinked closure.",
+  "Read-only validation: check the clock and power status block, open PARF, DBI, ATU and CONFIG, check bit29 of DBI 0x80 for link training, and confirm an enabled config-type ATU region whose bus address is 0x01000000.",
+  "Read a 256-byte configuration header snapshot, walk the capability list rejecting missing, duplicate, bad-pointer, loop and overlapping entries, and verify endpoint identity.",
+  "Program a MEM32 outbound ATU region only into a free slot, poll up to 100 us for it to take effect, and roll back on failure.",
+  "Enable Memory Space and Bus Master through the command register and read it back.",
+  "For interrupts, order is polling first, then the DWC iMSI (DBI 0x820, 0x824, 0x828, 0x82c, 0x830) with a 32-bit-addressable doorbell, and ITS plus MSI-X only later.",
 ]
 findings = [
-  "Field reports show the internal NVMe is detected by Linux on this board but the PCIe path in XNU is unproven. This is the highest risk item in the plan because the final goal is a daily machine with an internal root.",
-  "Stage 1 root on USB is boot media and must not be confused with the root volume requirement recorded in the configuration.",
-  "Host check 2026-12-22. tools/prepare-usb-root-ci.py seeded the Data volume with the baseline UUID written into the script while the defconfig keeps a board placeholder, so the two disagreed. The tool now reads the UUID from this repository's defconfig and stops on a placeholder, and tests/data-volume-uuid.py checks that without a macOS host. The CI run on 2026-12-22 failed in this step before the kernel compile; the step log is not readable from outside the repository, so the exact cause is not recorded here.",
-  "Host result 2026-12-22. The board Data volume UUID is set to C7FA6F42-71A8-472F-9CFE-60CB2B77AD86, generated on the build host so CI can seed this board's Data volume instead of the baseline one. That is a build identity, not a device observation. Confirm it against the unit when the Data volume is first formatted.",
-  "CI run 2 confirmed the same step fails for a different reason than the UUID. The step completes in one second, so it never reached the UUID check, which sits at the end of the tool after the fetches and the read-only mount. Step 15 has no working-directory and runs from the workspace root, while tools/prepare-usb-root-ci.py resolves scripts, the package import, profiles/os/macos-27.3-26C5035r/profile.toml, the unixnu CLI and scripts/make-macos-data-seed.py against the current working directory. Those names exist only under the UniXNU checkout. Fixed on 2026-12-22 by running the step with working-directory: UniXNU, and confirmed by CI runs 5, 6 and 7 on three runners, where the step takes about five to seven minutes and passes.",
-  "CI run 3 carries no tool evidence. The job was queued 15 minutes and cancelled without a runner being acquired, so step 15 never ran. Recorded as an infrastructure outcome, not a board or tool result; the fix it was testing was confirmed later by runs 5 and 6.",
-  "Confirmed 2026-12-22 by CI runs 5, 6, 7, 10 and 14 on five different runners: step 15 runs for about five to nine minutes and passes with the working-directory fix in place, which means the tool reaches the fetches, the trust cache bundle, the mount and the Data seed with the board UUID. The signature audit warning repeats on runs 6, 7, 10 and 14, so the audit itself ran. The runner reached that point on this repository's inputs only; nothing here is a reading from the unit.",
-  "Infrastructure pattern recorded 2026-12-23. Ten build runs were cancelled with no runner acquired (runs 51083726986, 51102732066, 51106767298, 51113975484, 51118496946, 51122224335, 51292676443, 51296457029, 51305470489 and 51312306291), each about fifteen minutes in the macOS arm64 queue and each with the same annotation, \"The job was not acquired by Runner of type hosted even after multiple attempts\". Seven runs reached a runner (1, 2, 5, 6, 7, 10, 14), plus run 4 which was queued and never picked up. A cancelled run carries no tool evidence, so the Data seed result stands on the runs that executed. The block is runner acquisition, not this area's inputs, so cancellations are grouped with the next run that reaches a runner rather than recorded one commit at a time.",
-  "Checker rule confirmed on 2026-12-22 by two documentation runs. The record check compares the pushed commit range, not the working tree, and excludes only porting.toml and .md or .rst, so a record text file such as this area's records file counts as a changed non-document file and must be carried by its owning area in that range. A record-only commit that updates one area while the changed file belongs to another fails. Both areas touched by the CI Data seed step change are now carried: gpu for the workflow file, storage for the record file. The same rule applies to the step 17 observability change recorded in this file: the workflow file is carried by gpu and this record file by storage in the same commit. The check passes again on commit d381e5ba8b8fb20a7cfd9c29c7fd2b8f4ad26f74 and on every push after it, thirteen times in a row, confirmed by documentation runs 51091193868, 51096997575, 51102732371, 51106768428, 51110828560, 51113976233, 51118498090, 51122225091, 51288381726, 51292677239, 51296458658, 51305471178 and 51312306875.",
-  "Run 16 (documentation run 51296458658) is the eleventh consecutive pass on that rule and the eighth cancellation with no runner. It adds no tool evidence; it is recorded in the same commit as the source review of the compiler the kernel step resolves, which is carried by the diagnostics area, and it stays grouped with the next run that reaches a runner.",
-  "Record correction carried by this area's record file on 2026-12-23. The source review written here said the compile on CI resolves the Homebrew LLVM clang. At the pinned xnu commit ac9718fb1af618d5ce8678d0dc6e8a58f252216f, makedefs/MakeInc.cmd resolves CC through xcrun but only when CC is make's own default, and the kernel driver exports no CC on the non-Linux branch, so the make path resolves the Apple toolchain clang, which has the constant ptrauth discriminator support; the Homebrew LLVM ordering covers the archive builder recipes that call clang by name. The four argument macro therefore does not automatically reproduce on the runner. Run 17 (documentation run 51305471178) is the twelfth consecutive pass on the record rule and the ninth cancellation with no runner. Run 18 (51312306291, documentation run 51312306875) is the thirteenth consecutive pass and the tenth cancellation with no runner, so step 15 was not reached on either push. No storage result on the unit.",
+  "The baseline has a working PCIe host layer on X1E, but on the unmerged branch feat/yoga83ed-tlmm-dpu-smmu and for pcie4 (WCN7850), not for NVMe: docs/yoga-wifi-pci.md, package/yoga-wifi/YogaWifiPci.{c,h}, package/yoga-wifi/YogaWifiPcie.inc, tests/yoga-wifi-pci.{c,py}. Its network area carries device-level evidence including run #151 mask 31, MSI 98 and later runs reporting 20 to 25 BSS scan results, so PCIe configuration, BAR, DMA and firmware load are proven on X1E at device level.",
+  "Endpoint coordinates on the baseline board are segment 4, bus 1 device 0 function 0, requester ID 0x100 (from tools/wcn7850/topology.md on branch codex/yoga-connectivity-lab at 3e645b1ae01dfe1748d686f8cd5c21cee9c6cdd6, which is not in the current remote ref list). This board's pcie6a endpoint coordinates must be measured.",
+  "pcie6a per-command and per-window limits differ from pcie4: num-lanes 4, MEM32 window 0x70300000 plus 0x3d00000, IO window 0x70200000 plus 0x100000, doorbell SPI 773/774/837-842, global SPI 672, legacy INTA-D on SPI 843/844/845/772.",
+  "The mainline DT marks the separate pcie_smmu at 0x15400000 as reserved and Gunyah-controlled, and no PCIe node references it. Whether XNU can program it is unverified; the first move is the read-only probe, never a write.",
+  "SID pattern guess (design inference, unverified): the baseline IORT values look like (root port << 16) | requester ID, giving 0x40100 for Wi-Fi on pcie4 with requester 0x100 and 0x60100 for storage on pcie6a. If this board's NVMe also sits on pcie6a at bus 1 device 0 function 0, its storage SID is plausibly 0x60100. This must be confirmed from this board's own IORT root complex ID mapping before use.",
+  "Collection route constraint (owner confirmed 2026-12-24): the target machine has no usable Linux and no self-made bootable media, so acpidump on Linux is unavailable. The first replacement, WMI Get-CimInstance Win32_ACPITable, failed on the machine with HRESULT 0x80041010 (invalid class), recorded in docs/NEGATIVE_RESULTS.md entry 15. Current route: tools/dump_acpi_windows.ps1 uses kernel32 EnumSystemFirmwareTables plus GetSystemFirmwareTable with provider 'ACPI' in elevated PowerShell, and tools/iort_dump.py parses the result offline. Known limit: same-name tables (several SSDTs) return only the first. WSL2 is rejected because its /sys/firmware/acpi/tables describes the lightweight VM, not the host firmware. First run returned GetLastError 1 (ERROR_INVALID_FUNCTION) because the provider four-character code was built little-endian; the provider must be big-endian 0x41435049 while table IDs stay little-endian. Fixed, and the script now prints the elevation state.",
+  "Measured endpoint chain on this board (2026-12-24, G7): NVMe controller 2646:501b at device 0 function 0 under root port 17cb:0111 under root complex ACPI PNP0A08 instance 6, which structurally matches mainline linux,pci-domain = 6 for pcie6a. Supporting signal, not an IORT fact. The SID guess (root port << 16 | requester ID) now also fits this topology, with RID inferred 0x100 assuming bus 1; the bus number and the ID mapping still must come from IORT.",
+  "Firmware-table closure (2026-12-25, docs/ACPI_TABLES.md): IORT decoded from this machine. 8 PCI root complexes (segments 0..7); each maps the full RID space (0xffff) to the named component with token 0x15400000 (pcie_smmu) with output base segment<<16, so SID=(segment<<16)|RID and the storage SID is 0x60100, identical to the baseline study value. Two legacy SMMU nodes: apps_smmu 0x15000000 span 0x100000 model 3, and adreno_smmu 0x3da0000. 14 ITS group nodes, one referencing _SB.GPU0. The mapping records use a 16-byte vendor encoding, not the spec 20-byte order; semantics rest on consistency across the 8 nodes. MCFG: segment 6 ECAM 0x70000000 bus 0-1, NVMe config space at 0x70100000; segment 4 ECAM 0x7c000000 for Wi-Fi. MADT: GICD 0x17000000 version 4, one GITS 0x17040000, 12 GICC entries, no GICR node. GTDT has no generic watchdog frames. MSDM was exported by the tool but is a credential table: the copy was deleted unread and the tool now skips it.",
 ]
-completion = [
-  "Root mounted from the internal NVMe on the target, recorded as device evidence with the mount path and the commit used.",
-]
-limits = [
-  "No PCIe NVMe evidence exists for this board on XNU. Source review only.",
-]
-next_action = [
-  "Confirm the USB root mounts, then attempt the PCIe NVMe path and record the result whether it passes or fails.",
-]
+completion = ["Reference implementation located and snapshotted under evidence/baseline/branch-pcie/. No code written for this board."]
+limits = ["No PCIe access has been attempted on this board. Hardware: NOT RUN."]
+next_action = ["G7 and G8 are closed at firmware-table level (docs/ACPI_TABLES.md). Next: rewrite tools/iort_dump.py to the verified node-header layout, then a read-only takeover attempt plus the P1 DMA-identity probe in the first device round; that probe closes the bus-1 and identity questions behaviourally."]
 evidence = [
-  { kind = "source", reference = "https://github.com/Ratizux/linux-device-acer-sfa14-11", result = "Source review of another board record for this model. NVMe detected, GPU acceleration untested, audio blocked. Not XNU evidence." },
-  { kind = "host", revision = "2ed13ea3bd0655e25e3e26cd5a05e27b8c2b5ad3", command = "python3 tests/data-volume-uuid.py", reference = "records/ci-run-2026-12-22.txt", result = "Reports the defconfig placeholder and confirms the CI tool no longer carries the baseline UUID. The CI run failed at the Data seed step before the kernel compile." },
-  { kind = "host", revision = "92ffe4a04b550b39a70b63d1fcc5148305c9a368", command = "python3 tests/data-volume-uuid.py", reference = "tests/data-volume-uuid.py", result = "Prints the board UUID C7FA6F42-71A8-472F-9CFE-60CB2B77AD86 and confirms the CI tool reads it from the defconfig. Build identity, not a device reading." },
-  { kind = "host", revision = "7466ffea31d0d2798a3a65831e27bfa8fe08f7dc", command = "CI job build-stage1-esp on macos-26, run 51083726986, step 15 with working-directory: UniXNU", reference = "records/ci-run-2026-12-22.txt", result = "Not executed. No hosted runner was acquired after multiple attempts, the job was cancelled at 14:49:18 with no steps recorded. Infrastructure outcome only; the fix was confirmed later by runs 5 and 6." },
-  { kind = "host", revision = "c42760639b501c480e31a5aa24f4725cac421090", command = "resolve the tool's working-directory relative paths against the workspace root and the UniXNU checkout root", reference = "records/ci-run-2026-12-22.txt", result = "All five working-directory relative names the tool uses resolve under the UniXNU checkout and are missing from the workspace root, which is what failed CI run 2 at the same step in one second." },
-  { kind = "host", revision = "a4b56b2b49b357c4abbba98f9b7a25b653fd31ed", command = "python3 scripts/porting-record.py check --device ../UniXNU-acer-sfa14-11 --base 6ae432127f2e20cc38435d625c03f6afc90a0586", reference = "records/ci-run-2026-12-22.txt", result = "Reproduces the documentation run failure on this commit: this area's record file was changed in that range while only the gpu area was updated. Record rule result, not a storage result on the unit." },
-  { kind = "host", revision = "d381e5ba8b8fb20a7cfd9c29c7fd2b8f4ad26f74", command = "CI job build-stage1-esp on macos-26, run 51091193269, step 15 with working-directory: UniXNU", reference = "records/ci-run-2026-12-22.txt", result = "Passes in 6m26s. The step reached the fetches, the trust cache bundle, the mount and the signature audit, so it reached the Data seed with the board UUID. Runner result on this repository's inputs, not a device reading." },
-  { kind = "host", revision = "00b3a2de281e4609f524e9752ca070098f3a7f16", command = "CI job build-stage1-esp on macos-26, run 51096996650, step 15 with working-directory: UniXNU", reference = "records/ci-run-2026-12-22.txt", result = "Passes in 4m52s on a third runner and repeats the signature audit warning, so the pass is not a single-runner accident. Runner result on this repository's inputs, not a device reading." },
-  { kind = "host", revision = "d073ca693591ecbce858f879485131b81e6b6d6d", command = "python3 scripts/porting-record.py check --device ../UniXNU-acer-sfa14-11 --base 00b3a2de281e4609f524e9752ca070098f3a7f16", reference = "records/ci-run-2026-12-22.txt", result = "13 structured areas checked, exit 0, and the same check passes on GitHub for this push in documentation run 51102732371. The build job of the same push was cancelled without a runner, so it adds no storage evidence. Record rule result, not a storage result on the unit." },
-  { kind = "host", revision = "54b27fc84cd382ce12b0e2ee163bae815d4282f9", command = "python3 scripts/porting-record.py check --device ../UniXNU-acer-sfa14-11 --base d073ca693591ecbce858f879485131b81e6b6d6d", reference = "records/ci-run-2026-12-22.txt", result = "13 structured areas checked, exit 0, and confirmed on GitHub by documentation run 51106768428 for this push. The build job was cancelled with no runner after about fifteen minutes, so no step ran and no storage evidence is added. Record rule result only." },
-  { kind = "host", revision = "cca9700743dcf9e345b41a1d214510f073bc3d3e", command = "CI job build-stage1-esp on macos-26, run 51110827683, step 15 with working-directory: UniXNU", reference = "records/ci-run-2026-12-22.txt", result = "Passes in 6m44s on the fourth runner, with the same signature audit warning as runs 6 and 7, so the fetches, trust cache bundle, mount and Data seed with the board UUID are now reproduced four times. Runner result on this repository's inputs, not a device reading." },
-  { kind = "host", revision = "da700229aaace672217ca0ff63612d248ad0078e", command = "python3 scripts/porting-record.py check --device ../UniXNU-acer-sfa14-11 --base cca9700743dcf9e345b41a1d214510f073bc3d3e", reference = "records/ci-run-2026-12-22.txt", result = "13 structured areas checked, exit 0, and confirmed on GitHub by documentation run 51113976233 for this push. The build job was cancelled with no runner after about fifteen minutes, so no step ran and no storage evidence is added. Record rule result only." },
-  { kind = "host", revision = "cbff8f53ef95a9daf77d86816310e3327b6e84a3", command = "simulated failing command in the step 17 failure branch, and documentation run 51118498090 for this push", reference = "records/ci-run-2026-12-22.txt", result = "Failure branch verified on this host: exit status preserved as 3, the job summary receives the captured output, success path exits 0. The documentation check passed. The build job was cancelled with no runner, so the change is recorded as written and locally verified, not as executed on a runner. No storage result on the unit." },
-  { kind = "host", revision = "1151259ca45cc1ca017e73db8940655cee4961f6", command = "CI job build-stage1-esp on macos-26, run 51122224335, and documentation run 51122225091 for this push", reference = "records/ci-run-2026-12-22.txt", result = "Build job cancelled 17:38:56 with no runner (runner id 0), so step 15 never ran and there was no log to read. The documentation check passed for this push. Record rule result only, no storage result on the unit." },
-  { kind = "host", revision = "138f10b5bf138b9ef07a8eb2e5eab71edef558bf", command = "CI job build-stage1-esp on macos-26, run 51288380052, step 15 with working-directory: UniXNU", reference = "records/ci-run-2026-12-22.txt", result = "Passes in 8m47s on runner 1000000043, the fifth run that executed step 15, with the same signature audit warning as runs 6, 7 and 10. Runner result on this repository's inputs, not a device reading. The documentation check for the same push (run 51288381726) passed, the ninth pass on the record rule." },
-  { kind = "host", revision = "022ddaadea2d99b18153677883f06004ed0b626f", command = "CI job build-stage1-esp on macos-26, run 51292676443, and documentation run 51292677239 for this push", reference = "records/ci-run-2026-12-22.txt", result = "Build job cancelled 09:15:32 with no runner, so step 15 never ran. The documentation check passed, the tenth consecutive pass on the record rule. Record rule result only, no storage result on the unit." },
-  { kind = "host", revision = "2606c9d94da63f34b887856be35e2308af266f75", command = "CI job build-stage1-esp on macos-26, run 51296457029, and documentation run 51296458658 for this push", reference = "records/ci-run-2026-12-22.txt", result = "Build job cancelled 09:35:11 with no runner, so step 15 never ran. The documentation check passed, the eleventh consecutive pass on the record rule. Record rule result only, no storage result on the unit; the run is grouped with the next run that reaches a runner." },
-  { kind = "host", revision = "e23fcef4827ff35db0533ce90b32c6a2cc4f13cb", command = "python3 scripts/porting-record.py check --device ../UniXNU-acer-sfa14-11 --base e23fcef4827ff35db0533ce90b32c6a2cc4f13cb, with CI run 51305470489 and documentation run 51305471178 for that push", reference = "records/ci-run-2026-12-22.txt", result = "13 structured areas checked, exit 0, and the same check passed on GitHub for that push. Run 17 was cancelled 10:22:22 with no runner, so no step ran and no storage evidence is added. Record rule result only, no storage result on the unit." },
-  { kind = "host", revision = "a784387441545070352eec713de87370b5c2633e", command = "CI job build-stage1-esp on macos-26, run 51312306291, job 158514366031, and documentation run 51312306875 for that push", reference = "records/ci-run-2026-12-22.txt", result = "Build job cancelled 10:57:50 with no runner (runner id 0) and no step recorded, so step 15 never ran. The documentation check passed, the thirteenth consecutive pass on the record rule. Record rule result only, no storage result on the unit; grouped with the next run that reaches a runner." },
+  { kind = "source", revision = "204d9a62039b78714199e4e77b03d07618af1f3e", reference = "evidence/upstream/hamoa.dtsi", result = "pcie6a reg and ranges, clocks, resets, GDSC, phy, msi-map with gic_its at 0x17040000, doorbell and legacy SPI numbers, status disabled; pcie_smmu at 0x15400000 marked reserved and unreferenced." },
+  { kind = "source", revision = "30d22317dbf32214f923440cdd8494c687544c38", reference = "evidence/baseline/branch-pcie/YogaWifiPcie.inc", result = "Firmware owns reset, rails and clocks; ATU region walk (0x200 stride, bit31 enable, type in low 5 bits, config bus address 0x01000000); DBI 0x80 bit29 link check; 256-byte config snapshot; BAR in-window check; command register OR 6; iMSI at DBI 0x820/0x824/0x828/0x82c/0x830 with msi <= 0xfffff000." },
+  { kind = "source", revision = "30d22317dbf32214f923440cdd8494c687544c38", reference = "evidence/baseline/branch-pcie/porting.toml", result = "Run #151 records mask 31 and MSI 98; runs 152-160 record 20 to 25 BSS scan results, so the PCIe chain reached device level for pcie4." },
+  { kind = "host", command = "G7 admin PowerShell round 2026-12-24: PnP tree with PCI instance paths", revision = "f7b4c8f4e20d0f6ca98afa613b1539d83c951e4d", reference = "evidence/pci_topology.csv", result = "PCI topology from a read-only Windows round (2026-12-24): exactly two root ports, both 17cb:0111; NVMe 2646:501b at dev0 fn0 under root complex instance 6; Wi-Fi 17cb:1107 under the other." },
+  { kind = "host", command = "documented round procedure (area findings text)", revision = "f7b4c8f4e20d0f6ca98afa613b1539d83c951e4d", reference = "evidence/provenance.csv", result = "ACPI export round 2026-12-25 via kernel32 GetSystemFirmwareTable: IORT/MCFG/MADT/GTDT/PPTT parsed per docs/ACPI_TABLES.md; MSDM copy deleted unread." },
 ]
 
 [[area]]
 id = "display"
-status = "planned"
-components = ["GopFramebuffer"]
-paths = ["scripts/build-yoga-display.py", "board.toml", "dts/acer_sfa14_11.dts"]
-inputs = [
-  "BOE 0A92 panel, 14.5 inch, 2560x1600, 120 Hz, IPS, non touch, matte.",
-  "Backlight reported as PWM controlled. Brightness control reported as not working on Linux for this board.",
-]
-configuration = [
-  "Stage 1 console uses vc-text=1 through GOP on the built-in panel.",
-  "Panel geometry differs from the baseline OLED 2944x1840. Timing, DPU layers and the 120 Hz cadence must be reconfigured for this panel rather than inherited.",
-  "Display and brightness are hard gates for daily use.",
-]
-procedure = [
-  "Record GOP mode and panel mode from first boot, then test brightness control separately and record the result.",
-]
+status = "host-verified"
+components = ["GopFramebuffer", "GeniI2c", "ShengBacklight", "DisplayTimingProbe"]
+paths = ["dts/**"]
+inputs = ["Panel vendor BOE, model 0A92 (ACPI instance path DISPLAY\\BOE0A92), physical 30 cm x 19 cm."]
+configuration = ["Hard gate: panel lights up with brightness control. GOP is the accepted fallback with no acceleration."]
+procedure = ["Record the GopFramebuffer first frame, CTL_FLUSH frame rate, and the brightness control path (DSE or ADM)."]
 findings = [
-  "A text console via GOP is enough for Stage 1. Without the GPU stage, the desktop remains CPU composited and 120 Hz is meaningless.",
-  "Brightness control reported as not working is a negative result and stays recorded as source review until observed on the target.",
+  "2560x1600 @ 120 Hz is a prior record, not verified this round; full EDID was not read (administrator required).",
+  "Mainline reference file uses &mdss_dp3 with a generic edp-panel and pwm-backlight on &pm8550_pwm channel 3 with a 500000 ns period; enable-gpios pmc8380_3_gpios 4, backlight supply VBL9 at 3.6 V, panel supply vreg_edp_3p3. The T14s uses &pmk8550_pwm channel 0, so this is one of the acer-specific differences.",
+  "Catalog path (F5): the brightness capability is served by GeniI2c plus ShengBacklight with DisplayTimingProbe. The mainline reference file describes a PWM backlight instead of an I2C (DSE or ADM) path, so which control path this panel uses is open and needs a device observation before selecting components.",
 ]
-completion = [
-  "Panel mode, timing and brightness behaviour recorded from the target, with the observation method stated.",
-]
-limits = [
-  "Panel timings are inherited assumptions. No device evidence recorded.",
-]
-next_action = [
-  "Capture the first boot framebuffer mode on the target and compare it with the baseline timings.",
-]
+completion = ["Panel identity and physical size confirmed on the Windows side."]
+limits = ["No frame, no brightness control, no 120 Hz cadence observed. Hardware: NOT RUN."]
+next_action = ["Read the EDID as administrator, then confirm the DPU path and the PWM controller and channel on device."]
 evidence = [
-  { kind = "source", reference = "https://github.com/ccmd16/UniXNU-yoga-slim7x", result = "Baseline uses a different panel. Only the GOP stage carries over unchanged. Source review only." },
+  { kind = "host", command = "admin PowerShell: Get-CimInstance -Namespace root/wmi WmiMonitorID and WmiMonitorBasicDisplayParams", revision = "f7b4c8f4e20d0f6ca98afa613b1539d83c951e4d", reference = "docs/HARDWARE_FACTS.md", result = "WMI WmiMonitorID and WmiMonitorBasicDisplayParams readings, single round." },
+  { kind = "source", revision = "7bde0047368525887368ddf112ab590d2da6ea45", reference = "evidence/upstream/x1e78100-acer-sfa14-11.dts", result = "Display link and backlight reference values; source review only." },
 ]
 
 [[area]]
 id = "input"
-status = "planned"
-components = []
-paths = ["dts/acer_sfa14_11.dts", "patches/xnu/series"]
-inputs = [
-  "Keyboard and touchpad over I2C HID. Field reports place keyboard 048D:8987 and touchpad 36B6:C001 on i2c-1.",
-  "The baseline thena DTSI uses i2c0 keyboard@5 and touchpad@2c with hid-descr-addr 0x20. That is not this board and is not used.",
-]
-configuration = [
-  "Input is a hard gate for daily use. The board DTS carries only nodes observed on this unit.",
-  "An external USB keyboard is the accepted transition path so a desktop can be operated before the I2C bus facts are confirmed.",
-  "The SFA14-11 power button differs from SF14-11. The two designations must not be merged in one DTS.",
-]
-procedure = [
-  "Confirm the I2C bus index and HID addresses on the target, then add the nodes to the board DTS and record the observation method.",
-  "Record the wakeup source behaviour separately.",
-]
+status = "host-verified"
+components = ["ShengHidInput", "GeniI2c"]
+paths = ["dts/**", "board/i2c-map.md"]
+inputs = ["ACPI nodes QTEC0001 (keyboard) and QTEC0002 (touchpad), both _UID 3; QCOM0C10 bus devices with _UID 1, 2, 4, 5, 6, 8, 9; registry Device Parameters CommandRegister = 34."]
+configuration = ["Hard gate: I2C-HID input. Stage 4 in the baseline plan; no I2C or HID nodes exist in the baseline device tree."]
+procedure = ["Enumerate the I2C bus and 7-bit addresses on device, then read the HID descriptor address and length."]
 findings = [
-  "Field reports state keyboard and touchpad worked on this model using the ThinkPad T14s device tree, which conflicts with the reviewer conclusion that the Acer nodes were copied. Both readings are recorded and neither is treated as this board fact.",
-  "Until observed on the target, every input node in the DTS stays absent and this area remains source review.",
+  "Windows cannot resolve the parent bus (Win32_PnPEntity.Parent empty, pnputil /enum-devicetree no output). The prior 'both on i2c-1' claim remains source-review level.",
+  "The baseline device tree has no I2C or HID nodes at HEAD, so the 'baseline value' column of the earlier diff table is void; no keyboard@5 exists in any read source.",
+  "Mainline reference file: &i2c0 (QUPV3 Wrap0 SE0 at 0xb80000, qcom,geni-i2c, GIC_SPI 373), touchpad@2c with hid-descr-addr 0x20 and interrupt on tlmm 3, keyboard@3a with hid-descr-addr 0x01 and interrupt on tlmm 67. The block is copied from the T14s DTSI, which lists several candidate models in the same block, so these addresses are the author's choices.",
+  "The Windows bus enumeration has no _UID 0 bus device while the mainline file places both HID devices on i2c0. Earlier this mapping was unconfirmed; closed 2026-12-25 by the DSDT below: _UID = global QUP SE index + 1 = mainline i2c label + 1, so I2C1 (UID 1) is mainline i2c0, which carries both HID devices.",
+  "Catalog path (F5): the input capability is served by ShengHidInput with GeniI2c for the QUP I2C controller. The baseline records external USB HID working through prelinked AppleUSBXHCI and IOUSBHostHIDDevice once QcomDwc3 is active, with I2C-HID deferred to Stage 4, so an external keyboard is a usable interim input while this gate is open.",
+  "DSDT closure (2026-12-25, firmware-table parse): evidence/acpi/DSDT.bin direct fetch. Both HID devices emit as TCPD (QTEC0002 + _CID PNP0C50 HID-over-I2C) at I2C1 addr 0x2C and ECKB (QTEC0001 + PNP0C50) at I2C1 addr 0x3A, 400 kHz, each GpioInt Edge/ActiveLow/ExclusiveAndWake/PullUp to GIO0 (TLMM 0xf100000). Seven QCOM0C10 controllers carry _STR naming the QUP SE (QUP_0_SE_0..7, QUP_1_SE_0) and MMIO 0xb80000+SE*0x4000; GSIV=SPI+32 matches mainline x1e80100.dtsi v6.17 for all seven plus the two unpublished SE2/SE6 (missing UID 3/7). Full table in board/i2c-map.md.",
+  "Remaining input sub-item: the GpioInt pin encoding (0x0380 for the touchpad, 0x0180 for the keyboard) does not reduce to a plain TLMM number (tlmm 3 would be 0x300); the group encoding used by the QCOM ACPI GPIO controller is undetermined. The DTS interrupt pins (tlmm 3 / 67) are community values, not this board's measurement. Both await first-device-round behaviour closure.",
 ]
-completion = [
-  "Bus index, HID addresses and interrupt line recorded from the target, and the input device works in the running system.",
-]
-limits = [
-  "No board level input fact is confirmed. Highest probability of stalling in the plan.",
-]
-next_action = [
-  "Run the first I2C observation on the target inside the running environment and record which bus the two devices answer on.",
-]
+completion = ["ACPI nodes and registry parameters recorded on the Windows side; bus assignment closed by DSDT (firmware-table level)."]
+limits = ["Bus assignment is now firmware-table level (DSDT), not on-device. GpioInt pin encoding and the DTS interrupt-pin attribution remain unresolved; descriptor addresses are reference values. Hardware: NOT RUN."]
+next_action = ["Bus, address, _CID and 400 kHz are closed at firmware-table level (DSDT). Next: on the first device round, enumerate the I2C-HID devices under XNU GeniI2c, read the HID descriptor addresses, and resolve the GpioInt pin encoding behaviourally; update board/i2c-map.md and the DTS."]
 evidence = [
-  { kind = "source", reference = "https://github.com/Ratizux/linux-device-acer-sfa14-11", result = "Keyboard and touchpad reported functional on this model. Source review only, pending target observation." },
-]
-
-[[area]]
-id = "gpu"
-status = "planned"
-components = ["Adreno740", "AdrenoMetal", "AdrenoPM4", "AdrenoFirmware", "ArmSmmu4K"]
-paths = ["scripts/build-yoga-adreno.py", "board.toml", ".github/workflows/stage1-kernel.yml", "tools/build-yoga-gpu-addon-ci.py"]
-inputs = [
-  "Adreno X1-85, chip-id 0x43050c01, A7xx architecture, targeted as Adreno740 with NativeMetal.",
-  "Registers in [adt.chosen.acer-gpu.u32] are the same die values as the baseline. The node name is board specific.",
-]
-configuration = [
-  "Mainline path is NativeMetal, AIR to NIR to IR3 plus PM4. The m2v path with metal2vulkan and Turnip is deprecated and is not used for this port.",
-  "GPU acceleration is a soft target. If it does not come up, this port accepts a GOP desktop without acceleration and continues, as agreed for the daily machine goal.",
-  "gpu-addon=true keeps the /Library/GPUBundles Metal plugin installation. The GPU addon stage runs with continue-on-error so its failure does not block the ESP.",
-]
-procedure = [
-  "Keep the baseline arguments unchanged: gpu-owned-coherent=1, gpu-metal=1, gpu-addon=1. Do not re-add offline-mobile-graphics-client=1.",
-  "Run the GPU addon stage separately and record its outcome independently from the kernel build.",
-]
-findings = [
-  "The baseline hit wrong externalMethod for IOUserClient2022 from the legacy offline-mobile-graphics-client=1 probe on macOS 27.3. That argument stays removed. Recorded as a negative result inherited from the baseline.",
-  "The GPU node name is shared with the baseline board code and is kept as yoga-gpu for the first build. A board specific name requires patching both the packer check and the runtime lookup.",
-  "Field notes for this board report renderD128 present under Linux with acceleration untested. No hardware acceleration evidence exists for this unit.",
-  "Record correction 2026-12-22. The CI workflow this area owns changed for a storage step, and the record put that change on the storage area only, which the checker rejected: each changed non-document file must be carried by the area that owns it. The working-directory fix on the Data seed step is therefore recorded here as well, so the owning area carries it.",
-  "Record correction 2026-12-22. This area owns .github/workflows/stage1-kernel.yml, so the kernel step observability change is carried here: step 17 captures the command output into a log file, appends the last 120 lines, the exit status and the working directory to the job summary, and publishes the first 20 lines as an annotation. The job permission is contents: read plus checks: write; the annotation comes from the runner workflow command, so the annotation path does not depend on the added permission. Verified locally with a simulated failing command: the exit status is preserved (3), the summary is written, the annotation line is produced with % escaped as %25 and lines joined with %0A, and the success path still exits 0. No GPU result. A job summary is not readable through the API; the annotation is, through check-run annotations. Run 14 proved the path works but its window stopped before the failing line on an 86 line log, so the step publishes the last 40 lines as a second annotation as well.",
-  "Record correction 2026-12-23, carried by this area, which owns .github/workflows/stage1-kernel.yml. Step 17 now states the compiler instead of leaving it to the lookup: it exports CC and CXX from xcrun and writes the resolved compiler as the first two lines of the captured log, which sit inside the first annotation window, so an executed run reports which clang it compiled with. Verified locally on this host with a stubbed resolution: the compiler line is the first line of the first annotation, the exit status is preserved as 3, and the second window is unchanged. On the make path the pin is expected to be a no-op, because at the pinned xnu commit ac9718fb1af618d5ce8678d0dc6e8a58f252216f makedefs/MakeInc.cmd already resolves CC through xcrun when CC is make's own default, which is the case on the macOS path where the driver exports no CC; the value is that the resolution is stated and readable from an executed run. Run 18 (51312306291, job 158514366031) is the first run that carries the pin: queued 10:42:49, cancelled 10:57:50 with no runner and no step recorded, the tenth cancellation of the same shape, so the pin has not executed; run 17 predates it. No GPU result.",
-]
-completion = [
-  "Metal bundle loads and a scanout frame is confirmed on the target, with the frame rate measurement window recorded, or a recorded negative result closing the area.",
-]
-limits = [
-  "No GPU evidence for this board. Soft target, no project failure line declared.",
-]
-next_action = [
-  "Reconcile the acer-gpu node name with the board build script, then run the GPU addon stage and record its outcome.",
-]
-evidence = [
-  { kind = "source", reference = "https://github.com/UniXNU/NativeMetal", result = "Mainline GPU architecture and bundle contract. Source review only." },
-  { kind = "source", reference = "https://github.com/UniXNU/LLM-Docs/blob/main/native-metal/README.md", result = "Current progress, hardware baseline and acceptance thresholds for NativeMetal. Source review only." },
-  { kind = "host", revision = "c42760639b501c480e31a5aa24f4725cac421090", command = "python3 scripts/porting-record.py check --device ../UniXNU-acer-sfa14-11 --base 818ea688452db3c3ff45915002000fd847e2f75d", reference = "records/ci-run-2026-12-22.txt", result = "Reports the failure the documentation run recorded on this commit: this area owns the changed workflow file, so the working-directory change on the Data seed step must be carried here, not only in the storage area. Record rule result, not a GPU result." },
-  { kind = "host", revision = "cbff8f53ef95a9daf77d86816310e3327b6e84a3", command = "parse the workflow YAML and run the step 17 failure branch with a simulated failing command", reference = "records/ci-run-2026-12-22.txt", result = "YAML parses with permissions contents read plus checks write. The failure branch preserves the exit status, writes the job summary, and produces the annotation line with percent escaped as %25 and lines joined with %0A; the success path exits 0. Local verification of the branch, not a run result. No GPU result." },
-  { kind = "host", revision = "138f10b5bf138b9ef07a8eb2e5eab71edef558bf", command = "run 51288380052, read the step 17 annotation through the check-run annotations API, then extend the branch to publish the last 40 lines as a second annotation", reference = "records/ci-run-2026-12-22.txt", result = "The annotation path works: run 14 is the first run whose annotation carries the captured output. On the 86 line log the first 20 line window ends before the failing line, so a second annotation was added; re-verified locally with an 86 line log, both annotation lines produced and the exit status preserved. Record rule result for the workflow file this area owns, not a GPU result." },
-  { kind = "host", revision = "e23fcef4827ff35db0533ce90b32c6a2cc4f13cb", command = "parse the workflow YAML and run the step 17 failure branch with a stubbed compiler resolution", reference = "records/ci-run-2026-12-22.txt", result = "YAML parses with 26 steps and permissions contents read plus checks write. The compiler line is the first line of the first annotation, the exit status is preserved as 3, and the second annotation window is unchanged. Local verification of the branch carried on the file this area owns, not a run result. No GPU result." },
+  { kind = "host", command = "admin PowerShell round 2026-12-24: Get-PnpDevice + registry Device Parameters export", revision = "f7b4c8f4e20d0f6ca98afa613b1539d83c951e4d", reference = "evidence/i2c_hid.csv", result = "Two HID nodes, seven bus _UID entries, common Device Parameters, empty Parent field." },
+  { kind = "host", command = "powershell -File tools/dump_acpi_windows.ps1 (admin, 2026-12-25)", revision = "f7b4c8f4e20d0f6ca98afa613b1539d83c951e4d", reference = "evidence/acpi/DSDT.bin", result = "DSDT direct fetch 2026-12-25 closes F4: I2C controllers with _STR/MMIO/GSIV; TCPD 0x2C and ECKB 0x3A both on I2C1 = mainline i2c0; _UID = SE+1. Decode board/i2c-map.md and docs/ACPI_TABLES.md section 6." },
+  { kind = "source", revision = "6063257da111c7639d020c5f15bfb37fb839d8b6", reference = "evidence/upstream/x1e80100-v6.17.dtsi", result = "i2c0..i2c23 labels with GIC_SPI numbers; GSIV=SPI+32 aligns every published and unpublished SE with the DSDT. Snapshot evidence/upstream/x1e80100-v6.17.dtsi." },
+  { kind = "source", revision = "7bde0047368525887368ddf112ab590d2da6ea45", reference = "evidence/upstream/x1e78100-acer-sfa14-11.dts", result = "I2C-HID block identical to the T14s DTSI; 1405 of 1566 non-empty lines overlap (89.7%)." },
 ]
 
 [[area]]
 id = "network"
-status = "planned"
+status = "host-verified"
 components = []
-paths = ["dts/acer_sfa14_11.dts", "patches/xnu/series", "proprietary-files.txt"]
-inputs = [
-  "Qualcomm FastConnect 7800, WCN7850, Wi-Fi 7 with device id 17cb:1107, Bluetooth 5.4.",
-  "Missing input: ath11k/WCN7850/hw2.0/amss.bin.",
-]
-configuration = [
-  "Network is a hard gate for daily use. Accepted fallback is a USB-C dock with r8152 USB ethernet, which is also the observability path when Wi-Fi is not up.",
-  "Ath12kWifi for Wi-Fi and QcaBluetooth for Bluetooth are the selected implementations.",
-]
-procedure = [
-  "Record the firmware input hashes before enabling this area, then test Wi-Fi and Bluetooth separately.",
-  "Blacklisting a crashing driver is not a fix. Record the crash and the attempt that produced it.",
-]
+paths = ["dts/**"]
+inputs = ["Qualcomm FastConnect 7800 Wi-Fi 7 HBS (WCN7850) with Dual Bluetooth over UART; WLAN firmware blobs in two driver packages (hmt and hsp)."]
+configuration = ["Hard gate: network works. Baseline components are Ath12kWifi and QcaBluetooth with device ID 17cb:1107."]
+procedure = ["Confirm the PCI device ID, the loaded firmware file name, the PCIe interrupt and the power domain on device."]
 findings = [
-  "Field reports show ath11k blacklisted due to a crash on this board and firmware not extracted. That is a negative result to keep.",
-  "Firmware inputs come from the Windows firmware partition and stay in the ignored .cache/firmware directory.",
+  "Mainline reference file puts the module on &pcie4_port0 as wifi@0 with compatible pci17cb,1107, matching the baseline README device ID.",
+  "Reference GPIO and supplies: reset GPIO 146, wake GPIO 148, wlan-enable GPIO 117, bt-enable GPIO 116, wcn7850-pmu supplies vreg_wcn_0p95 / vreg_wcn_1p9 / vreg_wcn_3p3.",
+  "Bluetooth uses a UART transport on the Windows side; the XNU-side path is not defined yet.",
+  "Shared prerequisite: the PCIe area of this record covers the host layer. The baseline proves that layer on pcie4 for this SoC family, on branch feat/yoga83ed-tlmm-dpu-smmu at 30d22317dbf32214f923440cdd8494c687544c38, with device-level MSI delivery (run #151, mask 31, MSI 98) and 20 to 25 BSS scan results in later runs.",
+  "The official capability table lists MHI in the Wi-Fi row, and pcie6a and pcie4 both expose an mhi register window, so the WCN7850 needs a PCIe MHI interface in addition to its MMIO BAR. This is heavier than the NVMe queue model and is the reason storage is attempted first.",
+  "Firmware WLAN stack observed 2026-12-25 (G1 round 4, UEFI Shell): QCA UEFI WLAN Controller (handle 0x162) with device paths PcieRoot(0x4)/Pci(0x0,0x0)/Pci(0x0,0x0)/MAC(00-D6-CB-XX-XX-XX)/Wi-Fi()/IPv4()/IPv6() and VenHw(9FB1A1F3-...) — the stock UEFI carries a Wi-Fi SNP stack, interlocking with MCFG seg4 and Wi-Fi SID 0x40100. Not used by the current route; kept as a debugging-time candidate (theoretical prerequisite for shell tftp/http). MAC redacted.",
 ]
-completion = [
-  "Wi-Fi associates and Bluetooth works on the target, or the fallback path is recorded as the accepted state with the reason.",
-]
-limits = [
-  "No device evidence. Missing firmware input blocks this area.",
-]
-next_action = [
-  "Extract the firmware inputs, record their hashes in proprietary-files.txt, and note amss.bin as still missing.",
-]
+completion = ["Module presence confirmed on the Windows side."]
+limits = ["No association, no firmware load observed. Hardware: NOT RUN."]
+next_action = ["lspci -nn plus dmesg grep wifi on a bootable environment; record the actual firmware file name."]
 evidence = [
-  { kind = "source", reference = "https://github.com/UniXNU/Ath12kWifi", result = "Driver selection from the component catalog. Source review only." },
+  { kind = "host", command = "admin PowerShell round 2026-12-23: Get-PnpDevice + pnputil /enum-drivers", revision = "f7b4c8f4e20d0f6ca98afa613b1539d83c951e4d", reference = "evidence/devices.csv", result = "FastConnect 7800 adapter and Bluetooth UART transport driver present, single round." },
+  { kind = "source", revision = "7bde0047368525887368ddf112ab590d2da6ea45", reference = "evidence/upstream/x1e78100-acer-sfa14-11.dts", result = "pci17cb,1107 on &pcie4_port0 with supplies and GPIO; source review only." },
+  { kind = "host", command = "UEFI Shell: devices (startup.nsh v4, run4, 2026-12-25)", revision = "f7b4c8f4e20d0f6ca98afa613b1539d83c951e4d", reference = "evidence/g1/run4/02_devices.txt", result = "G1 round 4 2026-12-25: QCA UEFI WLAN Controller handle 0x162; firmware Wi-Fi SNP paths under PcieRoot(0x4) with MAC(00-D6-CB-XX-XX-XX redacted)/Wi-Fi()/IPv4/IPv6. Original carries the full MAC; digest evidence/g1/01_run4_findings.txt." },
 ]
 
 [[area]]
-id = "audio"
-status = "planned"
-components = []
-inputs = ["Two internal speakers, three microphones, 3.5 mm combo jack."]
-paths = ["dts/acer_sfa14_11.dts", "patches/xnu/series"]
-configuration = [
-  "Audio is a soft gate. Built-in speakers may remain permanently unavailable. Bluetooth or USB audio is the accepted substitute for daily use.",
-  "The headphone jack mode mux reported in the mainline patch is unverified for this board and is not included in the DTS.",
-]
-procedure = [
-  "Record whether the LPASS pinctrl clock failure reproduces on the target before any audio work is scheduled.",
-]
+id = "gpu"
+status = "host-verified"
+components = ["Adreno740", "AdrenoMetal"]
+paths = ["board.toml", "dts/**"]
+inputs = ["Adreno X1-85 reported by Windows; chip-id 0x43050c01 is the only GPU value confirmed on this device."]
+configuration = ["Soft goal: GPU acceleration. If it cannot be brought up, accept a GOP desktop without acceleration."]
+procedure = ["Read native-metal/README.md, native-metal/TODO_TRACKER.md, native-metal/MACOS_METAL_BUNDLE_CONTRACT.md and HYBRID_PAGE_TABLE_AND_SMMU before changing anything, then check the PM4 path on device."]
 findings = [
-  "Known negative result from source review. LPASS pinctrl clock failure blocks SoundWire on this board, so audio does not come up. Recorded as source review until observed here.",
-  "Audio is last in the official adaptation order and stays last in this plan.",
+  "The four GPU base addresses and sizes in board.toml match mainline hamoa.dtsi nodes (gpu@3d00000, gmu@3d6a000, adreno_smmu@3da0000, gpucc@3d90000), gpu-spi 300 matches GIC_SPI 300, and the three stream IDs 0/1/5 match the iommus entries. This is external source consistency, not a device pass on this board.",
+  "hfi-spi 304 and gmu-spi 305 have no comparable values in mainline hamoa.dtsi, which gives only interrupt-names hfi and gmu.",
+  "soc_source sm8750 covers the reused shared resources only. That feed describes SM8750 (Adreno 830, Gen8 GMU) with chip-id 0x44050001 and an 8-core 2-cluster topology, while this board is A7xx with 12 cores in 3 clusters.",
+  "The 19.2 MHz timer in the mainline bindings and baseline README conflicts with timebase-hz=24000000 in the baseline board.toml. The time base for this board is undecided.",
+  "Page table contract (F3): NativeMetal documents two modes, 16 KiB CPU + 4 KiB GPU hybrid (default on sheng) and a 4 KiB CPU + 4 KiB GPU option. This board builds 4 KiB, so the option mode applies and no 16 KiB expansion is involved.",
+  "Scope gap (F3): the NativeMetal driver page lists the target GPU as Adreno 740 (chip_id 0x43050a01, SM8550), while the repository README says Adreno 740/750. This board is Adreno X1-85 (0x43050c01); the baseline records the A7xx target as Adreno740 and embeds gen70500 GMU and SQE firmware bytes. Chip-specific values recorded in the LLM-Docs hardware contract (GMEM 3 MiB at 0x1000000, ubwc_version 4, highest_bank_bit 16, ubwc_swizzle 6, macrotile_mode 1, linear alignment 256 B BGRA8 and 512 B RGBA16F, DPU 9.0) are SM8550 measurements and must be re-derived for X1-85 before they can be used here.",
 ]
-completion = [
-  "Either audio works on the target, or the blocking condition is recorded as a confirmed boundary for this board.",
-]
-limits = [
-  "No device evidence. Accepted as permanently degraded if the blocker is confirmed.",
-]
-next_action = [
-  "Do not schedule audio work until the storage, display, input and network gates are closed.",
-]
+completion = ["Board values traced against mainline; no code written."]
+limits = ["No SMMU, GMU or PM4 activity observed on this board. Hardware: NOT RUN."]
+next_action = ["Confirm the two SPI numbers and the hybrid page-table contract (16 KiB CPU pages with 4 KiB SMMU pages) against NativeMetal before any device attempt."]
 evidence = [
-  { kind = "source", reference = "https://bugs.launchpad.net/bugs/2086813", result = "Source review. Audio reported as not working on this model. Not verified on this unit." },
+  { kind = "source", revision = "204d9a62039b78714199e4e77b03d07618af1f3e", reference = "evidence/upstream/hamoa.dtsi", result = "GPU, GMU, GPUCC and SMMU nodes and SPI 300; stream IDs 0, 1, 5 confirmed by iommus." },
+  { kind = "host", command = "admin PowerShell round 2026-12-23: Get-PnpDevice + pnputil /enum-drivers", revision = "f7b4c8f4e20d0f6ca98afa613b1539d83c951e4d", reference = "evidence/devices.csv", result = "Adreno X1-85 present, single round." },
 ]
 
 [[area]]
 id = "power"
 status = "planned"
 components = []
-inputs = ["75 Wh Li-Ion battery, 65 W USB Power Delivery charging on the left port. Battery indicator reported working under Linux."]
-paths = ["board.toml", "dts/acer_sfa14_11.dts"]
-configuration = [
-  "Power is a soft gate. sleep-disabled=1 stays in /defaults, which matches the accepted state that lid close does not enter sleep.",
-  "Reduced battery life is accepted for daily use.",
-]
-procedure = [
-  "Record charge and discharge reporting separately from sleep behaviour.",
-  "Do not introduce flash or erase operations on the device storage in any recorded step.",
-]
+paths = ["board.toml", "dts/**"]
+inputs = ["PMIC Apps, PMIC, GLink and Battery Miniclass devices on the Windows side."]
+configuration = ["Soft goal: sleep. Baseline keeps sleep-disabled = 1 with no core sleep registration."]
+procedure = ["Check whether this board can register core sleep on device."]
 findings = [
-  "Suspend reported as untested for this board. Recorded as source review.",
-  "No Apple PMGR, SEP or DCP exists here. vmm-present=1 keeps AMFI from waiting for ApplePMGRNub.",
+  "Mainline reference file: lid switch on gpio92 with wakeup-source; charge limit through nvmem cells charge_limit_en, charge_limit_end, charge_limit_delta. Source review only.",
+  "kern.maxvnodes in the baseline is computed from the Yoga owned window (6 GiB / 64 KiB + 1024 = 99328); this board's owned window is unknown, so the value cannot be copied.",
 ]
-completion = [
-  "Battery reporting works on the target, or the accepted degraded state is recorded with the measurement window.",
-]
-limits = [
-  "No device evidence. Deferred after the hard gates.",
-]
-next_action = [
-  "Keep power work deferred until the hard gates are closed, then record battery reporting as a separate observation.",
-]
+completion = ["Windows-side presence recorded."]
+limits = ["Core sleep registration unknown. Hardware: NOT RUN."]
+next_action = ["Determine the owned memory window on device before setting any vnode or memory limits."]
 evidence = [
-  { kind = "source", reference = "https://bugs.launchpad.net/bugs/2086813", result = "Battery indicator reported working, suspend untested. Source review only." },
+  { kind = "source", revision = "2ad5ffd9a88fc9cc5e6eb3a124ef29a65edeb5f5", reference = "board.toml", result = "sleep-disabled = 1 and the maxvnodes derivation basis." },
+  { kind = "source", revision = "7bde0047368525887368ddf112ab590d2da6ea45", reference = "evidence/upstream/x1e78100-acer-sfa14-11.dts", result = "Lid switch GPIO and charge-limit nvmem cells; source review only." },
 ]
 
 [[area]]
-id = "diagnostics"
+id = "cpu"
+status = "host-verified"
+components = ["ArmCpu"]
+paths = ["patches/xnu/**", "dts/**"]
+inputs = ["PPTT/MADT/IORT ACPI tables exported from this board (2026-12-25)", "baseline device series hamoa-oryon-smp (same SoC X1E-78-100)"]
+configuration = ["device:patches/xnu/hamoa-series reuses sheng-platform-power + hamoa-oryon-smp (MAX_CPUS 12, 3 clusters per baseline source review); ArmCpu sized to 12 slots per hamoa-12-cpu patch recorded in the configuration area."]
+procedure = ["First kernel build replays hamoa-series on xnu-12377; XNU brings cores online cluster-aware; cntfrq_el0 print on device pins the time base (round-35+ of S2bStage)."]
+findings = [
+  "12 Oryon cores in 3 clusters at firmware-table level (PPTT, 2026-12-25) - matches baseline SoC exactly, so the earlier 'sm8750 feed is 8c/2cc' concern does not apply to this board.",
+  "GICv3 with ITS described by MADT/IORT (firmware-table level).",
+  "Time base: GTDT CntFreqBase = 0xFFFFFFFF means the firmware specifies nothing; CNTFRQ_EL0 reset value is authoritative. Baseline runs the same SoC at 24 MHz via boot-arg; keep 24000000 in kernel_args until the on-device cntfrq print contradicts it.",
+  "FEAT_PAuth (arm64e kernel mode) available on X1E-78-100 per baseline device records (source level).",
+]
+completion = ["12 cores online with cluster topology in XNU on this board (R2/R3)."]
+limits = ["No XNU run yet; SMP evidence is baseline-level (same SoC) plus this board's firmware tables."]
+next_action = ["On-device cntfrq_el0 readout via S2bStage round-35+ (device level); first kernel SMP bring-up on the R2 board round."]
+evidence = [
+  { kind = "host", command = "powershell -File tools/dump_acpi_windows.ps1 (admin, 2026-12-25)", revision = "f7b4c8f4e20d0f6ca98afa613b1539d83c951e4d", reference = "evidence/acpi/PPTT.bin", result = "PPTT parsed: 12 cores in 3 clusters (docs/ACPI_TABLES.md)." },
+  { kind = "source", revision = "2ad5ffd9a88fc9cc5e6eb3a124ef29a65edeb5f5", reference = "patches/xnu/hamoa-oryon-smp.patch", result = "MAX_CPUS 12 / MAX_CPU_CLUSTERS 3 / HAS_CLUSTER 1; same SoC as this board." },
+]
+
+[[area]]
+id = "memory"
+status = "host-verified"
+components = ["RamBlock"]
+paths = ["board/edk2/**", "s2b_proto/**", "tools/gen-s2b-manifest.py"]
+inputs = ["G1 UEFI Shell memmap/devtree export (run4, 2026-12-25)", "RamBlock component review (847e7207)", "S2b staging rounds (R1-A/R1-B, 2026-12-27)"]
+configuration = ["Staging buffers allocated as EfiRuntimeServicesData (survive ExitBootServices); ADT /chosen/memory-map slots are 16-byte (phys,len) pairs placed at pack time and patched in place at boot (adt_slots.py + s2b_proto/adt.c, offset-pinned against each other)."]
+procedure = ["Loader prints runtime blob phys/pages; kernel side will map via device tree memory-map property and re-hash (D4 acceptance inside one boot)."]
+findings = [
+  "UEFI memmap (single round, run4 2026-12-25): a 30 GiB contiguous free block and only ~445 MiB free below 4 GiB - allocation strategy for staging must not assume low memory.",
+  "R1 rounds put the runtime blob at phys 0x2100000 (33 MiB mark, 7217 pages) and the channel-B window at 0xc2d3c000 - both below 4 GiB in practice; IoAlign=0x8 measured on the whole-disk handle.",
+  "owned_memory_size kept at the baseline 6 GiB placeholder in board.toml: porting rule is to confirm the owned window on device before tuning vnode/memory limits.",
+]
+completion = ["Kernel maps the RamBlock windows and re-hashes equal seed_identity within one boot (R2)."]
+limits = ["Kernel-side mapping not started (build-s2b-staging.py wired as skeleton)."]
+next_action = ["Wire build-s2b-staging.py (O1 service matching, O2 liveness gate, O3 window-return exclusion, O4 read-only); R2 board round compares seeds in-boot."]
+evidence = [
+  { kind = "host", command = "UEFI Shell: memmap + devtree (startup.nsh v4, run4, 2026-12-25)", revision = "f7b4c8f4e20d0f6ca98afa613b1539d83c951e4d", reference = "evidence/g1/run4/11_memmap.txt", result = "30 GiB contiguous block recorded; ~445 MiB below 4 GiB." },
+  { kind = "device", command = "docs/S2B_RUNBOOK.md R1-A/R1-B (round-33/34, 2026-12-27)", revision = "f7b4c8f4e20d0f6ca98afa613b1539d83c951e4d", reference = "evidence/s2b/R1A_CROSSCHECK.md", result = "EfiRuntimeServicesData staging proven on board; phys/pages printed and cross-checked." },
+  { kind = "host", command = "bash s2b_proto/test/run.sh", revision = "f7b4c8f4e20d0f6ca98afa613b1539d83c951e4d", reference = "s2b_proto/test/run.sh", result = "ADT walker parity (C vs python, 16B-only in-place patch) + pack/validate/seed suites ALL PASS." },
+]
+
+[[area]]
+id = "audio"
 status = "planned"
 components = []
-paths = ["tools/read-yoga-boot-log.py", "tools/capture-yoga-cdc.ps1", "patches/xnu/yoga-boot-diagnostics.patch", "patches/xnu/yoga-early-boot-log.patch", "records/kernel-build-2026-12-22.txt"]
-inputs = [
-  "Geni debug UART exists at SoC level but is not confirmed accessible on this unit. Opening the chassis is deferred.",
-  "Observability relies on GOP text on the built-in panel plus the USB console path.",
-]
-configuration = [
-  "Stage 1 diagnostics uses the board log reader and the CDC console path with yoga-usb-cdc=1. CDC debug is opt-in through yoga-early-usb-debug=1.",
-  "A board watchdog is required and is built independently from the optional keystore.",
-]
-procedure = [
-  "Record the last confirmed stage and the relevant log for each stall. Keep logs deidentified before publishing.",
-  "Distinguish a loader handoff stall from a kernel panic before proposing a fix.",
-]
-findings = [
-  "1.8 V level shift is required for a debug UART connection. A 3.3 V TTL adapter carries a damage risk, so UART is only used if the chassis is opened and the test point is confirmed.",
-  "Logs published through CI contain no serial numbers, usernames or local paths.",
-  "Host build result 2026-12-22. The kernel build reached the component compile stage and stopped on a header macro that expands to a four argument __ptrauth qualifier. The pinned toolchain clang accepts between 1 and 3 arguments and reports no ptrauth constant discriminator feature, so the macro cannot be parsed. This blocks any arm64e compile reaching that macro; it is not a board defect. No silent ABI workaround was applied.",
-  "Host split decided on 2026-12-22. The kernel compile runs on a macOS host with the Apple toolchain, which has the constant ptrauth discriminator support. The Linux host keeps the offline work: patch application against the pinned source, device tree compile, packaging preflight, record checks and deidentification sweep. This is a toolchain capability split, not a board requirement.",
-  "CI result 2026-12-22. The kernel build step now runs on the macOS runner and fails in six to eight seconds on five independent runners, runs 51090354148, 51091193269, 51096996650, 51110827683 and 51288380052, each immediately after the Data seed step passes. Five runners with the same shape makes it a reproducible step-level failure rather than a runner flake. Runs 8, 9, 11, 12, 13, 15, 16, 17 and 18 were cancelled before a runner was acquired, so they add nothing at this step. Six to eight seconds is not a compile duration, so the four argument __ptrauth result from the Linux host stays the only compile evidence until a run carries the failing line.",
-  "Observability result 2026-12-23. Run 51288380052 is the first run whose annotation carries the step output. The visible window shows the step ran from the UniXNU checkout and reached the preflight, the XNU prepare and the patch phase: kernel preflight with 16 selected components and archive inputs present, prepare of XNU ac9718fb1af6, the shared clone from the pinned feeds xnu reference, patch application lines up to zzx-pmap-sync-64bit-pa.patch, and the ArmCpu submodule reported as having local changes and not updated, which is what the CPU patch step produced. The failing line is outside that window on an 86 line log, so the cause is still not recorded. The window now includes the last 40 lines as a second annotation, and the next executed run should carry the failing line. No device result.",
-  "Source review 2026-12-23 of the pinned build driver (UniXNU ref 6f346bb4616a5e04e97f7d8fbc5d6a301fb2e7f4), corrected the same day against makedefs/MakeInc.cmd at the pinned xnu commit ac9718fb1af618d5ce8678d0dc6e8a58f252216f. The kernel step picks its toolchain by host: on Linux it sets CROSS_CLANG and shims the compiler name, on any other host it only checks that clang and xcodebuild exist and sets no compiler variable, so the compiler is resolved by name. The first reading concluded that this means the upstream LLVM clang, because the install step and the driver's own toolchain path helper both put the Homebrew LLVM bin directory first on the runner. That was too strong: xnu's make resolves CC through xcrun, but only when CC is make's own default, and with no CC exported by the driver that default applies, so the XNU component compile resolves the Apple toolchain clang, which has the constant ptrauth discriminator support. The Homebrew LLVM ordering governs the archive builder recipes that call clang by name. The four argument macro therefore does not automatically reproduce on the runner, and the six to eight second failure is not presumed to be that macro. Step 17 now states the compiler explicitly through xcrun and writes the resolved compiler at the top of the captured log, inside the first annotation window, so an executed run reports which clang it used. Source review and host verification of the branch, not a run result. No device result.",
-]
-completion = [
-  "Each recorded stall has a last confirmed stage, the log, and the commit it was observed on.",
-]
-limits = [
-  "No diagnostics harness in place for this board.",
-]
-next_action = [
-  "Confirm whether the panel text console is sufficient for Stage 1 before deciding on a UART harness.",
-]
+paths = ["docs/HARDWARE_FACTS.md"]
+inputs = ["Windows-side device presence round 2026-12-23 (evidence/devices.csv)"]
+configuration = ["Nothing configured yet; audio is a soft target."]
+procedure = ["Later round: enumerate LPASS/Q6 buses and pin the control path (Slimbus vs SoundWire unresolved, item C3/M10)."]
+findings = ["LPASS pinctrl clock and control bus unknown; no firmware-table-level audio node parsed yet."]
+completion = ["Audio output device visible and working in XNU (soft target)."]
+limits = ["Not started."]
+next_action = ["Add audio enumeration to a later device round checklist (docs/TODO_EVIDENCE.md C3/M10)."]
 evidence = [
-  { kind = "source", reference = "https://github.com/UniXNU/LLM-Docs/blob/main/CONTRIBUTING.md", result = "Evidence grading, Draft gate, negative result recording and deidentification rules followed in this record." },
-  { kind = "host", revision = "69a9a02ec9fd67b0af6069c37ab7d68bb4d87d38", command = "./unixnu kernel -D <device repository>", reference = "records/kernel-build-2026-12-22.txt", result = "Stopped at the first component compile with an unsupported four argument __ptrauth qualifier. Patch series and header install completed. No device result." },
-  { kind = "host", revision = "d381e5ba8b8fb20a7cfd9c29c7fd2b8f4ad26f74", command = "CI job build-stage1-esp on macos-26, run 51091193269, step 17, ./unixnu build kernel --skip-prelink", reference = "records/ci-run-2026-12-22.txt", result = "Fails in 8s, preceded by the Data seed step passing in 6m26s. Exit code only, no artifacts, no cause recorded. The compile stage was not reached, so this is not the ptrauth result." },
-  { kind = "host", revision = "00b3a2de281e4609f524e9752ca070098f3a7f16", command = "CI job build-stage1-esp on macos-26, run 51096996650, step 17, ./unixnu build kernel --skip-prelink", reference = "records/ci-run-2026-12-22.txt", result = "Fails in 6s on a third runner, preceded by the same step passing in 4m52s. Exit code only, no artifacts, no cause recorded. Third consecutive failure at the same step, so it is reproducible; not a compile result." },
-  { kind = "host", revision = "cca9700743dcf9e345b41a1d214510f073bc3d3e", command = "CI job build-stage1-esp on macos-26, run 51110827683, step 17, ./unixnu build kernel --skip-prelink", reference = "records/ci-run-2026-12-22.txt", result = "Fails in 7s on the fourth runner, preceded by the same step passing in 6m44s. Exit code only, no artifacts, no cause recorded. Fourth identical failure, so the step-level shape is stable; still not a compile result." },
-  { kind = "host", revision = "138f10b5bf138b9ef07a8eb2e5eab71edef558bf", command = "CI job build-stage1-esp on macos-26, run 51288380052, step 17, read through the check-run annotations API", reference = "records/ci-run-2026-12-22.txt", result = "Fails in 7s on the fifth runner, preceded by the same step passing in 8m47s. The annotation carries the captured output for the first time: preflight with 16 components, prepare of XNU ac9718fb1af6, patch application lines, ArmCpu reported with local changes. The failing line is past the 20 line window, so the cause is still unrecorded; the window now includes the last 40 lines. Runner result on this repository's inputs, not a device reading, and not a compile result." },
-  { kind = "source", reference = "https://github.com/ccmd16/UniXNU/blob/6f346bb4616a5e04e97f7d8fbc5d6a301fb2e7f4/scripts/unixnu/kernel.py", result = "Source review of the pinned kernel build driver. The non-Linux branch sets no compiler variable and only checks that clang and xcodebuild exist, so the compiler is resolved by name; the driver's toolchain path helper and the CI install step both put the Homebrew LLVM bin directory first for the archive builder recipes. Corrected the same day by the pinned makedefs/MakeInc.cmd: the make path resolves CC through xcrun when CC is make's default, which is the case here. Source review only, no run result, no device result." },
-  { kind = "source", reference = "https://github.com/apple-oss-distributions/xnu/blob/ac9718fb1af618d5ce8678d0dc6e8a58f252216f/makedefs/MakeInc.cmd", result = "Source review at the pinned xnu commit used by this board. CC and CXX are resolved with xcrun --find clang and clang++, but only when origin CC and origin CXX are make's default; HOST_CC is resolved the same way when undefined. With no CC exported by the kernel driver on the macOS path, that default applies, so the XNU component compile takes the Apple toolchain clang. Source review only, no run result, no device result." },
-  { kind = "host", revision = "e23fcef4827ff35db0533ce90b32c6a2cc4f13cb", command = "run the step 17 failure branch on this host with a stubbed compiler resolution and an 86 line log", reference = "records/ci-run-2026-12-22.txt", result = "The resolved compiler line is the first line of the first annotation, the exit status is preserved as 3, and the last 40 lines window is unchanged. Host verification of the branch, not a run result. No device result." },
+  { kind = "source", revision = "n/a", reference = "docs/HARDWARE_FACTS.md", result = "Audio block lists only Windows-side driver presence." },
 ]
 
 [[area]]
 id = "packaging"
-status = "implemented"
-components = ["XnuPrelink"]
-paths = ["scripts/package.sh", ".github/workflows/package.yml", "tools/pack-stage1-esp.py", "local.toml.example", "records/package-check-2026-12-22.txt"]
-inputs = [
-  "Local Linux host is primary. GitHub macos-26 runner is secondary for cross checking kernel, Data seed and payload steps.",
-]
-configuration = [
-  "Stage 1 output is the USB ESP produced by tools/pack-stage1-esp.py. The firmware build step is skipped on this stock UEFI route.",
-  "The prelink closure check must include the canonical bundle id com.apple.iokit.IOStorageFamily.",
-  "CI publishes deidentified text logs only and does not upload images.",
-]
-procedure = [
-  "Run scripts/package.sh --dry-run, then scripts/package.sh --check, and fix what it reports. Commit the generated unixnu.lock and keep local overrides in the ignored local.toml.",
-  "Record host results and device results separately for each build step.",
-]
+status = "host-verified"
+components = ["XnuPrelink", "DarwinBoot"]
+paths = ["tools/s2b_pack/**", "tools/gen-s2b-manifest.py", "configs/**"]
+inputs = ["os profile macos-27.3-26C5035r (IPSW embedded; HEAD 200, 27,206,093,542 bytes)", "baseline pack chain (pack-stage1-esp.py semantics)"]
+configuration = ["ADT slot pre-placement + pairing assertions live in tools/s2b_pack/adt_slots.py (fdt2adt/place/check/fill); defconfig force_load names aligned to this board's stubs archive; boot-args sealed by the kit package step (seal-source-crypto-kernel)."]
+procedure = ["Future: kit package run assembles ESP image; S2B manifest generated per round via tools/gen-s2b-manifest.py; slot check runs pack-time, patch runs boot-time."]
 findings = [
-  "Known CI traps inherited from the baseline. An incomplete XNU object cache plus a stale xnu-work marker can skip the bootstrap pass and fail the ArmDTPlatform build, so a fresh cache key is required on this board. The GPU addon stage runs with continue-on-error.",
-  "The Linux toolchain path needs compiler-rt libcc_kext.a, lzfse for kernelcache decoding, and the patched xnu sources for the Apple clang dependencies.",
-  "The CI cache path still says the baseline board name and must be updated to this board before the first build.",
+  "Kernelcache comes from the profile IPSW with prelink sha256 pin (d1003b51...); XnuPrelink is the tooling component.",
+  "ADT is never resized by DarwinBoot: slots must exist pack-time with exact 16B payloads (source review, contract pinned round 18).",
+  "Reproducibility note from edk2 module builds: fixed SOURCE_DATE_EPOCH still yields differing PE debug-directory entropy; archive as-built hashes per build.",
 ]
-completion = [
-  "A clean checkout produces the same artifacts with no edit, the packaging action passes on the published commit, and the record check reports the number of areas checked.",
-]
-limits = [
-  "No build recorded yet for this board.",
-]
-next_action = [
-  "CI board names are done. Install the Linux toolchain, then run the kernel and package steps and record each result separately. Add a host evidence entry with the commit SHA once the repository is published.",
-]
+completion = ["A bootable ESP image for this board built by the kit package step end-to-end."]
+limits = ["No kit package run on this board yet; pack-stage1-esp equivalent not forked into tools/ yet."]
+next_action = ["After first kernel build: wire the board pack (DTB from board/dts + placed slots + manifest generator) and run the kit package step once on the chosen host."]
 evidence = [
-  { kind = "source", reference = "https://github.com/ccmd16/UniXNU-yoga-slim7x", result = "Packaging path and CI traps taken from the baseline. Source review only." },
-  { kind = "host", revision = "ac5072dbdd2093ff9a9213d6393fd3010f969e82", command = "bash scripts/package.sh --check --os macos-27.3-26C5035r", reference = "records/package-check-2026-12-22.txt", result = "Host preflight completed on 2026-12-22: 186 patches, configuration acer_sfa14_11_macos_defconfig, OS macos-27.3-26C5035r. Build steps not run. No device result." },
+  { kind = "host", command = "python3 tools/s2b_pack/adt_slots.py selftest && python3 tools/s2b_pack/adt_slots.py check (2026-12-25/26)", revision = "f7b4c8f4e20d0f6ca98afa613b1539d83c951e4d", reference = "tools/s2b_pack/adt_slots.py", result = "Slot place/check/fill round-trip green; negative assertions (missing/mis-placed slots) rejected." },
+  { kind = "source", revision = "ef97191f9624513d043f72de91f778d8e3f4f3d3", reference = "docs/R2_XNU_BUILD.md", result = "IPSW URL + fetch list + prelink pin read during the R2 assessment (docs/R2_XNU_BUILD.md)." },
+]
+
+[[area]]
+id = "diagnostics"
+status = "host-verified"
+components = ["GopFramebuffer"]
+paths = ["docs/S2B_RUNBOOK.md", "docs/G1_RUNBOOK.md", "evidence/raw/**"]
+inputs = ["SPCR/DBG2 console descriptions in ACPI (first device \\_SB.UARD, 7 debug devices total)", "UEFI GOP text console (working display path on this board)"]
+configuration = ["Device rounds run via F12 boot-menu on USB ESP (G1 shell + relay startup.nsh v6 as fallback); console output is photographed when the screen is the only evidence channel."]
+procedure = ["Each round: runbook ladder, photo of key lines, transfer artifacts back to the Mac, hash+parse record under evidence/, negative results logged with target/method/observation/boundary/retest."]
+findings = [
+  "Console forensics lesson (rounds 25-37): a firmware 'boot failed' dialog can be the application's own error return, and it redraws the screen - breadcrumbs invisible. Shell-relay launch preserves the scene; direct boot works once the app returns cleanly.",
+  "IoAlign/CNTFRQ facts printed by the loader itself (whole-disk media line; cntfrq planned round-35) beat OCR from photos: one lesson recorded - a behavior change is not a confirmed hypothesis (the 0xFFF guess was wrong; measured 0x8).",
+  "Photo-chain evidence archived with sha256 per round (evidence/raw/S2B_*.jpg); transfer artifacts (staged*.dbr, handoff.bin) never enter the repo, only hashes and probe output.",
+]
+completion = ["A repeatable one-boot diagnostic ladder with in-boot two-side hash closure."]
+limits = ["Serial console (QUP SE / DBG2 path) never tested under our control; GOP text is the current console."]
+next_action = ["Round-35: add cntfrq_el0 print to S2bStage and confirm time base; consider serial/DBG2 console experiments at first XNU round."]
+evidence = [
+  { kind = "device", command = "docs/S2B_RUNBOOK.md (rounds 25-37 photo chain)", revision = "f7b4c8f4e20d0f6ca98afa613b1539d83c951e4d", reference = "evidence/raw/S2B_R1A_success_2026-12-27.jpg", result = "Full success ladder photographed and hashed; seeds read back and matched host computation." },
+  { kind = "source", revision = "n/a", reference = "docs/NEGATIVE_RESULTS.md", result = "17 negative-result entries in target/method/observation/boundary/retest format, incl. shell-dialect and tooling traps." },
+  { kind = "host", command = "shasum -a 256 evidence/raw/S2B_*.jpg && probe validate/identity/handoff on returned artifacts (2026-12-26/27 rounds)", revision = "f7b4c8f4e20d0f6ca98afa613b1539d83c951e4d", reference = "docs/S2B_RUNBOOK.md", result = "photo -> transfer -> hash -> independent parse pipeline exercised every round; seeds matched cross-side." },
 ]

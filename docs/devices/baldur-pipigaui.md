@@ -6,7 +6,7 @@
 
 Lenovo Legion Tab Y700 Gen 5 \(TB323FU / baldur, SM8850P, 16 GiB, 512 GB UFS\). The default build profile targets iPadOS 27.0.1. The tested macOS 27.3 profile has landscape multitouch, 8 CPUs, about 13 GiB usable RAM and a persistent 430 GiB Data volume. R57 unified touch and hotplug. R60 confirmed NativeMetal desktop operation in a one-boot trial, including 3840x2160 120 Hz extended desktop at 2x. Fast window motion still misses frames. Keep the fallback driver available.
 
-Source record: [porting.toml](https://github.com/PiPiGaui/UniXNU-baldur/blob/3297db695b9b7a43c973088745e00f4cb09a7377/porting.toml), `3297db695b9b7a43c973088745e00f4cb09a7377`.
+Source record: [porting.toml](https://github.com/PiPiGaui/UniXNU-baldur/blob/d9645f9bd9e2944c3064200ea234058a7024bc5c/porting.toml), `d9645f9bd9e2944c3064200ea234058a7024bc5c`.
 
 This page is generated from the device record.
 
@@ -54,6 +54,9 @@ Components: `SoftwareAES`, `XnuPrelink`, `AppleKeyStoreState`.
 
 ### Development findings {#configuration-findings}
 
+- R170 / R170b deployed online via boot\_b double-readback and device-verified on TB323FU \(R170 UUID 92DB4434, boot SHA c00e2ab0, margin 317925 B; R170b runtime kern.uuid 40D5AD8E-A3B5-3ACB-BE15-A83E4F6EA3D2, kernel.macho SHA 6f35fde4, 3-prop AVB2 VBMeta 2368 B, boot-r170b.img SHA e46a3c62, UNXNFAT1 margin 317906 B, /Library/UniXNU/baldur-powerd SHA d0f5ac0a, all 6 host ASan/UBSan suites PASS\): adds hardware soft poweroff via PSCI\_SYSTEM\_OFF 0x84000008 \(hw.baldur\_poweroff\_ready=1, ArmCpu.BaldurBootPowerOffReady=1, rollback baldur-poweroff=0\), fixes Apple Menu -&gt; Sleep / pmset sleepnow via 0023-baldur-demand-sleep-hook.patch in IOPMrootDomain::privateSleepSystem\(\) + zero-CPU baldur-powerd \(pmset sleepnow exit\_code=0, sleep\_req=258, non-blocking sysctl -a read\), adds power-button short-tap lock+sleep \(&lt;1.3 s\) / long-press shutdown dialog \(&gt;=1.3 s\) state machine \(baldur-pwr-btn=1\), adds deep screen-off idle saving \(auto 165-&gt;60 Hz DFPS with glitch-free 165 Hz wake restore ur=0/0, auto Prime CPU6/7 PSCI C4 mask=0xc0 verified 89,811+ cycles errors=0, CPU OPP0 384/768 MHz at 1000 ms poll, GPU 160 MHz / 500 ms quiet tick, MEMLAT floor=0 DDR 547/LLCC 282 MHz, USB 40 Hz, Touch 100 ms / Buttons 50 ms, Battery 30 s powerd throttle, Wave64 \#58 standby wait fix\), and wires true Low Power Mode \(kern.unixnu\_power\_mode=1: baldur-powerd auto 165&lt;-&gt;60 Hz ur=0/0, CPU 50%/65% hard caps live-verified 1901/2746/3648 MHz, GPU &lt;=646 MHz + paired BW, dynamic DDR, auto C4 ON\). Physical power-button press and shutdown -h now cut await user hands-on check. See records/2026-12-27-r170.md.
+- R169 / R169b deployed online via boot\_b double-readback and device-verified on TB323FU \(R169 UUID 9E87900D, boot SHA 5dd67e73, margin 316103 B; R169b UUID B050B589-7820-39D2-A507-DB28C03D7B17, kernel.macho SHA 8a1eeb19, 3-prop AVB2 VBMeta 2368 B, boot-r169b.img SHA 806aa670, UNXNFAT1 margin 316658 B, BaldurNativeMetal.bundle SHA ee2883fc, baldur-rotate SHA 2a8021a9, all 6 host ASan/UBSan suites PASS\): cures R168b Minecraft 1.21.4 mouse-drift/freeze/background-flicker across NativeMetal V2 \(baldur-r169-gl-a840.patch: A840 GMEM post-CCU\_INVALIDATE\_DEPTH WFI, GL queue depth=2 cap, NMV2GLDrawable SharedEvent GPU-fence sync, CA 165 Hz allow\) and kernel \(cursor PFN frame-fence + async DPU presentation IOWorkLoop + 1-reg OUT\_XY fast path, hw.baldur\_gpu\_pace=1 weighted R/W/N admission capping max\_ahead=0..1, USB usb-ir-mode=2 500 us/1 ms phase-locked + SPI165 IRQ wake, hw.baldur\_memlat\_auto=1 auto-boosting DDR 5333 / LLCC 1350 MHz on load, 0022-baldur-edge-default-prime.patch raising AC DEFAULT QoS Prime residency 0%-&gt;81.2%, hw.baldur\_gpu\_tj\_step=1 smooth 115..120 C GPU ladder with 300 ms TSENS5 ADC transient guard, baldur-audio-curve=1 +2.25 dB mid-volume fix + non-blocking audio wake, BT tb-bt-mask=2, Wi-Fi wifi-rxtap/gTxOwned\). Live Minecraft cut baldur-rotate latency 13.87/29.24 ms -&gt; 1.10-1.84 ms avg / 1.76-2.35 ms max \(7.5x-12.7x, 11040 frames 0 fail, max\_depth=2, max\_ahead=0..1, head16=0, head48=0, fast=14/21\); Metal 512 MiB copy bandwidth jumped 63.06 -&gt; 71.68 GB/s \(+13.7%\), FP16 FMA 3649.02 GFLOP/s, panel-window 165.01 Hz \(p50=6.00 ms, max=7.49 ms, 1% low 140.22 FPS, late=0, over16\_7ms=0\). See records/2026-12-27-r169.md.
+- R168b deployed on TB323FU \(UUID 77AF2A67-A124-3F16-BC59-882F7AE20D44, boot SHA 1ba19edb, UNXNFAT1 margin 329101 B\): enables OpenGL surface broker + large pageable BO fallback \(clearing Minecraft 1.21.4 white screen\), ships manual-summon BaldurTouchKeyboard.app, records Cinebench 2026 MC 1997.72 and Geekbench 6.4.0 16/16 CPU + 11/11 Metal completion \(deferred upload/awake re-run to R169+\), isolates GravityMark 1.89 ICB intrinsic gap, and captures the 5 live Minecraft cursor/freeze/flicker root causes resolved in R169. See records/2026-12-27-r168b.md.
 - R167 deployed online via boot\_b double-readback and device-verified on TB323FU \(runtime kern.uuid 7BE13F4C-7FB9-34E0-896F-97D9C47ED3C3, kernel.macho SHA 5729336d, 3-prop AVB2 VBMeta 2368 B, boot-r167.img SHA ad92f7e9, UNXNFAT1 margin 341343 B, all 8 host ASan/UBSan suites PASS\): brings up Qualcomm CPUCP SCMI MEMLAT \(11/11 monitors valid=0x7ff, 0 background polling, DDR up to 5333 MHz / LLCC 1350 MHz, cutting 64 MiB DRAM pointer-chase latency -48.7% from 395.12 ns -&gt; 202.52 ns at floor=1; notes DDR\_QOS\_MOBILE bad=0x780 under load for R168\), implements VideoToolbox dcap/,dca v6 capability RPC \(dcap12 ok12:f0, VTCopyHEVCDecoderCapabilitiesDictionary Profiles 1/2 L153 + AV1 Profile 0 L13, AVURLAsset hvc1.\* 0-&gt;1\) and Iris VPU 4.0 VP9 8/10-bit hardware decode \(300/300 frames across H.264/HEVC-8/HEVC-10/VP9-8 314 FPS/VP9-10 P010 with 0 errors; AV1 hits HFI 0x4000003 port=1 for R168\), adds 0021-baldur-c4.patch opt-in per-core PSCI C4 retention \(0x00000004, PAC \#0xba5 verified, live c6=1393/1392 c7=2733/2732 errors=0\) + hw.baldur\_cpufreq\_diag, adds TouchBurst post-lift peak telemetry and GPU drag class=2/3 split while preserving 165.00 FPS panel-rate \(ur=0/0\). See records/2026-12-26-r167.md.
 - R166 deployed online via boot\_b double-readback and device-verified on TB323FU \(runtime kern.uuid 63AFD267-3412-39DD-BDD3-9E235265CF1F, kernel.macho SHA 5465cffa, 3-prop AVB2 VBMeta 2368 B, boot-r166.img SHA 732f290a, UNXNFAT1 margin 348923 B, all 8 host ASan/UBSan suites PASS\): replaces R165 41.67 Hz GPIO level polling with SM8850P TLMM GPIO 158 rising-edge RAW hardware latch \(orig\_cfg=0x00000742-&gt;int\_cfg=0x00000756, INTR\_ENABLE=0, ACK-before-SPI, 250 us active wakeup, BatchInterval=0; live drag recorded edge\_cnt=3493 / edge\_low=3185 = 91.2% previously missed pulses, hid=3192 / unique=3178 = 99.6%, spi\_us=91-100, hid\_us=29, 0 errors; user confirmed single-finger dragging smooth\), auto-enables Iris VPU 4.0 + kern.vt\_paravirt=2 at boot before userspace with shared Apps-SMMU ownership + idle IOLockSleep + active-decode EBUSY warm-probe interlock \(240/240 frames H.264/HEVC-8/HEVC-10 P010 0 errors, READY+DEC\_EXACT, AVURLAsset av01=1, Safari HEVC gap isolated to VTCopyHEVCDecoderCapabilitiesDictionary missing SupportedProfiles/PerProfileSupport\), adds hw.baldur\_drag stage telemetry + BALDUR\_ROTATE\_TRACE=stages while preserving 164.96-165.05 FPS \(600/600 &lt;7 ms, ur=0/0\) and 0xAF000000 warm-reboot survival \(prev=heartbeat seq=6739\). See records/2026-12-26-r166.md.
 - R165 deployed online via boot\_b double-readback and device-verified on TB323FU \(inner UUID 11800CA6-FB67-39C4-A44B-27D0F02FD8BB, 3-prop AVB2 VBMeta 2368 B, SHA 2de7771a, kernel.macho SHA 834bc9dd, UNXNFAT1 margin 359167 B, all 8 host ASan/UBSan suites PASS\): boots built-in CSOT dual-DSI panel directly into true fixed 165 Hz via stock fixed-clock \(1.30049 GHz\) dfps\_custom timing \(ABL census cal=1 bad=0x0 W=254 D=159, live 165.007 Hz, ur=0/0, rb=0, optional baldur-promotion=1 OFF by default\), exposes 5 discrete refresh rates \(165/144/120/90/60 Hz\) in macOS System Settings -&gt; Displays via IOMobileFramebufferLegacy TimingElements + 256B DisplayID 2.0 Type VII EDID \(live CGDisplaySetDisplayMode 5/5 err=0 across 165-&gt;144-&gt;120-&gt;90-&gt;60-&gt;165 Hz with zero blanking or WindowServer restart\), enables dynamic hw\_pace=1 + AC awake GPU interactive floor + display/touch preboost \(check151 panel-rate 165.00-165.01 FPS across two-fixed/two-moving/base-restored, 600/600 swaps &lt;7 ms, swap 4.77 ms, rotate max 1.15 ms -90.1%, late=0, over16\_7ms=0, sleep/wake 165 Hz intact\), and verifies 0xAF000000 flight recorder survives warm reboot \(prev=heartbeat seq=3764\). See records/2026-12-26-r165.md.
@@ -90,12 +93,12 @@ Components: `SoftwareAES`, `XnuPrelink`, `AppleKeyStoreState`.
 
 ### Evidence {#configuration-evidence}
 
-- `host`: [Resolved macOS 26C5035r with the standalone userdata layout and 21 kernel archive entries.](https://github.com/PiPiGaui/UniXNU-baldur/blob/3297db695b9b7a43c973088745e00f4cb09a7377/records/2026-12-23-host.md)
+- `host`: [Resolved macOS 26C5035r with the standalone userdata layout and 21 kernel archive entries.](https://github.com/PiPiGaui/UniXNU-baldur/blob/d9645f9bd9e2944c3064200ea234058a7024bc5c/records/2026-12-23-host.md)
   Command: <code>python -B unixnu status --json --os macos-27.3-26C5035r -D ../UniXNU-baldur</code>. Revision: `4d5d1c84eede23c2b9b778871a1766c41430d6fb`.
-- `host`: [Resolved iPadOS 24A446 with the unixnu partition and 13 kernel archive entries.](https://github.com/PiPiGaui/UniXNU-baldur/blob/3297db695b9b7a43c973088745e00f4cb09a7377/records/2026-12-23-host.md)
+- `host`: [Resolved iPadOS 24A446 with the unixnu partition and 13 kernel archive entries.](https://github.com/PiPiGaui/UniXNU-baldur/blob/d9645f9bd9e2944c3064200ea234058a7024bc5c/records/2026-12-23-host.md)
   Command: <code>python -B unixnu status --json --os ipados-27.0.1-24A446 -D ../UniXNU-baldur</code>. Revision: `4d5d1c84eede23c2b9b778871a1766c41430d6fb`.
-- `source`: [Selects profile-specific patch series, archive plans and storage layouts.](https://github.com/PiPiGaui/UniXNU-baldur/blob/3297db695b9b7a43c973088745e00f4cb09a7377/board.toml)
-- `source`: [Matches the macOS library materialization call before the board-specific code.](https://github.com/PiPiGaui/UniXNU-baldur/blob/3297db695b9b7a43c973088745e00f4cb09a7377/patches/xnu/core/0013-baldur-source-storage-and-services-hooks.patch)
+- `source`: [Selects profile-specific patch series, archive plans and storage layouts.](https://github.com/PiPiGaui/UniXNU-baldur/blob/d9645f9bd9e2944c3064200ea234058a7024bc5c/board.toml)
+- `source`: [Matches the macOS library materialization call before the board-specific code.](https://github.com/PiPiGaui/UniXNU-baldur/blob/d9645f9bd9e2944c3064200ea234058a7024bc5c/patches/xnu/core/0013-baldur-source-storage-and-services-hooks.patch)
 - `source`: [Upstream P0 and P1 build history, including the earlier iPadOS archive and display fixture changes.](https://github.com/buhuisi/UniXNU-baldur/blob/79c035eeaf789785fc4566c6850cba1ce188f8ed/porting.toml)
 
 ## Firmware and boot {#firmware}
@@ -140,9 +143,9 @@ Components: `DarwinBoot`.
 
 ### Evidence {#firmware-evidence}
 
-- `source`: [Defines the board-specific UEFI modules.](https://github.com/PiPiGaui/UniXNU-baldur/blob/3297db695b9b7a43c973088745e00f4cb09a7377/firmware/Platforms/Lenovo/baldurPkg/baldur.dsc)
-- `source`: [Stages the overlay in the Mu-Silicium checkout.](https://github.com/PiPiGaui/UniXNU-baldur/blob/3297db695b9b7a43c973088745e00f4cb09a7377/scripts/sync-uefi-baldur.py)
-- `source`: [Names the additional local touchscreen and audio firmware inputs.](https://github.com/PiPiGaui/UniXNU-baldur/blob/3297db695b9b7a43c973088745e00f4cb09a7377/scripts/inject-baldur-firmware.py)
+- `source`: [Defines the board-specific UEFI modules.](https://github.com/PiPiGaui/UniXNU-baldur/blob/d9645f9bd9e2944c3064200ea234058a7024bc5c/firmware/Platforms/Lenovo/baldurPkg/baldur.dsc)
+- `source`: [Stages the overlay in the Mu-Silicium checkout.](https://github.com/PiPiGaui/UniXNU-baldur/blob/d9645f9bd9e2944c3064200ea234058a7024bc5c/scripts/sync-uefi-baldur.py)
+- `source`: [Names the additional local touchscreen and audio firmware inputs.](https://github.com/PiPiGaui/UniXNU-baldur/blob/d9645f9bd9e2944c3064200ea234058a7024bc5c/scripts/inject-baldur-firmware.py)
 
 ## CPU and interrupts {#cpu}
 
@@ -200,8 +203,8 @@ Components: `ArmDTPlatform`, `ArmCpu`.
 
 ### Evidence {#cpu-evidence}
 
-- `source`: [Provides the board CPU implementation.](https://github.com/PiPiGaui/UniXNU-baldur/blob/3297db695b9b7a43c973088745e00f4cb09a7377/package/BaldurArmCpu/ArmCpu.cpp)
-- `source`: [Lists the two SoC patches in the iPadOS chain.](https://github.com/PiPiGaui/UniXNU-baldur/blob/3297db695b9b7a43c973088745e00f4cb09a7377/soc/sm8850/patches/xnu-12377/series)
+- `source`: [Provides the board CPU implementation.](https://github.com/PiPiGaui/UniXNU-baldur/blob/d9645f9bd9e2944c3064200ea234058a7024bc5c/package/BaldurArmCpu/ArmCpu.cpp)
+- `source`: [Lists the two SoC patches in the iPadOS chain.](https://github.com/PiPiGaui/UniXNU-baldur/blob/d9645f9bd9e2944c3064200ea234058a7024bc5c/soc/sm8850/patches/xnu-12377/series)
 
 ## Memory and DMA {#memory}
 
@@ -246,7 +249,7 @@ Components: `ArmSmmu4K`.
 
 ### Evidence {#memory-evidence}
 
-- `source`: [Allows XNU to adopt up to 5 GiB outside the bootstrap range on this 4 KiB page layout.](https://github.com/PiPiGaui/UniXNU-baldur/blob/3297db695b9b7a43c973088745e00f4cb09a7377/patches/xnu/core/0017-baldur-outside-bank.patch)
+- `source`: [Allows XNU to adopt up to 5 GiB outside the bootstrap range on this 4 KiB page layout.](https://github.com/PiPiGaui/UniXNU-baldur/blob/d9645f9bd9e2944c3064200ea234058a7024bc5c/patches/xnu/core/0017-baldur-outside-bank.patch)
 
 ## Storage and root {#storage}
 
@@ -289,9 +292,9 @@ Components: `VerifiedRoot`.
 
 ### Evidence {#storage-evidence}
 
-- `source`: [Defines separate target partitions for the default and override profiles.](https://github.com/PiPiGaui/UniXNU-baldur/blob/3297db695b9b7a43c973088745e00f4cb09a7377/board.toml)
-- `source`: [Implements UFS access.](https://github.com/PiPiGaui/UniXNU-baldur/blob/3297db695b9b7a43c973088745e00f4cb09a7377/package/BaldurUfs/NativeUfs.cpp)
-- `source`: [Provides the macOS storage startup path.](https://github.com/PiPiGaui/UniXNU-baldur/blob/3297db695b9b7a43c973088745e00f4cb09a7377/package/BaldurSourceStorage/SourceStorage.cpp)
+- `source`: [Defines separate target partitions for the default and override profiles.](https://github.com/PiPiGaui/UniXNU-baldur/blob/d9645f9bd9e2944c3064200ea234058a7024bc5c/board.toml)
+- `source`: [Implements UFS access.](https://github.com/PiPiGaui/UniXNU-baldur/blob/d9645f9bd9e2944c3064200ea234058a7024bc5c/package/BaldurUfs/NativeUfs.cpp)
+- `source`: [Provides the macOS storage startup path.](https://github.com/PiPiGaui/UniXNU-baldur/blob/d9645f9bd9e2944c3064200ea234058a7024bc5c/package/BaldurSourceStorage/SourceStorage.cpp)
 
 ## Display {#display}
 
@@ -380,11 +383,11 @@ Components: `GopFramebuffer`.
 
 ### Evidence {#display-evidence}
 
-- `source`: [R46 full-rate timings, HBR2 pair TU values and mirror layouts.](https://github.com/PiPiGaui/UniXNU-baldur/blob/3297db695b9b7a43c973088745e00f4cb09a7377/package/BaldurUsbDp/BaldurDpVideo.h)
-- `source`: [Implements the board DPU path.](https://github.com/PiPiGaui/UniXNU-baldur/blob/3297db695b9b7a43c973088745e00f4cb09a7377/package/BaldurDpuDisplay/BaldurDpu13.cpp)
-- `source`: [Builds the GOP archive and validates the display interface against the OS fixture.](https://github.com/PiPiGaui/UniXNU-baldur/blob/3297db695b9b7a43c973088745e00f4cb09a7377/scripts/build-baldur-gop-display.py)
-- `source`: [Provides the early and late legacy display probes.](https://github.com/PiPiGaui/UniXNU-baldur/blob/3297db695b9b7a43c973088745e00f4cb09a7377/package/BaldurGopDisplay/GopDisplayProbe.cpp)
-- `source`: [Defines the launchd job for the separately installed GPU rotation client.](https://github.com/PiPiGaui/UniXNU-baldur/blob/3297db695b9b7a43c973088745e00f4cb09a7377/scripts/org.unixnu.baldur-rotate.plist)
+- `source`: [R46 full-rate timings, HBR2 pair TU values and mirror layouts.](https://github.com/PiPiGaui/UniXNU-baldur/blob/d9645f9bd9e2944c3064200ea234058a7024bc5c/package/BaldurUsbDp/BaldurDpVideo.h)
+- `source`: [Implements the board DPU path.](https://github.com/PiPiGaui/UniXNU-baldur/blob/d9645f9bd9e2944c3064200ea234058a7024bc5c/package/BaldurDpuDisplay/BaldurDpu13.cpp)
+- `source`: [Builds the GOP archive and validates the display interface against the OS fixture.](https://github.com/PiPiGaui/UniXNU-baldur/blob/d9645f9bd9e2944c3064200ea234058a7024bc5c/scripts/build-baldur-gop-display.py)
+- `source`: [Provides the early and late legacy display probes.](https://github.com/PiPiGaui/UniXNU-baldur/blob/d9645f9bd9e2944c3064200ea234058a7024bc5c/package/BaldurGopDisplay/GopDisplayProbe.cpp)
+- `source`: [Defines the launchd job for the separately installed GPU rotation client.](https://github.com/PiPiGaui/UniXNU-baldur/blob/d9645f9bd9e2944c3064200ea234058a7024bc5c/scripts/org.unixnu.baldur-rotate.plist)
 
 ## Input {#input}
 
@@ -413,6 +416,7 @@ Components: `QcomGeniSpi`.
 
 ### Development findings {#input-findings}
 
+- R168b / R169 adds manual-summon BaldurTouchKeyboard.app \(floating 96x40 pill, full macOS layout, resizable, zero auto-popup\) and fixes senseReq latch re-entry + pen proximity-exit coordinate preservation in BaldurTouch.cpp / BaldurHidInput.cpp. See records/2026-12-27-r168b.md and records/2026-12-27-r169.md.
 - R167 adds TouchBurst post-lift peak telemetry \(last\_hz / peak\_hz / last\_edge\_hz / last\_move\_hz / last\_avg\_dt\_us / last\_max\_dt\_us\) to hw.baldur\_touch\_status in BaldurTouch.cpp while retaining 330 Hz TLMM GPIO 158 rising-edge RAW latch default. See records/2026-12-26-r167.md.
 - R166 cures 41.67 Hz single-finger drag stutter on the 165 Hz panel by implementing SM8850P TLMM GPIO 158 rising-edge RAW hardware latch \(INTR\_ENABLE=0, preserving \[31:5\], orig\_cfg=0x00000742-&gt;int\_cfg=0x00000756\), ACK-before-SPI 19.2 MHz GENI SE-DMA reads, 250 us active deadline wakeup at BASEPRI\_KERNEL+2, exact multi-contact deduplication, timed lift debounce, BatchInterval=0 / ReportInterval=4000, sleep restore / wake re-arm, and hw.baldur\_touch\_status + hw.baldur\_touch\_sense \(default 2, rollback touch-sense=0/3 or touch-raw-poll=1\) across BaldurNt36536.&\#123;h,c&\#125;, BaldurTouch.&\#123;h,cpp&\#125;, and BaldurHidInput.cpp. Live TB323FU user dragging proved 91.2% of real NT36536 pulses had already returned low before level polling \(edge\_cnt=3493, edge\_low=3185\), delivered hid=3192 / unique=3178 \(99.6%\) at spi\_us=91-100 / hid\_us=29 with 0 errors \(spi\_err=0, hid\_err=0, wdt=0, latch\_fb=0\), verified sleep restore / wake re-arm and runtime 2-&gt;3-&gt;0-&gt;2 mode switching, and was confirmed smooth by the user. See records/2026-12-26-r166.md.
 - R165 decouples 20 ms coalesced GPU interactive preboost in BaldurTouch.cpp \(before HID publish\) and BaldurScmiCpufreq.cpp so touch gestures wake GPU clocks ahead of frame composition without starving touch delivery. See records/2026-12-26-r165.md.
@@ -441,10 +445,10 @@ Components: `QcomGeniSpi`.
 
 ### Evidence {#input-evidence}
 
-- `source`: [Configures SPI19 and starts touch and button processing.](https://github.com/PiPiGaui/UniXNU-baldur/blob/3297db695b9b7a43c973088745e00f4cb09a7377/package/BaldurTouch/BaldurTouch.cpp)
-- `source`: [Publishes board input to HID.](https://github.com/PiPiGaui/UniXNU-baldur/blob/3297db695b9b7a43c973088745e00f4cb09a7377/package/BaldurTouch/BaldurHidInput.cpp)
-- `source`: [Encodes ten contact slots, contact count and scan time in a 64-byte report.](https://github.com/PiPiGaui/UniXNU-baldur/blob/3297db695b9b7a43c973088745e00f4cb09a7377/package/BaldurTouch/BaldurNt36536.c)
-- `source`: [SPI19 startup stops before SE access if any requested clock is off. Firmware loading has a separate progress message.](https://github.com/PiPiGaui/UniXNU-baldur/blob/3297db695b9b7a43c973088745e00f4cb09a7377/package/BaldurTouch/BaldurTouch.cpp)
+- `source`: [Configures SPI19 and starts touch and button processing.](https://github.com/PiPiGaui/UniXNU-baldur/blob/d9645f9bd9e2944c3064200ea234058a7024bc5c/package/BaldurTouch/BaldurTouch.cpp)
+- `source`: [Publishes board input to HID.](https://github.com/PiPiGaui/UniXNU-baldur/blob/d9645f9bd9e2944c3064200ea234058a7024bc5c/package/BaldurTouch/BaldurHidInput.cpp)
+- `source`: [Encodes ten contact slots, contact count and scan time in a 64-byte report.](https://github.com/PiPiGaui/UniXNU-baldur/blob/d9645f9bd9e2944c3064200ea234058a7024bc5c/package/BaldurTouch/BaldurNt36536.c)
+- `source`: [SPI19 startup stops before SE access if any requested clock is off. Firmware loading has a separate progress message.](https://github.com/PiPiGaui/UniXNU-baldur/blob/d9645f9bd9e2944c3064200ea234058a7024bc5c/package/BaldurTouch/BaldurTouch.cpp)
 
 ## GPU {#gpu}
 
@@ -611,11 +615,11 @@ Components: `ArmSmmu4K`, `AdrenoPM4`, `AdrenoMetal`, `Adreno740`, `AdrenoFirmwar
 
 ### Evidence {#gpu-evidence}
 
-- `source`: [Provides A840 hardware setup and GPU clock requests.](https://github.com/PiPiGaui/UniXNU-baldur/blob/3297db695b9b7a43c973088745e00f4cb09a7377/package/BaldurA840/BaldurA840Core.c)
-- `source`: [Validates the legacy access manifest when writer observation is enabled.](https://github.com/PiPiGaui/UniXNU-baldur/blob/3297db695b9b7a43c973088745e00f4cb09a7377/package/BaldurA840/BaldurA840Uc.cpp)
-- `source`: [Maps the catalog archive to the A840 builder.](https://github.com/PiPiGaui/UniXNU-baldur/blob/3297db695b9b7a43c973088745e00f4cb09a7377/board.toml)
-- `source`: [Records the TB323FU firmware source and four SHA-256 digests.](https://github.com/PiPiGaui/UniXNU-baldur/blob/3297db695b9b7a43c973088745e00f4cb09a7377/proprietary-files.txt)
-- `source`: [Stages Turnip inputs for m2v.](https://github.com/PiPiGaui/UniXNU-baldur/blob/3297db695b9b7a43c973088745e00f4cb09a7377/scripts/stage-baldur-a840-mesa.py)
+- `source`: [Provides A840 hardware setup and GPU clock requests.](https://github.com/PiPiGaui/UniXNU-baldur/blob/d9645f9bd9e2944c3064200ea234058a7024bc5c/package/BaldurA840/BaldurA840Core.c)
+- `source`: [Validates the legacy access manifest when writer observation is enabled.](https://github.com/PiPiGaui/UniXNU-baldur/blob/d9645f9bd9e2944c3064200ea234058a7024bc5c/package/BaldurA840/BaldurA840Uc.cpp)
+- `source`: [Maps the catalog archive to the A840 builder.](https://github.com/PiPiGaui/UniXNU-baldur/blob/d9645f9bd9e2944c3064200ea234058a7024bc5c/board.toml)
+- `source`: [Records the TB323FU firmware source and four SHA-256 digests.](https://github.com/PiPiGaui/UniXNU-baldur/blob/d9645f9bd9e2944c3064200ea234058a7024bc5c/proprietary-files.txt)
+- `source`: [Stages Turnip inputs for m2v.](https://github.com/PiPiGaui/UniXNU-baldur/blob/d9645f9bd9e2944c3064200ea234058a7024bc5c/scripts/stage-baldur-a840-mesa.py)
 
 ## Network {#network}
 
@@ -666,9 +670,9 @@ Components: `QcaBluetooth`.
 
 ### Evidence {#network-evidence}
 
-- `source`: [Connects the Wi-Fi and Bluetooth startup calls to the board and exports LUN 4 reads.](https://github.com/PiPiGaui/UniXNU-baldur/blob/3297db695b9b7a43c973088745e00f4cb09a7377/package/BaldurWireless/BaldurWirelessGlue.cpp)
-- `source`: [Selects the modem slot and reads the firmware store.](https://github.com/PiPiGaui/UniXNU-baldur/blob/3297db695b9b7a43c973088745e00f4cb09a7377/package/BaldurWireless/wuji_wifi_stage2.cpp)
-- `source`: [Derives en0 hardware address before the parent starts, using the wireless board helper.](https://github.com/PiPiGaui/UniXNU-baldur/blob/3297db695b9b7a43c973088745e00f4cb09a7377/package/BaldurMacos27Services/BaldurEthernet.cpp)
+- `source`: [Connects the Wi-Fi and Bluetooth startup calls to the board and exports LUN 4 reads.](https://github.com/PiPiGaui/UniXNU-baldur/blob/d9645f9bd9e2944c3064200ea234058a7024bc5c/package/BaldurWireless/BaldurWirelessGlue.cpp)
+- `source`: [Selects the modem slot and reads the firmware store.](https://github.com/PiPiGaui/UniXNU-baldur/blob/d9645f9bd9e2944c3064200ea234058a7024bc5c/package/BaldurWireless/wuji_wifi_stage2.cpp)
+- `source`: [Derives en0 hardware address before the parent starts, using the wireless board helper.](https://github.com/PiPiGaui/UniXNU-baldur/blob/d9645f9bd9e2944c3064200ea234058a7024bc5c/package/BaldurMacos27Services/BaldurEthernet.cpp)
 
 ## Audio {#audio}
 
@@ -714,8 +718,8 @@ Components: `QcaBluetooth`.
 
 ### Evidence {#audio-evidence}
 
-- `source`: [Orders codec reset, audio worker startup and ADSP startup.](https://github.com/PiPiGaui/UniXNU-baldur/blob/3297db695b9b7a43c973088745e00f4cb09a7377/package/BaldurAudio/BaldurAudioGlue.cpp)
-- `source`: [Builds the CoreAudio plug-in from hal/.](https://github.com/PiPiGaui/UniXNU-baldur/blob/3297db695b9b7a43c973088745e00f4cb09a7377/scripts/build-baldur-audio-hal.py)
+- `source`: [Orders codec reset, audio worker startup and ADSP startup.](https://github.com/PiPiGaui/UniXNU-baldur/blob/d9645f9bd9e2944c3064200ea234058a7024bc5c/package/BaldurAudio/BaldurAudioGlue.cpp)
+- `source`: [Builds the CoreAudio plug-in from hal/.](https://github.com/PiPiGaui/UniXNU-baldur/blob/d9645f9bd9e2944c3064200ea234058a7024bc5c/scripts/build-baldur-audio-hal.py)
 
 ## Power {#power}
 
@@ -738,6 +742,7 @@ Components: `QcaBluetooth`.
 
 ### Development findings {#power-findings}
 
+- R170 / R170b adds PSCI\_SYSTEM\_OFF soft poweroff \(hw.baldur\_poweroff\_ready=1, BaldurBootPowerOffReady=1\), 0023-baldur-demand-sleep-hook.patch + zero-CPU baldur-powerd converting Apple Menu -&gt; Sleep / pmset sleepnow into clean display standby \(exit\_code=0, sleep\_req=258, non-blocking sysctl -a\), power-button short-tap lock+sleep / long-press shutdown dialog state machine, deep screen-off idle saving \(auto 165-&gt;60 Hz DFPS + glitch-free 165 Hz wake restore ur=0/0, auto Prime CPU6/7 PSCI C4 errors=0 across 89,811+ cycles, OPP0 1000 ms poll, GPU 500 ms quiet tick, MEMLAT floor=0, USB 40 Hz, Touch/Buttons relaxed, Battery 30 s powerd throttle, Wave64 \#58 standby fix\), and true Low Power Mode \(auto 165&lt;-&gt;60 Hz via baldur-powerd, CPU 50%/65% hard caps, GPU &lt;=646 MHz + paired BW, dynamic DDR, auto C4 ON\). See records/2026-12-27-r170.md.
 - R167 ports Qualcomm CPUCP SCMI MEMLAT \(BaldurScmiMemlatProto.&\#123;h,c&\#125;, BaldurScmiMemlat.cpp, BaldurPowerMgr.cpp, TX 0x18830000 / SRAM 0x1D838000 / doorbell 0x18830104, 11 monitors / 41 freq pairs / 77 xfers, golden FNV-1a 0x3A4A3EAD verified under ASan/UBSan\) with on-demand hw.baldur\_memlat and RW hw.baldur\_memlat\_floor \(0 adaptive / 1 max DDR 5333 / LLCC 1350\). Live TB323FU booted cleanly into phase=2 valid=0x7ff bad=0x0 with exact +11 seq delta \(zero background polling\), scaled DDR dynamically from 547 MHz up to 4780 MHz \(5333 MHz at floor=1\) and LLCC 282 MHz up to 1350 MHz, and cut 64 MiB DRAM pointer-chase latency by -48.7% from R166 395.12 ns down to 202.52 ns \(notes DDR\_QOS\_MOBILE bad=0x780 / qos=0 under load/floor=1 for R168 tuning\). See records/2026-12-26-r167.md.
 - R166 adds shared Apps-SMMU context-bank software ownership tracking \(BALDUR\_SMMU\_OWNER\_DPU / BALDUR\_SMMU\_OWNER\_IRIS\) in BaldurPlatformIpc.h / BaldurPowerMgr.cpp to prevent cross-driver CB reuse across DPU and Iris power transitions, confirms 0xAF000000 flight recorder survives R165 -&gt; R166 warm reboot \(prev=heartbeat seq=6739 up\_ms=6830719\), and completes live SM8850P clock + pdp.elf audit \(Small 3.617 GHz full, Prime 4.393 GHz at 2-core ceiling pending PSCI C4 0x00000004, CPU SCMI MEMLAT unported for R167\). See records/2026-12-26-r166.md.
 - R165 live-verifies warm-reboot persistence of the 0xAF000000 \(DBI\_Dump NoHob\) flight recorder across R164f -&gt; R165 reboot on TB323FU \(hw.baldur\_last\_flight returned intact pre-reboot heartbeat: prev=heartbeat seq=3764 up\_ms=3830060 cpu\_dC=601 gpu\_dC=393 d0/d1=3629/768 gpu\_cap=1200 tier=0/0 batt=4455mV/0mA ext=1 eff=1 plen=0\), proving ABL does not zero 0xAF000000 on warm reset. See records/2026-12-26-r165.md.
@@ -780,15 +785,15 @@ Components: `QcaBluetooth`.
 
 ### Evidence {#power-evidence}
 
-- `source`: [Starts platform IPC and schedules CPU frequency control.](https://github.com/PiPiGaui/UniXNU-baldur/blob/3297db695b9b7a43c973088745e00f4cb09a7377/package/BaldurPlatformIpc/BaldurPowerMgr.cpp)
-- `source`: [Publishes battery capacity, voltage, current and charger state through IOPMPowerSource.](https://github.com/PiPiGaui/UniXNU-baldur/blob/3297db695b9b7a43c973088745e00f4cb09a7377/package/BaldurUsbDp/BaldurBattery.cpp)
-- `source`: [Parses the board governor mode and accesses SCMI performance domains.](https://github.com/PiPiGaui/UniXNU-baldur/blob/3297db695b9b7a43c973088745e00f4cb09a7377/package/BaldurPlatformIpc/BaldurScmiCpufreq.cpp)
-- `source`: [Defines the first-tier setting range and the fixed upper CPU governor thresholds.](https://github.com/PiPiGaui/UniXNU-baldur/blob/3297db695b9b7a43c973088745e00f4cb09a7377/package/BaldurPlatformIpc/BaldurScmiCpufreqProto.h)
-- `source`: [Publishes the thermal control version and reports CPU and GPU sensor and governor values.](https://github.com/PiPiGaui/UniXNU-baldur/blob/3297db695b9b7a43c973088745e00f4cb09a7377/package/BaldurDpuDisplay/BaldurAw99706Backlight.cpp)
-- `source`: [Checks the service version and compares returned settings with the requested values.](https://github.com/PiPiGaui/UniXNU-baldur/blob/3297db695b9b7a43c973088745e00f4cb09a7377/scripts/HephaestusThermal.mm)
-- `source`: [Builds the arm64 AppKit client and verifies its ad hoc signature.](https://github.com/PiPiGaui/UniXNU-baldur/blob/3297db695b9b7a43c973088745e00f4cb09a7377/scripts/build-hephaestus-thermal.sh)
-- `source`: [SPMI v8 matches 13-bit PPIDs and checks a single bus-local owner before writing.](https://github.com/PiPiGaui/UniXNU-baldur/blob/3297db695b9b7a43c973088745e00f4cb09a7377/package/BaldurPlatformIpc/BaldurPowerMgr.cpp)
-- `source`: [Direct PMIH0108 access is opt-in and stops on the first transaction failure.](https://github.com/PiPiGaui/UniXNU-baldur/blob/3297db695b9b7a43c973088745e00f4cb09a7377/package/BaldurUsbDp/BaldurUsb.cpp)
+- `source`: [Starts platform IPC and schedules CPU frequency control.](https://github.com/PiPiGaui/UniXNU-baldur/blob/d9645f9bd9e2944c3064200ea234058a7024bc5c/package/BaldurPlatformIpc/BaldurPowerMgr.cpp)
+- `source`: [Publishes battery capacity, voltage, current and charger state through IOPMPowerSource.](https://github.com/PiPiGaui/UniXNU-baldur/blob/d9645f9bd9e2944c3064200ea234058a7024bc5c/package/BaldurUsbDp/BaldurBattery.cpp)
+- `source`: [Parses the board governor mode and accesses SCMI performance domains.](https://github.com/PiPiGaui/UniXNU-baldur/blob/d9645f9bd9e2944c3064200ea234058a7024bc5c/package/BaldurPlatformIpc/BaldurScmiCpufreq.cpp)
+- `source`: [Defines the first-tier setting range and the fixed upper CPU governor thresholds.](https://github.com/PiPiGaui/UniXNU-baldur/blob/d9645f9bd9e2944c3064200ea234058a7024bc5c/package/BaldurPlatformIpc/BaldurScmiCpufreqProto.h)
+- `source`: [Publishes the thermal control version and reports CPU and GPU sensor and governor values.](https://github.com/PiPiGaui/UniXNU-baldur/blob/d9645f9bd9e2944c3064200ea234058a7024bc5c/package/BaldurDpuDisplay/BaldurAw99706Backlight.cpp)
+- `source`: [Checks the service version and compares returned settings with the requested values.](https://github.com/PiPiGaui/UniXNU-baldur/blob/d9645f9bd9e2944c3064200ea234058a7024bc5c/scripts/HephaestusThermal.mm)
+- `source`: [Builds the arm64 AppKit client and verifies its ad hoc signature.](https://github.com/PiPiGaui/UniXNU-baldur/blob/d9645f9bd9e2944c3064200ea234058a7024bc5c/scripts/build-hephaestus-thermal.sh)
+- `source`: [SPMI v8 matches 13-bit PPIDs and checks a single bus-local owner before writing.](https://github.com/PiPiGaui/UniXNU-baldur/blob/d9645f9bd9e2944c3064200ea234058a7024bc5c/package/BaldurPlatformIpc/BaldurPowerMgr.cpp)
+- `source`: [Direct PMIH0108 access is opt-in and stops on the first transaction failure.](https://github.com/PiPiGaui/UniXNU-baldur/blob/d9645f9bd9e2944c3064200ea234058a7024bc5c/package/BaldurUsbDp/BaldurUsb.cpp)
 
 ## usb {#usb}
 
@@ -856,10 +861,10 @@ Components: `QcaBluetooth`.
 
 ### Evidence {#usb-evidence}
 
-- `source`: [Controls DWC3 roles and provides a separate clock and GPIO 30 setup path for dedicated CDC without starting the host worker.](https://github.com/PiPiGaui/UniXNU-baldur/blob/3297db695b9b7a43c973088745e00f4cb09a7377/package/BaldurUsbDp/BaldurUsb.cpp)
-- `source`: [Implements DisplayPort startup and link handling.](https://github.com/PiPiGaui/UniXNU-baldur/blob/3297db695b9b7a43c973088745e00f4cb09a7377/package/BaldurUsbDp/BaldurDp.cpp)
-- `source`: [Buffers early output, reports enumeration state on the console and polls during the final panic drain.](https://github.com/PiPiGaui/UniXNU-baldur/blob/3297db695b9b7a43c973088745e00f4cb09a7377/package/BaldurUsbCdc/baldur_usb_cdc.c)
-- `source`: [Exposes a single CDC ACM function, arms the control data stage after SETUP and waits for DTR before bulk output.](https://github.com/PiPiGaui/UniXNU-baldur/blob/3297db695b9b7a43c973088745e00f4cb09a7377/package/BaldurUsbCdc/Dwc3.c)
+- `source`: [Controls DWC3 roles and provides a separate clock and GPIO 30 setup path for dedicated CDC without starting the host worker.](https://github.com/PiPiGaui/UniXNU-baldur/blob/d9645f9bd9e2944c3064200ea234058a7024bc5c/package/BaldurUsbDp/BaldurUsb.cpp)
+- `source`: [Implements DisplayPort startup and link handling.](https://github.com/PiPiGaui/UniXNU-baldur/blob/d9645f9bd9e2944c3064200ea234058a7024bc5c/package/BaldurUsbDp/BaldurDp.cpp)
+- `source`: [Buffers early output, reports enumeration state on the console and polls during the final panic drain.](https://github.com/PiPiGaui/UniXNU-baldur/blob/d9645f9bd9e2944c3064200ea234058a7024bc5c/package/BaldurUsbCdc/baldur_usb_cdc.c)
+- `source`: [Exposes a single CDC ACM function, arms the control data stage after SETUP and waits for DTR before bulk output.](https://github.com/PiPiGaui/UniXNU-baldur/blob/d9645f9bd9e2944c3064200ea234058a7024bc5c/package/BaldurUsbCdc/Dwc3.c)
 
 ## camera {#camera}
 
@@ -900,8 +905,8 @@ Components: `QcaBluetooth`.
 
 ### Evidence {#camera-evidence}
 
-- `source`: [Handles sensor startup and RAW10 to YUY2 conversion.](https://github.com/PiPiGaui/UniXNU-baldur/blob/3297db695b9b7a43c973088745e00f4cb09a7377/package/BaldurCamera/BaldurCamss.cpp)
-- `source`: [Defines the virtual UVC interface for macOS.](https://github.com/PiPiGaui/UniXNU-baldur/blob/3297db695b9b7a43c973088745e00f4cb09a7377/package/BaldurCamera/BaldurVirtualUvc.cpp)
+- `source`: [Handles sensor startup and RAW10 to YUY2 conversion.](https://github.com/PiPiGaui/UniXNU-baldur/blob/d9645f9bd9e2944c3064200ea234058a7024bc5c/package/BaldurCamera/BaldurCamss.cpp)
+- `source`: [Defines the virtual UVC interface for macOS.](https://github.com/PiPiGaui/UniXNU-baldur/blob/d9645f9bd9e2944c3064200ea234058a7024bc5c/package/BaldurCamera/BaldurVirtualUvc.cpp)
 
 ## video {#video}
 
@@ -941,8 +946,8 @@ Components: `QcaBluetooth`.
 
 ### Evidence {#video-evidence}
 
-- `source`: [SM8850P Iris VPU 4.0 Phase-0 bring-up, SMMU Stage-1, PAS ID 9, GIC SPI 174, and clean teardown.](https://github.com/PiPiGaui/UniXNU-baldur/blob/3297db695b9b7a43c973088745e00f4cb09a7377/package/BaldurVideo/BaldurIrisPhase0.cpp)
-- `source`: [Strictly read-only allowlisted Android super \(liblp v10\) + ext4 vendor firmware reader.](https://github.com/PiPiGaui/UniXNU-baldur/blob/3297db695b9b7a43c973088745e00f4cb09a7377/package/BaldurPlatformIpc/BaldurUfsSuperExt4.c)
+- `source`: [SM8850P Iris VPU 4.0 Phase-0 bring-up, SMMU Stage-1, PAS ID 9, GIC SPI 174, and clean teardown.](https://github.com/PiPiGaui/UniXNU-baldur/blob/d9645f9bd9e2944c3064200ea234058a7024bc5c/package/BaldurVideo/BaldurIrisPhase0.cpp)
+- `source`: [Strictly read-only allowlisted Android super \(liblp v10\) + ext4 vendor firmware reader.](https://github.com/PiPiGaui/UniXNU-baldur/blob/d9645f9bd9e2944c3064200ea234058a7024bc5c/package/BaldurPlatformIpc/BaldurUfsSuperExt4.c)
 
 ## Image assembly {#packaging}
 
@@ -991,11 +996,11 @@ Components: `QcaBluetooth`.
 
 ### Evidence {#packaging-evidence}
 
-- `host`: [Preview selected macos-27 and m2v. No image was built.](https://github.com/PiPiGaui/UniXNU-baldur/blob/3297db695b9b7a43c973088745e00f4cb09a7377/records/2026-12-23-host.md)
+- `host`: [Preview selected macos-27 and m2v. No image was built.](https://github.com/PiPiGaui/UniXNU-baldur/blob/d9645f9bd9e2944c3064200ea234058a7024bc5c/records/2026-12-23-host.md)
   Command: <code>bash scripts/package.sh --dry-run --os macos --gpu-backend m2v --unixnu ../UniXNU --uefi ../uefi-baldur</code>. Revision: `4d5d1c84eede23c2b9b778871a1766c41430d6fb`.
-- `source`: [Specifies the firmware checkout, staging and package arguments.](https://github.com/PiPiGaui/UniXNU-baldur/blob/3297db695b9b7a43c973088745e00f4cb09a7377/.github/workflows/package.yml)
-- `source`: [Resolves the profile and invokes unixnu release.](https://github.com/PiPiGaui/UniXNU-baldur/blob/3297db695b9b7a43c973088745e00f4cb09a7377/scripts/package.sh)
-- `source`: [Stages the Core Image header, cache, asynchronous compilation and reflection patches.](https://github.com/PiPiGaui/UniXNU-baldur/blob/3297db695b9b7a43c973088745e00f4cb09a7377/scripts/build-baldur-adreno-metal.py)
+- `source`: [Specifies the firmware checkout, staging and package arguments.](https://github.com/PiPiGaui/UniXNU-baldur/blob/d9645f9bd9e2944c3064200ea234058a7024bc5c/.github/workflows/package.yml)
+- `source`: [Resolves the profile and invokes unixnu release.](https://github.com/PiPiGaui/UniXNU-baldur/blob/d9645f9bd9e2944c3064200ea234058a7024bc5c/scripts/package.sh)
+- `source`: [Stages the Core Image header, cache, asynchronous compilation and reflection patches.](https://github.com/PiPiGaui/UniXNU-baldur/blob/d9645f9bd9e2944c3064200ea234058a7024bc5c/scripts/build-baldur-adreno-metal.py)
 
 ## Diagnostics {#diagnostics}
 
@@ -1052,9 +1057,9 @@ Components: `QcaBluetooth`.
 
 ### Evidence {#diagnostics-evidence}
 
-- `source`: [Provides the board early console.](https://github.com/PiPiGaui/UniXNU-baldur/blob/3297db695b9b7a43c973088745e00f4cb09a7377/package/BaldurEarlyConsole/baldur_early_console.c)
-- `source`: [Collects baseline Android device information.](https://github.com/PiPiGaui/UniXNU-baldur/blob/3297db695b9b7a43c973088745e00f4cb09a7377/scripts/probe-device.sh)
-- `source`: [Reports saved PC and LR alongside ESR and FAR in the macOS platform error handler.](https://github.com/PiPiGaui/UniXNU-baldur/blob/3297db695b9b7a43c973088745e00f4cb09a7377/patches/xnu/core/0016-baldur-platform-abort-pc.patch)
+- `source`: [Provides the board early console.](https://github.com/PiPiGaui/UniXNU-baldur/blob/d9645f9bd9e2944c3064200ea234058a7024bc5c/package/BaldurEarlyConsole/baldur_early_console.c)
+- `source`: [Collects baseline Android device information.](https://github.com/PiPiGaui/UniXNU-baldur/blob/d9645f9bd9e2944c3064200ea234058a7024bc5c/scripts/probe-device.sh)
+- `source`: [Reports saved PC and LR alongside ESR and FAR in the macOS platform error handler.](https://github.com/PiPiGaui/UniXNU-baldur/blob/d9645f9bd9e2944c3064200ea234058a7024bc5c/patches/xnu/core/0016-baldur-platform-abort-pc.patch)
 
 ## cellular {#cellular}
 
