@@ -6,7 +6,7 @@
 
 OnePlus Pad Pro OPD2404 with Android 17 firmware 17.0.0.101\(CN01\), macOS only. The port of breezeczz \(83d6ea5, v519\) runs macOS 27.3.1 \(26C91\) from the stock userdata partition; the partition table is unchanged. Desktop, touch, magnetic keyboard, Wi-Fi, Bluetooth, sound, cameras, web video, charging and standby work on the tablet.
 
-Source record: [porting.toml](https://github.com/olivezane/UniXNU-caihong/blob/f74e49e8e29a8fb62b9418cb1e47b5f0e7611a9f/porting.toml), `f74e49e8e29a8fb62b9418cb1e47b5f0e7611a9f`.
+Source record: [porting.toml](https://github.com/olivezane/UniXNU-caihong/blob/bcb858d8683539257bf5c21ff0f8ae2b09a4f1ab/porting.toml), `bcb858d8683539257bf5c21ff0f8ae2b09a4f1ab`.
 
 This page is generated from the device record.
 
@@ -55,12 +55,14 @@ Components: `ArmDTPlatform`, `ArmCpu`, `SoftwareAES`, `XnuPrelink`, `DarwinBoot`
 ### Development findings {#configuration-findings}
 
 - Newer UniXNU revisions do not accept the edits of this port, so its own clone sources/UniXNU stays pinned.
+- configs/companion-pins.toml pins the checkouts that feeds.toml and unixnu.lock do not cover \(UniXNU, UniXNU-sheng, Mu-Silicium, Adreno740, NativeMetal, ArmSmmu4K\); build\_first\_boot.sh compares them first and stops at a difference.
 - The arguments -v and vc-text=1 slowed the start of this tablet to minutes and are left out.
 - The kernelcaches of 26C62 and 26C91 are the same except for the UUID and the property lists, so the interface tables carry over.
 - LaunchServices records programs on the Data volume as /System/Volumes/Data/..., because the volume is in an APFS container apart. Started like that, Firefox's web processes ended after a second: their sandbox names the long path, the kernel compares the short one. Started from /Applications they all run. patches/xnu/opd2404-exec-firmlink-path.patch gives a started program its short path; on the tablet all of Firefox's processes then stay alive.
 - The kernel can show a directory of the add-on over one of the sealed system read-only \(macos-addon-sbin.patch\); opd2404-video-plugin-view.patch adds the video plug-ins to that list. check\_first\_boot.py compares the plug-in and looks for the path in the kernel.
 - Apple account login needs three things: the profile's Mac17,11 identity with a serial and MLB in Apple's format \(pad\_adt\_identity.py, kept in ignored private/opd2404-apple-identity.json\), MLB and ROM in a V3 NVRAM bank, and the system name Mac OS X.
 - Apple's login server answers 503 to a client that names itself macOS. opd2404-os-name-view.patch shows the add-on's coreos directory, with ProductName 'Mac OS X', over both places the name is read from. Its BuildID is fixed to 26C91 and has to be updated with the macOS version.
+- hw.cpufrequency and hw.busfrequency were 0 on the tablet, because the development kernel answers from an empty table where the release kernel says that they do not exist. opd2404-no-cpu-frequency.patch answers like the release kernel. Installed on 2026-12-27 and seen on the tablet.
 
 ### Completion criteria {#configuration-completion}
 
@@ -68,7 +70,7 @@ Components: `ArmDTPlatform`, `ArmCpu`, `SoftwareAES`, `XnuPrelink`, `DarwinBoot`
 
 ### Current limits {#configuration-limits}
 
-- The build runs on Linux with local inputs. .github/workflows/package.yml is still the unchanged template and cannot build this board.
+- The build runs on Linux with local inputs. .github/workflows/package.yml only checks the configuration and builds no image, because an image needs vendor files and the identity of this tablet.
 
 ### Next action {#configuration-next_action}
 
@@ -76,10 +78,12 @@ Components: `ArmDTPlatform`, `ArmCpu`, `SoftwareAES`, `XnuPrelink`, `DarwinBoot`
 
 ### Evidence {#configuration-evidence}
 
-- `device`: [Image 20261224-2315-photo-volume starts macOS 27.3 to the desktop from internal storage.](https://github.com/olivezane/UniXNU-caihong/blob/f74e49e8e29a8fb62b9418cb1e47b5f0e7611a9f/HANDOFF.md)
+- `device`: [Image 20261224-2315-photo-volume starts macOS 27.3 to the desktop from internal storage.](https://github.com/olivezane/UniXNU-caihong/blob/bcb858d8683539257bf5c21ff0f8ae2b09a4f1ab/HANDOFF.md)
   Command: <code>bash scripts/build_first_boot.sh --kernel</code>. Revision: `4d6e4d2cdc2f8de28f39a1e01f0ea4624ab928ab`.
-- `device`: [macOS 27.3.1 \(26C91\) starts to the desktop from internal storage.](https://github.com/olivezane/UniXNU-caihong/blob/f74e49e8e29a8fb62b9418cb1e47b5f0e7611a9f/HANDOFF.md)
+- `device`: [macOS 27.3.1 \(26C91\) starts to the desktop from internal storage.](https://github.com/olivezane/UniXNU-caihong/blob/bcb858d8683539257bf5c21ff0f8ae2b09a4f1ab/HANDOFF.md)
   Command: <code>sw_vers</code>. Revision: `bb70612f75c80d330ccdaf80345012223b33e00a`.
+- `device`: [Both answer errno 2 \(no such item\), hw.ncpu still 8. Started from memory and from internal storage.](https://github.com/olivezane/UniXNU-caihong/blob/bcb858d8683539257bf5c21ff0f8ae2b09a4f1ab/HANDOFF.md)
+  Command: <code>sysctl hw.cpufrequency hw.busfrequency</code>. Revision: `e7a2c6c6b753afc735467199498a8cf8f548e5af`.
 
 ## Firmware and boot {#firmware}
 
@@ -105,6 +109,7 @@ Components: `DarwinBoot`.
 
 ### Development findings {#firmware-findings}
 
+- build\_ram\_boot.py --add-arg adds kernel arguments to an image for one start from memory, without a new build; the arguments are listed in its JSON file.
 - With boot header 4 this bootloader takes the ramdisk of init\_boot in place of the one in the image; version 3 avoids that.
 - The bootloader erases the whole storage unit before it writes a partition table \(read in the code of abl\_b\), so fastboot flash partition must not be used.
 - A start from memory sometimes hangs in the firmware: on 2026-12-26 the 16th of a series stopped in ScmDxeCompat+6FD0, which repeats its first call to the secure world without a limit. Images old and new do it. PadStuckReport.inc names the place on the screen and returns the tablet to fastboot.
@@ -126,9 +131,11 @@ Components: `DarwinBoot`.
 
 ### Evidence {#firmware-evidence}
 
-- `device`: [The tablet answers over the network 36 s after the start from internal storage.](https://github.com/olivezane/UniXNU-caihong/blob/f74e49e8e29a8fb62b9418cb1e47b5f0e7611a9f/HANDOFF.md)
+- `device`: [2026-12-26: started from memory with the two test arguments, nothing written.](https://github.com/olivezane/UniXNU-caihong/blob/bcb858d8683539257bf5c21ff0f8ae2b09a4f1ab/HANDOFF.md)
+  Command: <code>fastboot boot test-fixed-fault.img</code>. Revision: `83fcbe68e2c5f89ba57b43f78c0523cf76e3bdbc`.
+- `device`: [The tablet answers over the network 36 s after the start from internal storage.](https://github.com/olivezane/UniXNU-caihong/blob/bcb858d8683539257bf5c21ff0f8ae2b09a4f1ab/HANDOFF.md)
   Command: <code>fastboot boot out/first-boot/carrier/boot.img</code>. Revision: `4d6e4d2cdc2f8de28f39a1e01f0ea4624ab928ab`.
-- `device`: [One start from internal storage on 2026-12-26 with the interrupt fix in the firmware: the owner confirms the desktop and no restart, about 80 s after the start. Not a series.](https://github.com/olivezane/UniXNU-caihong/blob/f74e49e8e29a8fb62b9418cb1e47b5f0e7611a9f/HANDOFF.md)
+- `device`: [One start from internal storage on 2026-12-26 with the interrupt fix in the firmware: the owner confirms the desktop and no restart, about 80 s after the start. Not a series.](https://github.com/olivezane/UniXNU-caihong/blob/bcb858d8683539257bf5c21ff0f8ae2b09a4f1ab/HANDOFF.md)
   Command: <code>fastboot boot out/known-good/20261226-1616-gauge-check/boot.img</code>. Revision: `2f389deaacdc0fdc1238f283166857b721e459dd`.
 
 ## CPU and interrupts {#cpu}
@@ -169,7 +176,7 @@ Components: `ArmCpu`, `ArmDTPlatform`.
 
 ### Evidence {#cpu-evidence}
 
-- `device`: [Six alternating measurements with and without core power-off, no errors.](https://github.com/olivezane/UniXNU-caihong/blob/f74e49e8e29a8fb62b9418cb1e47b5f0e7611a9f/HANDOFF.md)
+- `device`: [Six alternating measurements with and without core power-off, no errors.](https://github.com/olivezane/UniXNU-caihong/blob/bcb858d8683539257bf5c21ff0f8ae2b09a4f1ab/HANDOFF.md)
   Command: <code>scripts/tablet_power.sh</code>. Revision: `70f9c181d5d245d3822745596249a4b91bccb63c`.
 
 ## Memory and DMA {#memory}
@@ -206,7 +213,7 @@ Components: `ArmCpu`, `ArmDTPlatform`.
 
 ### Evidence {#memory-evidence}
 
-- `device`: [16 KiB pages \(hw.pagesize 16384\), display checks with no decompression error.](https://github.com/olivezane/UniXNU-caihong/blob/f74e49e8e29a8fb62b9418cb1e47b5f0e7611a9f/HANDOFF.md)
+- `device`: [16 KiB pages \(hw.pagesize 16384\), display checks with no decompression error.](https://github.com/olivezane/UniXNU-caihong/blob/bcb858d8683539257bf5c21ff0f8ae2b09a4f1ab/HANDOFF.md)
   Command: <code>sysctl hw.opd2404_dpu_regs</code>. Revision: `5849ab4a67f30f9008e48f82b6421da3487cf42b`.
 
 ## Storage and root {#storage}
@@ -237,6 +244,9 @@ Components: `SoftwareAES`, `ShengUfs`, `VirtioMmioBlock`, `VerifiedRoot`, `RamBl
 - A sparse image without the data range updates macOS and leaves the data on the tablet alone.
 - The boot trace thread reads the panic record in the last block of the boot area at the start and marks it as read \(PadLastReset.inc\). Seen on the tablet on 2026-12-25: no record since the last flash.
 - The link can be parked \(UniPro hibernate\) before the main supply goes: PadUfsHibern8.h, the order of Linux ufshcd. It runs only with deep-sleep=1, which is off. Host test only, not tried on the tablet.
+- A command answered with CHECK CONDITION and the sense key UNIT ATTENTION is sent again \(PadUfsRetry.h\), as scsi\_io\_completion\_action of the stock kernel does for a medium that is not removable; before only BUSY and TASK SET FULL were. The sense key is read from the response of the command itself. Host test tests/pad\_ufs\_retry.cpp. On the tablet the image starts and reads and writes with attn=0 and errs=0, so the resend itself has not run there.
+- When the controller gives no answer it is reset and the commands that it forgot are sent again \(PadUfsReset.h, PadUfsGate.h, PadUfsRecover.inc\). The order is that of ufs\_qcom\_device\_reset, ufs\_qcom\_link\_startup\_notify and ufs\_qcom\_ice\_enable in the stock ufs\_qcom.ko and of ufshcd\_reset\_and\_restore in the stock kernel; the link settings are read from the working link after the start. Unlike the stock driver the storage device is not reset while finished writes were not flushed. Host tests in tests/test\_pad\_ufs\_recover.py. On the tablet the image starts and reads and writes with errs=0, and hw.opd2404\_ufs\_reset says complete=1 ready=1. One reset of the controller alone, started by the owner, was good at the first try in 57 ms; data written before and after it read back identical. No command was under way, so the resend, a reset after a real hang and the reset with the storage device have not run there.
+- The storage chip reports a reset once \(UNIT ATTENTION 29h\). The driver used to send the command again and to take the next flush as good, although writes in the cache of the chip could be gone; reproduced with the simulated controller. Writes, flushes and UNMAP now fail until the restart when that happens with unflushed writes. Never seen on the tablet \(attn=0\), where the change ran in two starts without a false alarm.
 
 ### Completion criteria {#storage-completion}
 
@@ -248,16 +258,23 @@ Components: `SoftwareAES`, `ShengUfs`, `VirtioMmioBlock`, `VerifiedRoot`, `RamBl
 
 ### Next action {#storage-next_action}
 
+- Ask the owner for a reset during heavy reads and writes with hw.opd2404\_ufs\_reset\_control=2 and one with 3.
 - Try deep-sleep=1 with a wake timer after the owner agrees, and read storage\_link in hw.opd2404\_sleep\_status.
 
 ### Evidence {#storage-evidence}
 
-- `device`: [Files written before the restart match after it; storage errors 0.](https://github.com/olivezane/UniXNU-caihong/blob/f74e49e8e29a8fb62b9418cb1e47b5f0e7611a9f/HANDOFF.md)
+- `device`: [One start from memory and one from internal storage: 256 MB from before each and, in the first, three times 512 MB past the cache read back identical, cache\_lost=0, errs=0, attn=0.](https://github.com/olivezane/UniXNU-caihong/blob/bcb858d8683539257bf5c21ff0f8ae2b09a4f1ab/HANDOFF.md)
+  Command: <code>sysctl hw.opd2404_ufs_reset</code>. Revision: `ae4f57b6a8bd61cd74d8c021f32e65bfa2fa37f0`.
+- `device`: [Files written before the restart match after it; storage errors 0.](https://github.com/olivezane/UniXNU-caihong/blob/bcb858d8683539257bf5c21ff0f8ae2b09a4f1ab/HANDOFF.md)
   Command: <code>shasum -a 256 -c before.sha</code>. Revision: `fbd0226ff0468979ed6d16dc378c9b4500aeea54`.
-- `device`: [About 245000 requests in four queues, all completed, errors 0.](https://github.com/olivezane/UniXNU-caihong/blob/f74e49e8e29a8fb62b9418cb1e47b5f0e7611a9f/HANDOFF.md)
+- `device`: [About 245000 requests in four queues, all completed, errors 0.](https://github.com/olivezane/UniXNU-caihong/blob/bcb858d8683539257bf5c21ff0f8ae2b09a4f1ab/HANDOFF.md)
   Command: <code>sysctl hw.opd2404_ufs_stats</code>. Revision: `70f9c181d5d245d3822745596249a4b91bccb63c`.
-- `device`: [Boot volume and macOS replaced in 387 s, data kept, 0 storage errors afterwards.](https://github.com/olivezane/UniXNU-caihong/blob/f74e49e8e29a8fb62b9418cb1e47b5f0e7611a9f/HANDOFF.md)
+- `device`: [Boot volume and macOS replaced in 387 s, data kept, 0 storage errors afterwards.](https://github.com/olivezane/UniXNU-caihong/blob/bcb858d8683539257bf5c21ff0f8ae2b09a4f1ab/HANDOFF.md)
   Command: <code>fastboot flash userdata userdata-system.img</code>. Revision: `bb70612f75c80d330ccdaf80345012223b33e00a`.
+- `device`: [Two starts, one from memory and one from internal storage: errs=0, attn=0.](https://github.com/olivezane/UniXNU-caihong/blob/bcb858d8683539257bf5c21ff0f8ae2b09a4f1ab/HANDOFF.md)
+  Command: <code>sysctl hw.opd2404_ufs_stats</code>. Revision: `9b669f50c25a6748418ade9a4df9b750ab99a925`.
+- `device`: [One reset of the controller alone, no command under way: good at the first try in 57 ms. 256 MB written before it and three times 512 MB after it read back identical past the cache, errs=0.](https://github.com/olivezane/UniXNU-caihong/blob/bcb858d8683539257bf5c21ff0f8ae2b09a4f1ab/HANDOFF.md)
+  Command: <code>sysctl hw.opd2404_ufs_reset_control=2</code>. Revision: `e7a2c6c6b753afc735467199498a8cf8f548e5af`.
 
 ## Display {#display}
 
@@ -298,13 +315,13 @@ Components: `GopFramebuffer`.
 
 ### Evidence {#display-evidence}
 
-- `device`: [Cause of the black second: panel lit after about 0.25 s, 2 frames in the first 8 s.](https://github.com/olivezane/UniXNU-caihong/blob/f74e49e8e29a8fb62b9418cb1e47b5f0e7611a9f/HANDOFF.md)
+- `device`: [Cause of the black second: panel lit after about 0.25 s, 2 frames in the first 8 s.](https://github.com/olivezane/UniXNU-caihong/blob/bcb858d8683539257bf5c21ff0f8ae2b09a4f1ab/HANDOFF.md)
   Command: <code>perl /tmp/screen_on_log.pl 3000</code>. Revision: `5849ab4a67f30f9008e48f82b6421da3487cf42b`.
-- `device`: [The owner turned the screen off and on with the power key and confirmed the picture as normal.](https://github.com/olivezane/UniXNU-caihong/blob/f74e49e8e29a8fb62b9418cb1e47b5f0e7611a9f/HANDOFF.md)
+- `device`: [The owner turned the screen off and on with the power key and confirmed the picture as normal.](https://github.com/olivezane/UniXNU-caihong/blob/bcb858d8683539257bf5c21ff0f8ae2b09a4f1ab/HANDOFF.md)
   Command: <code>fastboot boot out/first-boot/ram-boot.img</code>. Revision: `434a43fc93bf5cb5300275ece765b3d42b599cdf`.
-- `device`: [The owner sees a clean desktop and web video.](https://github.com/olivezane/UniXNU-caihong/blob/f74e49e8e29a8fb62b9418cb1e47b5f0e7611a9f/HANDOFF.md)
+- `device`: [The owner sees a clean desktop and web video.](https://github.com/olivezane/UniXNU-caihong/blob/bcb858d8683539257bf5c21ff0f8ae2b09a4f1ab/HANDOFF.md)
   Command: <code>sysctl hw.opd2404_dpu_regs</code>. Revision: `4d6e4d2cdc2f8de28f39a1e01f0ea4624ab928ab`.
-- `device`: [The desktop is shown on macOS 26C91, confirmed by the owner.](https://github.com/olivezane/UniXNU-caihong/blob/f74e49e8e29a8fb62b9418cb1e47b5f0e7611a9f/HANDOFF.md)
+- `device`: [The desktop is shown on macOS 26C91, confirmed by the owner.](https://github.com/olivezane/UniXNU-caihong/blob/bcb858d8683539257bf5c21ff0f8ae2b09a4f1ab/HANDOFF.md)
   Command: <code>pgrep -lx WindowServer</code>. Revision: `bb70612f75c80d330ccdaf80345012223b33e00a`.
 
 ## Input {#input}
@@ -328,10 +345,12 @@ Components: `QcomGeniSpi`.
 
 ### Development findings {#input-findings}
 
-- On 2026-12-26 the first start of the kernel with the DMA transfer of the touch chip stopped about 6 s after the kernel start, and a second one that recorded every step stopped in the first transfer. Its data use SMMU stream 0xa3 of the QUP wrapper, its rings 0xb6 of the DMA engine; only 0xb6 was attached, and the SMMU refuses unknown streams. With both attached, touch-streams \(2c1825d3\) reached the desktop. Sector 112 at 40367 ms recorded 425 transfers at 12 MHz, 0 failures, 0 bad packets and 172 ms firmware load. The tablet restarted afterwards \(HANDOFF.md\).
+- On 2026-12-26 the first start of the kernel with the DMA transfer of the touch chip stopped about 6 s after the kernel start, and a second one that recorded every step stopped in the first transfer. Its data use SMMU stream 0xa3 of the QUP wrapper, its rings 0xb6 of the DMA engine; only 0xb6 was attached, and the SMMU refuses unknown streams. With both attached, touch-streams \(2c1825d3\) reached the desktop. Sector 112 at 40367 ms recorded 425 transfers at 12 MHz, 0 failures, 0 bad packets and 172 ms firmware load. The restart afterwards came at the time of the unfed watchdog of the power chip \(HANDOFF.md, diagnostics\).
 - The touch controller needs its firmware again after every panel reset, about 3.1 s. When the panel stops it also reports watchdog packets, which start one more, useless load while the screen is off.
 - While the power key is held no volume key is reported; a forced restart used to set the volume to 100.
 - PadTouchGpi.h moves the touch traffic over QUP1 SE4 with GPI DMA at 12 MHz, as the stock modules do, and returns to the pins at any error. The useless firmware load at screen off is skipped. On log-steps the owner confirmed prompt touch after two screen wakes. By minute 5 the log showed 7890 transfers, 0 failures, 2 resumes, 0 resume errors and 2 reloads spared. The 173 ms firmware load does not measure total wake latency.
+- The magnetic keyboard restarts itself after 3 s with 5 V and nothing on the wire, and counts as removed only after 300 ms without 5 V \(its firmware KA026\_A\_1.5.7 in the stock IPeManager.apk\). This driver gave 3 s of power and pauses of 0.13 s. It now uses the times of the stock oplus\_bsp\_pogo\_keyboard.ko: at least 2 s on, off after 0.5 s of silence, on again after the line was low for 0.6 s. With a silent wire tests/pad\_pogo\_power.cpp counts 18 restarts in 60 s before and none now. On the tablet, started from memory on 2026-12-27, one Bluetooth link lasted at least 5 minutes through three attachments and removals. Tried once.
+- After a short sleep the Bluetooth link of the keyboard stays up, but macOS has ended the connections of the programs and reports only that the radio was off. coverd believed it was still connected and typing did nothing until the link was made again. coverd now forgets the connection when the radio is reported off. On the tablet, started from memory on 2026-12-27, it attached again 0.69 s after a wake from 41 s of sleep with the link still up, and the owner could type. Tried once.
 
 ### Completion criteria {#input-completion}
 
@@ -339,16 +358,25 @@ Components: `QcomGeniSpi`.
 
 ### Current limits {#input-limits}
 
-- Touch answers about 4 s after the screen is turned on. Writing with the pen was not tried; pen charging is off \(opd2404-pencil=0\).
+- The time from the power key to the first touch was not measured with the DMA transfer; with the pins it was about 4 s. Writing with the pen was not tried; pen charging is off \(opd2404-pencil=0\).
 
 ### Next action {#input-next_action}
 
-- After isolating the restart, compare gpi\_failures, fw\_load\_ms and reloads\_spared across two screen wakeups.
+- Repeat the short sleep with the Bluetooth keyboard connected several times, and once for more than 30 minutes; ble\_rx\_pkts in unixnu-coverd.status must rise after every wake.
+- Compare gpi\_failures, fw\_load\_ms and reloads\_spared across two screen wakeups.
 
 ### Evidence {#input-evidence}
 
-- `device`: [905 trackpad touches, 4 clicks, errors 0; the owner confirmed typing.](https://github.com/olivezane/UniXNU-caihong/blob/f74e49e8e29a8fb62b9418cb1e47b5f0e7611a9f/HANDOFF.md)
+- `device`: [905 trackpad touches, 4 clicks, errors 0; the owner confirmed typing.](https://github.com/olivezane/UniXNU-caihong/blob/bcb858d8683539257bf5c21ff0f8ae2b09a4f1ab/HANDOFF.md)
   Command: <code>sysctl hw.opd2404_input_status</code>. Revision: `7da643ae3f1233e759a209c04398b87888d1c918`.
+- `device`: [2026-12-27, started from memory: attach=3 after three attachments, 130 key reports, bad=0; the bluetoothd log has one connection and no disconnection from 13:26:36 to 13:31:37. The attached trackpad was tried next: pad=3325, pad\_bad=0.](https://github.com/olivezane/UniXNU-caihong/blob/bcb858d8683539257bf5c21ff0f8ae2b09a4f1ab/HANDOFF.md)
+  Command: <code>sysctl -n hw.opd2404_input_status</code>. Revision: `b78c9145d56b30338e449cc226cff15cd7ace220`.
+- `device`: [2026-12-27, after 23 s of sleep: bluetoothd received key reports and dispatched them, ble\_rx\_pkts stayed at 295 and typing did nothing. This is the fault, before the change of coverd.](https://github.com/olivezane/UniXNU-caihong/blob/bcb858d8683539257bf5c21ff0f8ae2b09a4f1ab/HANDOFF.md)
+  Command: <code>cat /private/var/run/unixnu-coverd.status</code>. Revision: `b78c9145d56b30338e449cc226cff15cd7ace220`.
+- `device`: [2026-12-27, started from memory: 41 s of sleep, no disconnection, all three key notifications set again 0.69 s after the radio was reported on; the owner confirmed typing. Tried once. Installed afterwards; the start from internal storage connected the keyboard by itself.](https://github.com/olivezane/UniXNU-caihong/blob/bcb858d8683539257bf5c21ff0f8ae2b09a4f1ab/HANDOFF.md)
+  Command: <code>/usr/bin/log show --predicate 'process == "bluetoothd"'</code>. Revision: `586bfc7dfffaae4aad3dc21d0c5827c917f0a122`.
+- `host`: [Silent wire for 60 s: 18 restarts of the keyboard with the old times, none with the stock times.](https://github.com/olivezane/UniXNU-caihong/blob/bcb858d8683539257bf5c21ff0f8ae2b09a4f1ab/tests/pad_pogo_power.cpp)
+  Command: <code>clang++ -std=c++20 -I package tests/pad_pogo_power.cpp</code>. Revision: `b78c9145d56b30338e449cc226cff15cd7ace220`.
 
 ## keystore-state {#keystore-state}
 
@@ -371,6 +399,7 @@ Components: `AppleKeyStoreState`.
 ### Development findings {#keystore-state-findings}
 
 - Without the three key store arguments every program is told that the device is locked: widgets stay empty and the keychain stores nothing. Without acm\_fastsim=1 the start stays at the Apple logo.
+- The official page Security services leaves out aks-sls=3 on macOS, but the macOS configuration of UniXNU-sheng \(board.toml, 4cc1f37b of 2026-12-27\) passes it, as this port does. It stays.
 - The key of the software key store derives from /chosen/unique-chip-id. The Apple identity leaves that value unchanged, so existing keychain items stay readable.
 - The random seed in the image is the same at every start, and prngseedd needs a Secure Enclave. PadRandom.inc feeds the kernel once at startup. The touch-streams trace reported 256 bytes and result=good. Numbers drawn before that still start from the fixed seed and the clock.
 
@@ -388,14 +417,14 @@ Components: `AppleKeyStoreState`.
 
 ### Evidence {#keystore-state-evidence}
 
-- `device`: [The service answers, no keychain errors after the first minute, the owner sees widgets with content.](https://github.com/olivezane/UniXNU-caihong/blob/f74e49e8e29a8fb62b9418cb1e47b5f0e7611a9f/HANDOFF.md)
+- `device`: [The service answers, no keychain errors after the first minute, the owner sees widgets with content.](https://github.com/olivezane/UniXNU-caihong/blob/bcb858d8683539257bf5c21ff0f8ae2b09a4f1ab/HANDOFF.md)
   Command: <code>sysctl hw.opd2404_aks_status</code>. Revision: `edc484dfbf5fee7cb509e3a218898b719c80c2bd`.
 
 ## GPU {#gpu}
 
 `device-verified`
 
-Components: `ArmSmmu4K`, `AdrenoFirmware`, `AdrenoPM4`, `Adreno740`, `AdrenoMetal`.
+Components: `ArmSmmu4K`, `AdrenoFirmware`, `AdrenoPM4`, `Adreno740`, `NativeMetal`.
 
 ### Hardware and dependencies {#gpu-inputs}
 
@@ -405,7 +434,7 @@ Components: `ArmSmmu4K`, `AdrenoFirmware`, `AdrenoPM4`, `Adreno740`, `AdrenoMeta
 ### Configuration {#gpu-configuration}
 
 - --gpu-stock-dvfs is required: without it the GPU firmware refuses the clock table.
-- patches/native-metal: shader-writes-before-render-target, surface-read-after-scheduled, caihong-cache-revision. patches/mesa: opd2404-a7xx-ir3-quirks.
+- patches/native-metal: shader-writes-before-render-target, surface-read-after-scheduled, opengl-depth-once, hdr-movie-formats, caihong-cache-revision. patches/mesa: opd2404-a7xx-ir3-quirks.
 
 ### Procedure {#gpu-procedure}
 
@@ -434,13 +463,13 @@ Components: `ArmSmmu4K`, `AdrenoFirmware`, `AdrenoPM4`, `Adreno740`, `AdrenoMeta
 
 ### Evidence {#gpu-evidence}
 
-- `device`: [3023 checks, 0 wrong.](https://github.com/olivezane/UniXNU-caihong/blob/f74e49e8e29a8fb62b9418cb1e47b5f0e7611a9f/HANDOFF.md)
+- `device`: [3023 checks, 0 wrong.](https://github.com/olivezane/UniXNU-caihong/blob/bcb858d8683539257bf5c21ff0f8ae2b09a4f1ab/HANDOFF.md)
   Command: <code>scripts/tablet_heap_check.sh 150 A=1</code>. Revision: `4d6e4d2cdc2f8de28f39a1e01f0ea4624ab928ab`.
-- `device`: [0 of 1382 pictures incomplete; before the patch 2016 of 2016.](https://github.com/olivezane/UniXNU-caihong/blob/f74e49e8e29a8fb62b9418cb1e47b5f0e7611a9f/HANDOFF.md)
+- `device`: [0 of 1382 pictures incomplete; before the patch 2016 of 2016.](https://github.com/olivezane/UniXNU-caihong/blob/bcb858d8683539257bf5c21ff0f8ae2b09a4f1ab/HANDOFF.md)
   Command: <code>scripts/tablet_surface_check.sh</code>. Revision: `4d6e4d2cdc2f8de28f39a1e01f0ea4624ab928ab`.
-- `device`: [On macOS 26C91: 2985 pictures read after scheduled or completed, 0 incomplete; 150 submissions, 0 errors.](https://github.com/olivezane/UniXNU-caihong/blob/f74e49e8e29a8fb62b9418cb1e47b5f0e7611a9f/HANDOFF.md)
+- `device`: [On macOS 26C91: 2985 pictures read after scheduled or completed, 0 incomplete; 150 submissions, 0 errors.](https://github.com/olivezane/UniXNU-caihong/blob/bcb858d8683539257bf5c21ff0f8ae2b09a4f1ab/HANDOFF.md)
   Command: <code>scripts/tablet_surface_check.sh; scripts/tablet_heap_check.sh 150</code>. Revision: `bb70612f75c80d330ccdaf80345012223b33e00a`.
-- `device`: [Depth of OpenGL: 0 of 60 checks wrong, 57 before. 3051 pictures read after scheduled or completed, 0 incomplete. 12 pictures of a scrolling Firefox page without a missing block.](https://github.com/olivezane/UniXNU-caihong/blob/f74e49e8e29a8fb62b9418cb1e47b5f0e7611a9f/HANDOFF.md)
+- `device`: [Depth of OpenGL: 0 of 60 checks wrong, 57 before. 3051 pictures read after scheduled or completed, 0 incomplete. 12 pictures of a scrolling Firefox page without a missing block.](https://github.com/olivezane/UniXNU-caihong/blob/bcb858d8683539257bf5c21ff0f8ae2b09a4f1ab/HANDOFF.md)
   Command: <code>scripts/tablet_gl_depth_check.sh; scripts/tablet_surface_check.sh</code>. Revision: `7e03f5062d272447657da7c61e75268e28097b5c`.
 
 ## Network {#network}
@@ -456,7 +485,7 @@ Components: `Ath12kWifi`, `QcaBluetooth`.
 ### Configuration {#network-configuration}
 
 - --wifi-pcie 4 --stock-amss.
-- Remote login accepts only the key .cache/ssh/tablet of this checkout.
+- Remote login accepts only the key .cache/ssh/tablet of this checkout and only the account wuming \(package/remote-login, scripts/tablet\_ssh.sh\).
 
 ### Procedure {#network-procedure}
 
@@ -471,6 +500,10 @@ Components: `Ath12kWifi`, `QcaBluetooth`.
 - WPA/WPA2 Enterprise was missing. patches/wifi/module/20-login.patch lets macOS's eapolclient log in over en0 and takes the master key from it for the key handshake. A WPA2 network with PEAP works on the tablet; WPA \(1\) Enterprise was seen with the offline tests only.
 - The radio never saved power: nothing turned the original mac80211 power saving on. It is on now, ends by itself after three lost links in ten minutes, and can be switched with hw.opd2404\_wifi\_ps or opd2404-wifi-ps=0. All three full samples on log-steps reported power\_save=1 and lost=0. Automatic fallback was only simulated.
 - hw.opd2404\_wifi\_status names what the access point offers next to what is in use, and on log-steps the access point offered Wi-Fi 5 at 40 MHz and the link used 40 MHz.
+- The tablet restarted at a wake after 33 minutes of standby on 2026-12-27: the radio had lost its firmware, ath12k\_core\_reconfigure\_on\_crash had freed the peer tables, and a disconnect request of macOS ran while it waited for the firmware. patches/wifi/module/40-restart.patch holds requests and frames back in that time and build\_pad\_ath12k.py answers without the tables. On the tablet, started from memory: in 2178 s of standby the firmware was lost again, it came back in 0.4 s and the tablet did not restart. Tried once.
+- On macOS 26C91 every automatic join in the logs of 2026-12-27 was refused with driver not available: airportd takes an interface that appears after its start as not available until the driver posts event 55, and this driver never did. It is posted now when the radio is switched on and after a firmware restart. On the tablet it joined by itself after the start and after that standby.
+- The keyboard often loses its Bluetooth link about 8 s after a connection \(reason 708\) and connects again with the saved key. In three series the drops were 8.28 s apart whenever the link had started, and the keyboard sent the request that it sends once per start: it restarts itself, see the input area.
+- bluetoothd leaves and starts again at a wake \(scan error 718\), so Bluetooth is away for about 11 s; the keyboard then connected with its saved key. The command filter took the random address as set although the controller had refused it \(0x0C\), so the next scan kept a random address and failed. It now waits for the controller's answer; host test only, the command itself is not in the logs.
 
 ### Completion criteria {#network-completion}
 
@@ -483,15 +516,25 @@ Components: `Ath12kWifi`, `QcaBluetooth`.
 
 ### Next action {#network-next_action}
 
+- Wake the tablet with the keyboard removed and not connected, and check that bluetoothd stays \(no 718\).
+- Find why the radio loses its firmware in a long standby: cnss\_pci\_suspend\_bus of the stock cnss2.ko suspends MHI and the link, this port does nothing.
 - Try Bluetooth headphones.
 - Read the link line of hw.opd2404\_wifi\_status on a 5 GHz network, and compare the speed and the idle power with hw.opd2404\_wifi\_ps 0 and 1.
 
 ### Evidence {#network-evidence}
 
-- `device`: [Wi-Fi connects by itself after the start and after a standby of 415 s.](https://github.com/olivezane/UniXNU-caihong/blob/f74e49e8e29a8fb62b9418cb1e47b5f0e7611a9f/HANDOFF.md)
+- `device`: [2026-12-27, started from internal storage: driver available, then AUTO-JOIN: Joining network 15 s later, nobody touched the menu.](https://github.com/olivezane/UniXNU-caihong/blob/bcb858d8683539257bf5c21ff0f8ae2b09a4f1ab/HANDOFF.md)
+  Command: <code>/usr/bin/log show --predicate 'process == "airportd"'</code>. Revision: `3c328f5526870216c8a665218db23c2592581f6e`.
+- `device`: [The same image started from memory: after 2178 s of standby the firmware was lost once and recovered in 0.4 s, the tablet did not restart, and it joined the network again by itself. Tried once.](https://github.com/olivezane/UniXNU-caihong/blob/bcb858d8683539257bf5c21ff0f8ae2b09a4f1ab/HANDOFF.md)
+  Command: <code>sysctl -n hw.opd2404_wifi_log kern.bootsessionuuid</code>. Revision: `3c328f5526870216c8a665218db23c2592581f6e`.
+- `host`: [A request waits while the firmware starts again and runs after it; without the gate the test fails.](https://github.com/olivezane/UniXNU-caihong/blob/bcb858d8683539257bf5c21ff0f8ae2b09a4f1ab/patches/wifi/module/96-tests-restart.patch)
+  Command: <code>python3 scripts/pad_wifi_module.py</code>. Revision: `3c328f5526870216c8a665218db23c2592581f6e`.
+- `device`: [Wi-Fi connects by itself after the start and after a standby of 415 s.](https://github.com/olivezane/UniXNU-caihong/blob/bcb858d8683539257bf5c21ff0f8ae2b09a4f1ab/HANDOFF.md)
   Command: <code>scripts/tablet_ssh.sh uptime</code>. Revision: `4d6e4d2cdc2f8de28f39a1e01f0ea4624ab928ab`.
-- `device`: [Joined in turn on 2026-12-25: a WPA2 Enterprise network \(PEAP\), an open network after it, a WPA3 network. Each got an address; the owner says both new ones work.](https://github.com/olivezane/UniXNU-caihong/blob/f74e49e8e29a8fb62b9418cb1e47b5f0e7611a9f/HANDOFF.md)
+- `device`: [Joined in turn on 2026-12-25: a WPA2 Enterprise network \(PEAP\), an open network after it, a WPA3 network. Each got an address; the owner says both new ones work.](https://github.com/olivezane/UniXNU-caihong/blob/bcb858d8683539257bf5c21ff0f8ae2b09a4f1ab/HANDOFF.md)
   Command: <code>scripts/tablet/wifi_record.sh 5400</code>. Revision: `0824185dde48bdc42fefc5961fc1335d88a3b842`.
+- `device`: [The account wuming logs in with the key of this checkout; the build before refused it.](https://github.com/olivezane/UniXNU-caihong/blob/bcb858d8683539257bf5c21ff0f8ae2b09a4f1ab/HANDOFF.md)
+  Command: <code>scripts/tablet_ssh.sh id -un</code>. Revision: `9b669f50c25a6748418ade9a4df9b750ab99a925`.
 
 ## cellular {#cellular}
 
@@ -565,9 +608,9 @@ Collect evidence using the next action.
 
 ### Evidence {#audio-evidence}
 
-- `device`: [1 gap in 8 s instead of 326.](https://github.com/olivezane/UniXNU-caihong/blob/f74e49e8e29a8fb62b9418cb1e47b5f0e7611a9f/HANDOFF.md)
+- `device`: [1 gap in 8 s instead of 326.](https://github.com/olivezane/UniXNU-caihong/blob/bcb858d8683539257bf5c21ff0f8ae2b09a4f1ab/HANDOFF.md)
   Command: <code>scripts/tablet_camera_mic.sh out/logs/camera-mic</code>. Revision: `7da643ae3f1233e759a209c04398b87888d1c918`.
-- `host`: [The limiter never exceeds full scale.](https://github.com/olivezane/UniXNU-caihong/blob/f74e49e8e29a8fb62b9418cb1e47b5f0e7611a9f/tests/pad_audio_loudness.c)
+- `host`: [The limiter never exceeds full scale.](https://github.com/olivezane/UniXNU-caihong/blob/bcb858d8683539257bf5c21ff0f8ae2b09a4f1ab/tests/pad_audio_loudness.c)
   Command: <code>clang -O2 -fsanitize=address,undefined -I drivers/PadAudioHal tests/pad_audio_loudness.c -lm</code>. Revision: `4d6e4d2cdc2f8de28f39a1e01f0ea4624ab928ab`.
 
 ## Power {#power}
@@ -589,12 +632,14 @@ Collect evidence using the next action.
 
 ### Development findings {#power-findings}
 
+- The clock was slow at every start until the network time arrived, 2166 s on 2026-12-26: timed threw away its file because the kernel had no kern.monotoniclock\_offset\_usecs, and used the time of the last write to it. The seconds counter of the PMK8550 ran on through every recorded restart since 2026-12-25 07:53 and began again once before. PadClockOffset.h answers the question; in two starts the time was 0.19 and 0.24 s off before the network time arrived.
 - The gauge of this tablet reports 0 charge cycles. In the same answer the remaining charge \(4925.3 mAh\), the full charge \(9492 mAh\) and the health \(100 %\) agree with the other battery values, so the field is read at the right place; the stock interface shows the same count.
 - The interrupt target of the cover is at bit 8 on this chip, and the interrupt of the power key has to be switched on; without this neither wakes the tablet.
 - macOS wakes with a dark screen first and tells the driver to light it only when somebody asks, 10 s later after the power key. The driver now asks itself.
 - Closing the cover over a sleeping tablet woke it: any change of the sensor counted. Now only opening does.
 - macOS does not power off with an empty battery; package/power-guard does it and lets the kernel wake the tablet to look at the level.
 - Battery property 15 was valid but zero in touch-streams. The stock oplus\_chg\_v2.ko reads raw CC at payload offset 28 of the 0x10000 OEM response. The gauge candidate uses this read instead of property 15, with fallback on failure. Host decoder tests passed. After the gauge RAM boot, only sectors 165 to 172 of that boot survived. In sectors 165 and 169, polls 26 and 27 both showed valid=3ffffff, published=1, batt\_cycles=0 and cc\_source=oem. The newer hardware log lacks the source field and belongs to another boot. The independent UI count function 0x1dc is absent from both stock gauge function groups.
+- The driver published no remaining time. PadBatteryTimes \(PadBattery.h\) estimates it from the charge and the averaged current. battery\_psy\_get\_prop of the stock oplus\_chg\_v2.ko has nothing to take over: time to empty is a fixed 3600. powerd of 26C91 reads only TimeRemaining, takes 65535 as no estimate and shows at most 1200 minutes. Host test tests/pad\_battery\_times.cpp. On the tablet pmset -g batt shows a time about 70 s after unplugging \(4:20 at 92 percent and about 2.1 A\), which agrees with charge divided by current; on the USB port of a computer it shows no estimate. The time to full and AtWarnLevel were not seen yet.
 
 ### Completion criteria {#power-completion}
 
@@ -603,7 +648,7 @@ Collect evidence using the next action.
 ### Current limits {#power-limits}
 
 - The last three changes \(revision 5849ab4\) passed host tests; on the tablet only the timer of power-guard was seen to be set.
-- Low battery, a long standby and sleep chosen by hand with a charger connected were not observed.
+- Low battery and sleep chosen by hand with a charger connected were not observed. The longest sleep was 8.85 hours, before the correction of the Wi-Fi restart \(3c328f5\); with it 36 minutes.
 
 ### Next action {#power-next_action}
 
@@ -611,12 +656,18 @@ Collect evidence using the next action.
 
 ### Evidence {#power-evidence}
 
-- `device`: [Asleep 2 min 15 s after the cover was closed, 415 s of standby at about 0.6 W, awake in the second the cover was opened.](https://github.com/olivezane/UniXNU-caihong/blob/f74e49e8e29a8fb62b9418cb1e47b5f0e7611a9f/HANDOFF.md)
+- `host`: [The record counts after a start and not after the counter began again.](https://github.com/olivezane/UniXNU-caihong/blob/bcb858d8683539257bf5c21ff0f8ae2b09a4f1ab/tests/pad_clock_offset.c)
+  Command: <code>cc -fsanitize=address,undefined tests/pad_clock_offset.c</code>. Revision: `c6729dc1e787495fcc0d0f9b1594da443698fba3`.
+- `device`: [2026-12-27, started from internal storage: the record of timed is used, and the first network time moves the clock by 0.24 s \(2166 s before\).](https://github.com/olivezane/UniXNU-caihong/blob/bcb858d8683539257bf5c21ff0f8ae2b09a4f1ab/HANDOFF.md)
+  Command: <code>/usr/bin/log show --last boot --predicate 'process == "timed"'</code>. Revision: `c6729dc1e787495fcc0d0f9b1594da443698fba3`.
+- `device`: [Asleep 2 min 15 s after the cover was closed, 415 s of standby at about 0.6 W, awake in the second the cover was opened.](https://github.com/olivezane/UniXNU-caihong/blob/bcb858d8683539257bf5c21ff0f8ae2b09a4f1ab/HANDOFF.md)
   Command: <code>scripts/tablet/standby_log.sh 3600</code>. Revision: `4d6e4d2cdc2f8de28f39a1e01f0ea4624ab928ab`.
-- `host`: [All cases right with an imitated battery.](https://github.com/olivezane/UniXNU-caihong/blob/f74e49e8e29a8fb62b9418cb1e47b5f0e7611a9f/tests/power_guard.sh)
+- `host`: [All cases right with an imitated battery.](https://github.com/olivezane/UniXNU-caihong/blob/bcb858d8683539257bf5c21ff0f8ae2b09a4f1ab/tests/power_guard.sh)
   Command: <code>bash tests/power_guard.sh</code>. Revision: `5849ab4a67f30f9008e48f82b6421da3487cf42b`.
-- `device`: [macOS 26C91 stays up with the watchdog and power drivers of this build; standby was not repeated on it.](https://github.com/olivezane/UniXNU-caihong/blob/f74e49e8e29a8fb62b9418cb1e47b5f0e7611a9f/HANDOFF.md)
+- `device`: [macOS 26C91 stays up with the watchdog and power drivers of this build; standby was not repeated on it.](https://github.com/olivezane/UniXNU-caihong/blob/bcb858d8683539257bf5c21ff0f8ae2b09a4f1ab/HANDOFF.md)
   Command: <code>uptime</code>. Revision: `bb70612f75c80d330ccdaf80345012223b33e00a`.
+- `device`: [4:20 remaining about 70 s after unplugging, at 92 percent and about 2.1 A.](https://github.com/olivezane/UniXNU-caihong/blob/bcb858d8683539257bf5c21ff0f8ae2b09a4f1ab/HANDOFF.md)
+  Command: <code>pmset -g batt</code>. Revision: `9b669f50c25a6748418ade9a4df9b750ab99a925`.
 
 ## video {#video}
 
@@ -640,10 +691,17 @@ Components: `QcomIris`.
 
 ### Development findings {#video-findings}
 
+- A player that waits for all frames after each synchronous one \(FFmpeg, PiliPlus\) has its device session closed and started again for every frame. After 16 kept frames it cannot go on: 17 of 60 pictures came, and a new session that starts at a frame without a sync sample leaves the frame message without a reply for 10 s, after which VTDecoderXPCService crashes. Reproduced on the tablet with scripts/tablet/step\_decode\_check.m up to the missing reply. opd2404-step-decode.patch keeps the session, answers every message and gives the device only a first frame it can start from; tested on the computer with the real session code and a simulated decoder that shows the same faults without the patch, installed on the tablet on 2026-12-27, see the evidence.
+- CoreVideo gives 414 of 1826 8-bit sizes \(854x480, 848x480, 640x480\) less memory than the decoder writes, so the kernel decodes into a buffer of its own and copies every picture \(the copy was read in the code, not counted\). With IOSurfaceAllocSize in the request all of them fit; measured on the tablet with scripts/tablet/pixel\_fit\_check.m and the CoreVideo of macOS. The kernel that asks for it \(opd2404-surface-size.patch\) was not tried yet.
+- After a session error or without an answer to CLOSE the driver released buffers that the firmware may still write to. opd2404-close-wait.patch waits for the answer as msm\_video.ko does and stops the firmware before the release when none comes. Reproduced on the computer with a simulated firmware \(tests/test\_pad\_video\_close.py\). On the tablet ordinary movies stay right; no session failed there, damaged movies only lost pictures, so the new path itself has not run.
+- A connection to the codecs can outlive the program that opened it, when that program gave it to another one. The kernel then closes it without waiting for the calls inside, and the sessions were freed under them. opd2404-late-calls.patch waits and refuses later calls. Reproduced on the computer with the real file; not seen on the tablet.
 - Two messages of the decoder could overtake each other: 401 of 3 million lost in a host model, 0 with caihong-message-race.patch.
 - Programs in a sandbox \(Firefox\) got no hardware decoding: VTDecoderXPCService leaves out the paravirtualized decoders of the kernel unless one is asked for by name. drivers/PadVideoService asks by name.
 - VideoToolbox takes plug-ins from /Library/Video/Plug-Ins only with Apple's signature; the kernel therefore shows the add-on's directory over /System/Library/Video/Plug-Ins.
 - A movie played again in the same session kept six more pictures each time \(4.8 GB after 36 s of a looping 4K movie\), and one failed surface lookup made all later ones fail. The message that gives unused pictures back \(Dfub\) named its value ,uu+ where VideoToolbox reads ,ui+; opd2404-guest-surfaces.patch corrects it, renews the client that looks pictures up and tries the usual way again. On the tablet a repeated 4K movie then stays at 299 MB \(3 GB before\). After a jump in a 4K movie the pictures it no longer used stayed for up to ten seconds \(4.7 GB\), and AV1 lost 50 pictures when it went on after the drain that followed a stop. The patch now renews the client when eight pictures were not used for a second and leaves AV1 out of that drain: on the tablet no picture is lost, and the memory of one jump in Firefox is back after about five seconds. Jumps in quick succession still reach 5.9 GB.
+- VideoToolbox sends a frame of more than 2 MiB in several messages \(flag 0x10 on all but the last\), and each was refused as a frame without a sample. opd2404-frame-pieces.patch puts them together with VtPieces.h of GuangYiDing/OPPO-Pad-Mini-macOS-Release and refuses a picture larger than the input buffer of the decoder instead of cutting it. Found by reading the code; the failure was not reproduced with an older image. Host test tests/pad\_video\_pieces.cpp. On the tablet a 4K HEVC movie of 30 frames, each above 2 MiB, decodes with bad 0, err=0 and large=0 \(scripts/tablet\_movie\_jump.sh\); the pictures were not compared pixel by pixel.
+- Interlaced H.264 never gave a picture: the driver takes progressive streams only and finds out after the session started. Seen on the tablet with the installed build. opd2404-refuse-interlaced.patch refuses it from the avcC, so that VideoToolbox decodes in software. Host test tests/pad\_video\_interlace.cpp. On the tablet all 50 pictures of a 1080i clip come out with the checksum of the forced software decoder, and progressive H.264 and HEVC stay in hardware \(scripts/tablet/sandbox\_decode\_check.m\).
+- A VP9 or AV1 stream that changes its size inside one session loses every later picture \(30 and 28 of 90 came out on the tablet, firmware error 0x5000003\): the picture buffers were taken down at the notice of the change, with pictures of the old size still inside. opd2404-size-change.patch waits for the last flag, on a buffer or alone as msm\_video.ko takes it, and then asks VideoToolbox for pictures of the new size. Host tests tests/test\_pad\_video\_size\_change.py and tests/pad\_video\_stream\_size.cpp. On the tablet the first version gave 90 of 90 pictures for both, byte for byte those of FFmpeg, but counted 39 refused buffers \(err\_stage=54, EINVAL\): buffers of the old size were measured by the new one while the change was under way. IrisMedia.cpp now keeps the size REQBUFS found: on the tablet the same pictures with err=0.
 
 ### Completion criteria {#video-completion}
 
@@ -652,21 +710,41 @@ Components: `QcomIris`.
 ### Current limits {#video-limits}
 
 - Hardware encoding and local 4K files were not tried on this tablet.
-- The first start of the image with PadVideoService ended in a restart after about 40 s, without a panic text. Later starts of the same image did not, and 192 sessions did not repeat it. The cause is open; the image is installed since 2026-12-25 21:11.
+- The first start of the image with PadVideoService ended in a restart after about 40 s, without a panic text. Later starts of the same image did not, and 192 sessions did not repeat it. It came at the time of the unfed watchdog of the power chip, which is corrected since 83fcbe6 \(area diagnostics\); the state of the watchdog was not recorded that time.
 
 ### Next action {#video-next_action}
 
+- Pause and jump by hand in PiliPlus, and watch the memory while the moving lock screen shows for several minutes.
+- If sys\_err= in hw.opd2404\_iris33\_status is 0xf000001, the driver stopped the video firmware because a session was not closed: find out which movie did it.
 - If the tablet restarts by itself, read the boot record with pad\_reader.py before the next start.
 - Play a 4K HEVC file.
 
 ### Evidence {#video-evidence}
 
-- `device`: [The owner watches web video in Safari; decoder errors 0.](https://github.com/olivezane/UniXNU-caihong/blob/f74e49e8e29a8fb62b9418cb1e47b5f0e7611a9f/HANDOFF.md)
+- `device`: [2026-12-27, one start from memory: 60 of 60 pictures with a wait after each frame \(17 before\), frames before a start picture answered within 2 ms \(10 s before\), sys\_err=0, no new crash report while PiliPlus played. The same after the boot area was written and the tablet started from it. The moving lock screen used 532 to 555 MB while it played, 531 MB before.](https://github.com/olivezane/UniXNU-caihong/blob/bcb858d8683539257bf5c21ff0f8ae2b09a4f1ab/HANDOFF.md)
+  Command: <code>step_decode_check step.mp4 0 wait; step_decode_check step.mp4 5 wait</code>. Revision: `08dae4b237c3ef219552f4d4a567a74c89b2a882`.
+- `device`: [Ten of ten clips from 426x240 to 1920x1080 say direct; the H.264 ones at 240p, 480p and 720p have the checksums of the software decoder.](https://github.com/olivezane/UniXNU-caihong/blob/bcb858d8683539257bf5c21ff0f8ae2b09a4f1ab/HANDOFF.md)
+  Command: <code>pixel_fit_check h264-*.mp4 hevc-*-10.mp4</code>. Revision: `08dae4b237c3ef219552f4d4a567a74c89b2a882`.
+- `host`: [Eight cases with the real session code and a simulated decoder pass, all fail without the patch, seven deliberate mistakes are found.](https://github.com/olivezane/UniXNU-caihong/blob/bcb858d8683539257bf5c21ff0f8ae2b09a4f1ab/tests/test_pad_video_host_step.py)
+  Command: <code>python3 -m unittest test_pad_video_host_step</code>. Revision: `08dae4b237c3ef219552f4d4a567a74c89b2a882`.
+- `device`: [One start from memory: four codecs, the size change, interlaced and 4K clips right, 30 of 30 device sessions closed, bufs=0, sys\_err=0, also after damaged movies.](https://github.com/olivezane/UniXNU-caihong/blob/bcb858d8683539257bf5c21ff0f8ae2b09a4f1ab/HANDOFF.md)
+  Command: <code>scripts/tablet_sandbox_decode.sh</code>. Revision: `ae4f57b6a8bd61cd74d8c021f32e65bfa2fa37f0`.
+- `host`: [The driver of before releases buffers that the firmware still has; the changed one never does. Eight deliberate mistakes are all found.](https://github.com/olivezane/UniXNU-caihong/blob/bcb858d8683539257bf5c21ff0f8ae2b09a4f1ab/tests/test_pad_video_close.py)
+  Command: <code>python3 -m unittest test_pad_video_close</code>. Revision: `ae4f57b6a8bd61cd74d8c021f32e65bfa2fa37f0`.
+- `device`: [2026-12-27: nine of nine movies right, late=0, err=0. In the start from memory on 2026-12-26 five programs were killed while they decoded, and decoding went on.](https://github.com/olivezane/UniXNU-caihong/blob/bcb858d8683539257bf5c21ff0f8ae2b09a4f1ab/HANDOFF.md)
+  Command: <code>sandbox_decode_check</code>. Revision: `c6729dc1e787495fcc0d0f9b1594da443698fba3`.
+- `host`: [Calls end before the sessions go; without the patch AddressSanitizer reports heap-use-after-free.](https://github.com/olivezane/UniXNU-caihong/blob/bcb858d8683539257bf5c21ff0f8ae2b09a4f1ab/tests/test_pad_video_late_calls.py)
+  Command: <code>python3 tests/test_pad_video_late_calls.py</code>. Revision: `c6729dc1e787495fcc0d0f9b1594da443698fba3`.
+- `device`: [2026-12-26: 90 of 90 pictures with three sizes in one session, the bytes of FFmpeg, no driver error.](https://github.com/olivezane/UniXNU-caihong/blob/bcb858d8683539257bf5c21ff0f8ae2b09a4f1ab/HANDOFF.md)
+  Command: <code>sandbox_decode_check vp9-switch.mp4, av1-switch.mp4</code>. Revision: `427b10ad724087873e622e58f35797be21a0ec0a`.
+- `device`: [The owner watches web video in Safari; decoder errors 0.](https://github.com/olivezane/UniXNU-caihong/blob/bcb858d8683539257bf5c21ff0f8ae2b09a4f1ab/HANDOFF.md)
   Command: <code>sysctl hw.opd2404_iris33_status</code>. Revision: `edc484dfbf5fee7cb509e3a218898b719c80c2bd`.
-- `device`: [A sandboxed program decodes H.264, HEVC, VP9 and AV1 in hardware, 120 of 120 pictures each, the same checksums as an ordinary program. Firefox names the hardware decoder for all four and drops no frame.](https://github.com/olivezane/UniXNU-caihong/blob/f74e49e8e29a8fb62b9418cb1e47b5f0e7611a9f/HANDOFF.md)
+- `device`: [A sandboxed program decodes H.264, HEVC, VP9 and AV1 in hardware, 120 of 120 pictures each, the same checksums as an ordinary program. Firefox names the hardware decoder for all four and drops no frame.](https://github.com/olivezane/UniXNU-caihong/blob/bcb858d8683539257bf5c21ff0f8ae2b09a4f1ab/HANDOFF.md)
   Command: <code>scripts/tablet_sandbox_decode.sh</code>. Revision: `0953c3097c1c9e89b4df99c9bd211be6337f0be0`.
-- `device`: [4K AV1 and H.264: 400 of 400 pictures after a jump, 270 of 270 with three stops, 369 and 208 MB afterwards, no firmware error.](https://github.com/olivezane/UniXNU-caihong/blob/f74e49e8e29a8fb62b9418cb1e47b5f0e7611a9f/HANDOFF.md)
+- `device`: [4K AV1 and H.264: 400 of 400 pictures after a jump, 270 of 270 with three stops, 369 and 208 MB afterwards, no firmware error.](https://github.com/olivezane/UniXNU-caihong/blob/bcb858d8683539257bf5c21ff0f8ae2b09a4f1ab/HANDOFF.md)
   Command: <code>scripts/tablet_movie_jump.sh MOVIE</code>. Revision: `6c2f37f6ad29c9c836c11a3b32b9b54175b76991`.
+- `device`: [4K HEVC, 30 frames all above 2 MiB: bad 0 in every pass, err=0, large=0.](https://github.com/olivezane/UniXNU-caihong/blob/bcb858d8683539257bf5c21ff0f8ae2b09a4f1ab/HANDOFF.md)
+  Command: <code>scripts/tablet_movie_jump.sh big-4k-hevc-1s.mp4</code>. Revision: `9b669f50c25a6748418ade9a4df9b750ab99a925`.
 
 ## camera {#camera}
 
@@ -703,9 +781,9 @@ Components: `QcomIris`.
 
 ### Evidence {#camera-evidence}
 
-- `device`: [Pictures of both cameras without the green cast, 16 frames/s at about 6 lux.](https://github.com/olivezane/UniXNU-caihong/blob/f74e49e8e29a8fb62b9418cb1e47b5f0e7611a9f/HANDOFF.md)
+- `device`: [Pictures of both cameras without the green cast, 16 frames/s at about 6 lux.](https://github.com/olivezane/UniXNU-caihong/blob/bcb858d8683539257bf5c21ff0f8ae2b09a4f1ab/HANDOFF.md)
   Command: <code>scripts/tablet_camera_mic.sh out/logs/camera-mic</code>. Revision: `7da643ae3f1233e759a209c04398b87888d1c918`.
-- `device`: [macOS 26C91 lists 2 cameras; no picture was taken on it yet.](https://github.com/olivezane/UniXNU-caihong/blob/f74e49e8e29a8fb62b9418cb1e47b5f0e7611a9f/HANDOFF.md)
+- `device`: [macOS 26C91 lists 2 cameras; no picture was taken on it yet.](https://github.com/olivezane/UniXNU-caihong/blob/bcb858d8683539257bf5c21ff0f8ae2b09a4f1ab/HANDOFF.md)
   Command: <code>system_profiler SPCameraDataType</code>. Revision: `bb70612f75c80d330ccdaf80345012223b33e00a`.
 
 ## usb {#usb}
@@ -742,7 +820,7 @@ Components: `QcomIris`.
 
 ### Evidence {#usb-evidence}
 
-- `device`: [The owner used a USB drive and charged the tablet after it.](https://github.com/olivezane/UniXNU-caihong/blob/f74e49e8e29a8fb62b9418cb1e47b5f0e7611a9f/HANDOFF.md)
+- `device`: [The owner used a USB drive and charged the tablet after it.](https://github.com/olivezane/UniXNU-caihong/blob/bcb858d8683539257bf5c21ff0f8ae2b09a4f1ab/HANDOFF.md)
   Command: <code>sysctl hw.opd2404_usb_otg</code>. Revision: `7da643ae3f1233e759a209c04398b87888d1c918`.
 
 ## Image assembly {#packaging}
@@ -765,6 +843,8 @@ Components: `XnuPrelink`.
 
 ### Development findings {#packaging-findings}
 
+- scripts/package.sh --check --no-deps resolves the configuration and 167 patches from a clean clone with the pinned UniXNU and no submodules or vendor files, and stops when a patch file is missing. It does not test that the patches apply. Run on the computer on 2026-12-27.
+- scripts/package.sh is the template of the pinned UniXNU 429d337c. The template of December 2026 passes --gpu-backend, which that revision does not know.
 - ram-boot.img and userdata-boot.img come from the same boot volume, so an image tried from memory is the one that is flashed later.
 - The trust lists must come from the macOS build that is installed; the boot volume starts only the system it was signed for.
 - package/KernelSupport.c publishes the last 512 messages of the Wi-Fi driver as hw.opd2404\_wifi\_log. hw.opd2404\_wifi\_status holds about 20 lines, fewer than one join writes. Read on the tablet on 2026-12-25.
@@ -772,6 +852,7 @@ Components: `XnuPrelink`.
 - Fastboot.app restarts the tablet into fastboot: it sets hw.opd2404\_restart\_to\_fastboot and asks macOS for an ordinary restart; the kernel writes the mark of Linux's reboot bootloader \(pmk8550 SDAM 0x7100 + 0x48\) in the last step \(PadFastboot.inc\).
 - The Apple identity is made once for each tablet and reused by every build; the ECID and the Wi-Fi address stay the same.
 - After the change of identity the old Anisette state \(/private/var/db/fpsd/adi/adi.pb\) no longer matched and had to be renamed so that macOS made a new one; the old file is kept as adi.pb.old.
+- This tablet starts macOS only with fastboot boot boot.img: the boot partitions hold the stock images, so fastboot reboot ends in the stock recovery.
 
 ### Completion criteria {#packaging-completion}
 
@@ -779,7 +860,7 @@ Components: `XnuPrelink`.
 
 ### Current limits {#packaging-limits}
 
-- scripts/package.sh of the template was not used for this board.
+- scripts/package.sh was used on this board only with --check --no-deps. Its build, pack and verify steps were not tried; the images come from scripts/build\_first\_boot.sh.
 
 ### Next action {#packaging-next_action}
 
@@ -787,12 +868,16 @@ Components: `XnuPrelink`.
 
 ### Evidence {#packaging-evidence}
 
-- `device`: [Update installed, data kept.](https://github.com/olivezane/UniXNU-caihong/blob/f74e49e8e29a8fb62b9418cb1e47b5f0e7611a9f/HANDOFF.md)
+- `device`: [Update installed, data kept.](https://github.com/olivezane/UniXNU-caihong/blob/bcb858d8683539257bf5c21ff0f8ae2b09a4f1ab/HANDOFF.md)
   Command: <code>fastboot flash userdata out/first-boot/userdata-boot.img</code>. Revision: `4d6e4d2cdc2f8de28f39a1e01f0ea4624ab928ab`.
-- `device`: [macOS 26C91 installed over 26C62, data kept.](https://github.com/olivezane/UniXNU-caihong/blob/f74e49e8e29a8fb62b9418cb1e47b5f0e7611a9f/HANDOFF.md)
+- `device`: [macOS 26C91 installed over 26C62, data kept.](https://github.com/olivezane/UniXNU-caihong/blob/bcb858d8683539257bf5c21ff0f8ae2b09a4f1ab/HANDOFF.md)
   Command: <code>fastboot flash userdata userdata-system.img</code>. Revision: `bb70612f75c80d330ccdaf80345012223b33e00a`.
-- `device`: [No refused starts of mobileactivationd and cryptexd after the first one, 12 per minute before.](https://github.com/olivezane/UniXNU-caihong/blob/f74e49e8e29a8fb62b9418cb1e47b5f0e7611a9f/HANDOFF.md)
+- `device`: [No refused starts of mobileactivationd and cryptexd after the first one, 12 per minute before.](https://github.com/olivezane/UniXNU-caihong/blob/bcb858d8683539257bf5c21ff0f8ae2b09a4f1ab/HANDOFF.md)
   Command: <code>fastboot boot ram-boot.img; log show --predicate 'eventMessage CONTAINS "status=78"'</code>. Revision: `c6e45d567a9517e0a8b04e375da297de9fc42d50`.
+- `device`: [Boot area replaced, data kept, desktop reached from internal storage.](https://github.com/olivezane/UniXNU-caihong/blob/bcb858d8683539257bf5c21ff0f8ae2b09a4f1ab/HANDOFF.md)
+  Command: <code>fastboot flash userdata userdata-boot.img; fastboot boot boot.img</code>. Revision: `9b669f50c25a6748418ade9a4df9b750ab99a925`.
+- `host`: [2026-12-27: configuration and 167 patches resolved in a clean clone; exit 1 with one patch file removed.](https://github.com/olivezane/UniXNU-caihong/blob/bcb858d8683539257bf5c21ff0f8ae2b09a4f1ab/configs/companion-pins.toml)
+  Command: <code>scripts/package.sh --check --no-deps</code>. Revision: `37ee21e5119d9d49dd6101bbebb94d82b7736c65`.
 
 ## Diagnostics {#diagnostics}
 
@@ -814,6 +899,7 @@ Components: `XnuPrelink`.
 
 ### Development findings {#diagnostics-findings}
 
+- Four starts of 2026-12-25 and 2026-12-26 ended about 40.8 s after the start of the record, without a panic: the power chip's 40 s watchdog ran but was never refreshed after a failed check of its set-up. Compared from memory on 2026-12-26 with that failure forced: the old behaviour \(opd2404-wdt-fault=2\) ended at 40755 ms and the power chip logged PMIC\_WATCHDOG\_S2; with the fix \(opd2404-wdt-fault=1\) the start was good. The fix is installed since 2026-12-26 23:24 and started once from internal storage; repeated starts were not done.
 - The boot reader must use boot header version 3 on this tablet. The last durable sample of touch-streams was at 40367 ms. The stock pmic-pon-log driver reported PS\_HOLD and HARD\_RESET, with no panic text in sector 255. scripts/pad\_hardware\_log.py found no hardware log directory in the saved Data checkpoint over read-only USB. log-steps delays driver reads to 75 s after service launch and syncs a marker before each first-round read. One RAM boot reached the desktop and passed two screen wakes. The trace ran to 160004 ms. Read-only USB recovered the initial, minute 1, 3 and 5 samples. The first round finished at 15:25:55. A launchd shutdown stall report was saved at 15:34:55, then fastboot appeared at 15:35:00 before the minute 10 sample was due. The owner entered fastboot intentionally and reported no hang. No panic record. This does not identify the cause of the earlier restart.
 - On 2026-12-24 at 07:53:29 tablet time the kernel restarted suddenly, together with the command ioreg -l -w0. The same command had run many times before, so the cause is open.
 - The Wi-Fi module and wpa\_supplicant can be tested without the tablet: scripts/pad\_wifi\_module.py builds the patched copy for this computer and runs 16 supplicant cases and one simulated radio in 5 s. The messages of a join on the tablet are in hw.opd2404\_wifi\_log.
@@ -834,12 +920,15 @@ Components: `XnuPrelink`.
 ### Next action {#diagnostics-next_action}
 
 - On a restart save the trace and compare its last current sector against the first-round markers in the hardware log before another normal boot.
+- Repeated starts of test-loop.img with scripts/pad\_start\_loop.sh, when the owner agrees.
 
 ### Evidence {#diagnostics-evidence}
 
-- `device`: [Boot records read over USB in about 8 s.](https://github.com/olivezane/UniXNU-caihong/blob/f74e49e8e29a8fb62b9418cb1e47b5f0e7611a9f/HANDOFF.md)
+- `device`: [2026-12-26: the forced old behaviour ended at 40755 ms with PMIC\_WATCHDOG\_S2 in the power chip log; test-fixed-fault.img was good.](https://github.com/olivezane/UniXNU-caihong/blob/bcb858d8683539257bf5c21ff0f8ae2b09a4f1ab/HANDOFF.md)
+  Command: <code>scripts/pad_start_loop.sh test-old-fault.img 1 DIRECTORY</code>. Revision: `83fcbe68e2c5f89ba57b43f78c0523cf76e3bdbc`.
+- `device`: [Boot records read over USB in about 8 s.](https://github.com/olivezane/UniXNU-caihong/blob/bcb858d8683539257bf5c21ff0f8ae2b09a4f1ab/HANDOFF.md)
   Command: <code>python3 scripts/pad_reader.py trace out/logs/trace</code>. Revision: `082e65d975a6387cb7d2bff60e9dbf963b30a6da`.
-- `device`: [The log of the power chip, the same bytes as the stock Linux kernel reads; after a panic of a test image its text at the next start.](https://github.com/olivezane/UniXNU-caihong/blob/f74e49e8e29a8fb62b9418cb1e47b5f0e7611a9f/HANDOFF.md)
+- `device`: [The log of the power chip, the same bytes as the stock Linux kernel reads; after a panic of a test image its text at the next start.](https://github.com/olivezane/UniXNU-caihong/blob/bcb858d8683539257bf5c21ff0f8ae2b09a4f1ab/HANDOFF.md)
   Command: <code>sysctl -n hw.opd2404_last_reset</code>. Revision: `98607fcea7140f504ef873ec8b3dbe73e3df3f34`.
 
 </div>
