@@ -6,7 +6,7 @@
 
 Format 2 UniXNU port for OnePlus Open \(CPH2551 / xueying, SM8550\) targeting macOS 27.3 \(26C5035r, Mac17,11\) on unfolded inner display \(2440x2268\) with a dedicated 150 GiB unixnu GPT partition.
 
-Source record: [porting.toml](https://github.com/semmmlee/UniXNU-xueying/blob/700eae7d52b1ae3b6db7218d6a33ea6646b87b4e/porting.toml), `700eae7d52b1ae3b6db7218d6a33ea6646b87b4e`.
+Source record: [porting.toml](https://github.com/semmmlee/UniXNU-xueying/blob/d81395611273a34e8266eedf3c51eb7635b76e4a/porting.toml), `d81395611273a34e8266eedf3c51eb7635b76e4a`.
 
 This page is generated from the device record.
 
@@ -78,8 +78,8 @@ Components: `AppleKeyStoreState`, `SoftwareAES`.
 
 ### Evidence {#configuration-evidence}
 
-- `source`: [Added touch-flip=6 \(90 deg CCW\) override to kernel\_args for 30s payload/bootimg repack.](https://github.com/semmmlee/UniXNU-xueying/blob/700eae7d52b1ae3b6db7218d6a33ea6646b87b4e/board.toml)
-- `source`: [Wave-3.1 \(d2b3ec1\) verified smooth DPU direct scanout and normal GT9966 touch logic on hardware.](https://github.com/semmmlee/UniXNU-xueying/blob/700eae7d52b1ae3b6db7218d6a33ea6646b87b4e/configs/xueying_macos_defconfig)
+- `source`: [Added touch-flip=6 \(90 deg CCW\) override to kernel\_args for 30s payload/bootimg repack.](https://github.com/semmmlee/UniXNU-xueying/blob/d81395611273a34e8266eedf3c51eb7635b76e4a/board.toml)
+- `source`: [Wave-3.1 \(d2b3ec1\) verified smooth DPU direct scanout and normal GT9966 touch logic on hardware.](https://github.com/semmmlee/UniXNU-xueying/blob/d81395611273a34e8266eedf3c51eb7635b76e4a/configs/xueying_macos_defconfig)
 
 ## Firmware and boot {#firmware}
 
@@ -121,9 +121,9 @@ Components: `DarwinBoot`.
 
 ### Evidence {#firmware-evidence}
 
-- `source`: [FD base/size updated to 0xA7100000/0x300000 matching dumped OEM uefiplat.cfg window.](https://github.com/semmmlee/UniXNU-xueying/blob/700eae7d52b1ae3b6db7218d6a33ea6646b87b4e/uefi-overlay/Resources/Configs/xueying.toml)
-- `source`: [Pinned upstream WCN7850 Wi-Fi firmware manifest \(no binaries\).](https://github.com/semmmlee/UniXNU-xueying/blob/700eae7d52b1ae3b6db7218d6a33ea6646b87b4e/firmware/wcn7850/manifest.json)
-- `source`: [Pinned upstream QCA Bluetooth firmware manifest \(no binaries\).](https://github.com/semmmlee/UniXNU-xueying/blob/700eae7d52b1ae3b6db7218d6a33ea6646b87b4e/firmware/bluetooth/manifest.json)
+- `source`: [FD base/size updated to 0xA7100000/0x300000 matching dumped OEM uefiplat.cfg window.](https://github.com/semmmlee/UniXNU-xueying/blob/d81395611273a34e8266eedf3c51eb7635b76e4a/uefi-overlay/Resources/Configs/xueying.toml)
+- `source`: [Pinned upstream WCN7850 Wi-Fi firmware manifest \(no binaries\).](https://github.com/semmmlee/UniXNU-xueying/blob/d81395611273a34e8266eedf3c51eb7635b76e4a/firmware/wcn7850/manifest.json)
+- `source`: [Pinned upstream QCA Bluetooth firmware manifest \(no binaries\).](https://github.com/semmmlee/UniXNU-xueying/blob/d81395611273a34e8266eedf3c51eb7635b76e4a/firmware/bluetooth/manifest.json)
 
 ## CPU and interrupts {#cpu}
 
@@ -171,9 +171,9 @@ Components: `ArmDTPlatform`, `ArmCpu`.
 
 ### Evidence {#cpu-evidence}
 
-- `source`: [SM8550 EPSS governor, thermal monitoring, and BoardClock added to Wave-2 build; Wave 4.7 wires the pure HID boost renewal helper at the former boostEnd renewal site.](https://github.com/semmmlee/UniXNU-xueying/blob/700eae7d52b1ae3b6db7218d6a33ea6646b87b4e/package/CpuFreqProbe.cpp)
-- `source`: [Wave 4.7 adds sheng\_cpufreq\_hid\_boost\_report with 300 ms default renewal, 32 ms quiet-gap scope, explicit cpufreq-boost-ms override, and low-power/panel-off guards.](https://github.com/semmmlee/UniXNU-xueying/blob/700eae7d52b1ae3b6db7218d6a33ea6646b87b4e/package/CpuFreqSnapshot.h)
-- `source`: [Deterministic host coverage for first full boost, sustained typing renewals, idle fallback, uninterrupted drag/scroll tail, explicit override, disabled renewal, low power, panel-off and thermal caps.](https://github.com/semmmlee/UniXNU-xueying/blob/700eae7d52b1ae3b6db7218d6a33ea6646b87b4e/package/tests/cpufreq_host.cpp)
+- `source`: [SM8550 EPSS governor, thermal monitoring, and BoardClock added to Wave-2 build; Wave 4.7 wires the pure HID boost renewal helper at the former boostEnd renewal site.](https://github.com/semmmlee/UniXNU-xueying/blob/d81395611273a34e8266eedf3c51eb7635b76e4a/package/CpuFreqProbe.cpp)
+- `source`: [Wave 4.7 adds sheng\_cpufreq\_hid\_boost\_report with 300 ms default renewal, 32 ms quiet-gap scope, explicit cpufreq-boost-ms override, and low-power/panel-off guards.](https://github.com/semmmlee/UniXNU-xueying/blob/d81395611273a34e8266eedf3c51eb7635b76e4a/package/CpuFreqSnapshot.h)
+- `source`: [Deterministic host coverage for first full boost, sustained typing renewals, idle fallback, uninterrupted drag/scroll tail, explicit override, disabled renewal, low power, panel-off and thermal caps.](https://github.com/semmmlee/UniXNU-xueying/blob/d81395611273a34e8266eedf3c51eb7635b76e4a/package/tests/cpufreq_host.cpp)
 
 ## Memory and DMA {#memory}
 
@@ -215,9 +215,9 @@ Components: `ArmSmmu4K`.
 
 ### Evidence {#memory-evidence}
 
-- `source`: [Silicon-verified CPH2551 memory map and carveouts reconciled against live DTB and uefiplat.cfg.](https://github.com/semmmlee/UniXNU-xueying/blob/700eae7d52b1ae3b6db7218d6a33ea6646b87b4e/docs/HARDWARE.md)
-- `source`: [RAII lock wrapper for shared SM8550 apps\_smmu context bank access.](https://github.com/semmmlee/UniXNU-xueying/blob/700eae7d52b1ae3b6db7218d6a33ea6646b87b4e/package/AppsSmmuLock.h)
-- `source`: [SM8550 SMMU bypass and helper headers staged for Wave-2 Wi-Fi/BT/GPU.](https://github.com/semmmlee/UniXNU-xueying/blob/700eae7d52b1ae3b6db7218d6a33ea6646b87b4e/package/SmmuBypass.h)
+- `source`: [Silicon-verified CPH2551 memory map and carveouts reconciled against live DTB and uefiplat.cfg.](https://github.com/semmmlee/UniXNU-xueying/blob/d81395611273a34e8266eedf3c51eb7635b76e4a/docs/HARDWARE.md)
+- `source`: [RAII lock wrapper for shared SM8550 apps\_smmu context bank access.](https://github.com/semmmlee/UniXNU-xueying/blob/d81395611273a34e8266eedf3c51eb7635b76e4a/package/AppsSmmuLock.h)
+- `source`: [SM8550 SMMU bypass and helper headers staged for Wave-2 Wi-Fi/BT/GPU.](https://github.com/semmmlee/UniXNU-xueying/blob/d81395611273a34e8266eedf3c51eb7635b76e4a/package/SmmuBypass.h)
 
 ## Storage and root {#storage}
 
@@ -260,7 +260,7 @@ Components: `ShengUfs`, `VirtioMmioBlock`, `VerifiedRoot`, `RamBlock`.
 
 ### Evidence {#storage-evidence}
 
-- `source`: [Verified sda15 unixnu LBAs \(84491008..123812607, 4096 B/sector\) recorded.](https://github.com/semmmlee/UniXNU-xueying/blob/700eae7d52b1ae3b6db7218d6a33ea6646b87b4e/board.toml)
+- `source`: [Verified sda15 unixnu LBAs \(84491008..123812607, 4096 B/sector\) recorded.](https://github.com/semmmlee/UniXNU-xueying/blob/d81395611273a34e8266eedf3c51eb7635b76e4a/board.toml)
 
 ## Display {#display}
 
@@ -306,10 +306,10 @@ Components: `GopFramebuffer`.
 
 ### Evidence {#display-evidence}
 
-- `source`: [Wave-3.1 enables dpu-scanout=2, sheng-dpu-scanout=2, fb-half=2, ca-triple-buffer=1, and log-display=1.](https://github.com/semmmlee/UniXNU-xueying/blob/700eae7d52b1ae3b6db7218d6a33ea6646b87b4e/board.toml)
-- `source`: [Wave-3 probes native\_touch\_probe\(\), sheng\_buttons\_probe\(\), and native\_hid\_input\_probe\(\) verified on hardware.](https://github.com/semmmlee/UniXNU-xueying/blob/700eae7d52b1ae3b6db7218d6a33ea6646b87b4e/package/LegacyDisplayProbe.cpp)
-- `source`: [Wave 4.10 adds DSI0 DCS 0x51 OLED backlight/blanking with power-button wake and touch suppression.](https://github.com/semmmlee/UniXNU-xueying/blob/700eae7d52b1ae3b6db7218d6a33ea6646b87b4e/package/OpenPanel.cpp)
-- `source`: [Wave 6 adds lean GIC SPI 83 VBlank provider with INTF\_1\_TEAR/VSYNC auto-detect and 50 ms fail-safe self-test.](https://github.com/semmmlee/UniXNU-xueying/blob/700eae7d52b1ae3b6db7218d6a33ea6646b87b4e/package/OpenDpuVblank.cpp)
+- `source`: [Wave-3.1 enables dpu-scanout=2, sheng-dpu-scanout=2, fb-half=2, ca-triple-buffer=1, and log-display=1.](https://github.com/semmmlee/UniXNU-xueying/blob/d81395611273a34e8266eedf3c51eb7635b76e4a/board.toml)
+- `source`: [Wave-3 probes native\_touch\_probe\(\), sheng\_buttons\_probe\(\), and native\_hid\_input\_probe\(\) verified on hardware.](https://github.com/semmmlee/UniXNU-xueying/blob/d81395611273a34e8266eedf3c51eb7635b76e4a/package/LegacyDisplayProbe.cpp)
+- `source`: [Wave 4.10 adds DSI0 DCS 0x51 OLED backlight/blanking with power-button wake and touch suppression.](https://github.com/semmmlee/UniXNU-xueying/blob/d81395611273a34e8266eedf3c51eb7635b76e4a/package/OpenPanel.cpp)
+- `source`: [Wave 6 adds lean GIC SPI 83 VBlank provider with INTF\_1\_TEAR/VSYNC auto-detect and 50 ms fail-safe self-test.](https://github.com/semmmlee/UniXNU-xueying/blob/d81395611273a34e8266eedf3c51eb7635b76e4a/package/OpenDpuVblank.cpp)
 
 ## Input {#input}
 
@@ -354,9 +354,9 @@ Components: `QcomGeniSpi`, `ShengHidInput`, `ShengNovatekTouch`.
 
 ### Evidence {#input-evidence}
 
-- `source`: [Clean BSD-2-Clause-Patent Goodix Berlin SPI protocol core verified on hardware \(625 frames decoded in Wave-3\).](https://github.com/semmmlee/UniXNU-xueying/blob/700eae7d52b1ae3b6db7218d6a33ea6646b87b4e/package/GoodixGt9966.c)
-- `source`: [Wave-3.1 fixes falling-edge GPIO 25 pulse handling and sets default gFlip = 5 \(90 deg CW\).](https://github.com/semmmlee/UniXNU-xueying/blob/700eae7d52b1ae3b6db7218d6a33ea6646b87b4e/package/TouchProbe.cpp)
-- `source`: [PMK8550/PM8550 buttons verified on hardware \(volume HUD appeared in Wave-3\).](https://github.com/semmmlee/UniXNU-xueying/blob/700eae7d52b1ae3b6db7218d6a33ea6646b87b4e/package/ButtonProbe.cpp)
+- `source`: [Clean BSD-2-Clause-Patent Goodix Berlin SPI protocol core verified on hardware \(625 frames decoded in Wave-3\).](https://github.com/semmmlee/UniXNU-xueying/blob/d81395611273a34e8266eedf3c51eb7635b76e4a/package/GoodixGt9966.c)
+- `source`: [Wave-3.1 fixes falling-edge GPIO 25 pulse handling and sets default gFlip = 5 \(90 deg CW\).](https://github.com/semmmlee/UniXNU-xueying/blob/d81395611273a34e8266eedf3c51eb7635b76e4a/package/TouchProbe.cpp)
+- `source`: [PMK8550/PM8550 buttons verified on hardware \(volume HUD appeared in Wave-3\).](https://github.com/semmmlee/UniXNU-xueying/blob/d81395611273a34e8266eedf3c51eb7635b76e4a/package/ButtonProbe.cpp)
 
 ## GPU {#gpu}
 
@@ -400,8 +400,8 @@ Components: `Adreno740`, `NativeMetal`, `Sm8550Platform`, `AdrenoPM4`, `AdrenoFi
 
 ### Evidence {#gpu-evidence}
 
-- `source`: [GMU/SQE/ZAP firmware embedding wired using scripts/data/xueying-gpu-inputs.json \(no binary in Git\).](https://github.com/semmmlee/UniXNU-xueying/blob/700eae7d52b1ae3b6db7218d6a33ea6646b87b4e/scripts/build-adreno740-kits.py)
-- `source`: [Adreno 740 GMU/SQE/ZAP/NativeMetal power &amp; bring-up probe added.](https://github.com/semmmlee/UniXNU-xueying/blob/700eae7d52b1ae3b6db7218d6a33ea6646b87b4e/package/GpuPowerProbe.cpp)
+- `source`: [GMU/SQE/ZAP firmware embedding wired using scripts/data/xueying-gpu-inputs.json \(no binary in Git\).](https://github.com/semmmlee/UniXNU-xueying/blob/d81395611273a34e8266eedf3c51eb7635b76e4a/scripts/build-adreno740-kits.py)
+- `source`: [Adreno 740 GMU/SQE/ZAP/NativeMetal power &amp; bring-up probe added.](https://github.com/semmmlee/UniXNU-xueying/blob/d81395611273a34e8266eedf3c51eb7635b76e4a/package/GpuPowerProbe.cpp)
 
 ## Network {#network}
 
@@ -443,8 +443,8 @@ Components: `Ath12kWifi`, `QcaBluetooth`.
 
 ### Evidence {#network-evidence}
 
-- `source`: [Added sheng-wifi=5 alongside wifi=5 after verifying PCIe0 iommu-map stream ID 0x1401 in xueying\_live.dtb.](https://github.com/semmmlee/UniXNU-xueying/blob/700eae7d52b1ae3b6db7218d6a33ea6646b87b4e/board.toml)
-- `source`: [QcaBluetooth hardware-verified on CPH2551 with 5766 BLE scan reports.](https://github.com/semmmlee/UniXNU-xueying/blob/700eae7d52b1ae3b6db7218d6a33ea6646b87b4e/package/BluetoothProbe.cpp)
+- `source`: [Added sheng-wifi=5 alongside wifi=5 after verifying PCIe0 iommu-map stream ID 0x1401 in xueying\_live.dtb.](https://github.com/semmmlee/UniXNU-xueying/blob/d81395611273a34e8266eedf3c51eb7635b76e4a/board.toml)
+- `source`: [QcaBluetooth hardware-verified on CPH2551 with 5766 BLE scan reports.](https://github.com/semmmlee/UniXNU-xueying/blob/d81395611273a34e8266eedf3c51eb7635b76e4a/package/BluetoothProbe.cpp)
 
 ## usb {#usb}
 
@@ -490,8 +490,8 @@ Components: `QcomDwc3`.
 
 ### Evidence {#usb-evidence}
 
-- `source`: [PM8550B repeater tuning updated to match xueying\_live.dtb.](https://github.com/semmmlee/UniXNU-xueying/blob/700eae7d52b1ae3b6db7218d6a33ea6646b87b4e/drivers/QcomDwc3/QcomEusb2Phy.h)
-- `source`: [Removed Xiaomi PS5169 retimer \(NXP NFC conflict on i2c@a80000\) and forced safe USB 2.0 HS path.](https://github.com/semmmlee/UniXNU-xueying/blob/700eae7d52b1ae3b6db7218d6a33ea6646b87b4e/drivers/QcomDwc3/QcomDwc3.cpp)
+- `source`: [PM8550B repeater tuning updated to match xueying\_live.dtb.](https://github.com/semmmlee/UniXNU-xueying/blob/d81395611273a34e8266eedf3c51eb7635b76e4a/drivers/QcomDwc3/QcomEusb2Phy.h)
+- `source`: [Removed Xiaomi PS5169 retimer \(NXP NFC conflict on i2c@a80000\) and forced safe USB 2.0 HS path.](https://github.com/semmmlee/UniXNU-xueying/blob/d81395611273a34e8266eedf3c51eb7635b76e4a/drivers/QcomDwc3/QcomDwc3.cpp)
 
 ## Audio {#audio}
 
@@ -530,7 +530,7 @@ Components: `QcomDwc3`.
 
 ### Evidence {#audio-evidence}
 
-- `source`: [Implements AudioReach Secondary TDM + 3x TFA9873 B0 + ShengAudio service integration.](https://github.com/semmmlee/UniXNU-xueying/blob/700eae7d52b1ae3b6db7218d6a33ea6646b87b4e/package/XueyingAudioProbe.cpp)
+- `source`: [Implements AudioReach Secondary TDM + 3x TFA9873 B0 + ShengAudio service integration.](https://github.com/semmmlee/UniXNU-xueying/blob/d81395611273a34e8266eedf3c51eb7635b76e4a/package/XueyingAudioProbe.cpp)
 
 ## Power {#power}
 
@@ -572,7 +572,7 @@ Components: `QcomDwc3`.
 
 ### Evidence {#power-evidence}
 
-- `source`: [Provides sheng\_power\_mode and IOPMrootDomain PM settings controller for Wave-2 kernel link.](https://github.com/semmmlee/UniXNU-xueying/blob/700eae7d52b1ae3b6db7218d6a33ea6646b87b4e/package/ShengPowerPolicy.cpp)
+- `source`: [Provides sheng\_power\_mode and IOPMrootDomain PM settings controller for Wave-2 kernel link.](https://github.com/semmmlee/UniXNU-xueying/blob/d81395611273a34e8266eedf3c51eb7635b76e4a/package/ShengPowerPolicy.cpp)
 
 ## video {#video}
 
@@ -610,7 +610,7 @@ Components: `QcomIris`.
 
 ### Evidence {#video-evidence}
 
-- `source`: [Wave 6 enables SM8550 Iris VPU30 with fallback firmware path /Users/Shared/unixnu-fw/vpu30\_4v.mbn and C++23 volatile fixes.](https://github.com/semmmlee/UniXNU-xueying/blob/700eae7d52b1ae3b6db7218d6a33ea6646b87b4e/package/VideoProbe.cpp)
+- `source`: [Wave 6 enables SM8550 Iris VPU30 with fallback firmware path /Users/Shared/unixnu-fw/vpu30\_4v.mbn and C++23 volatile fixes.](https://github.com/semmmlee/UniXNU-xueying/blob/d81395611273a34e8266eedf3c51eb7635b76e4a/package/VideoProbe.cpp)
 
 ## foldable {#foldable}
 
@@ -647,7 +647,7 @@ Components: `QcomIris`.
 
 ### Evidence {#foldable-evidence}
 
-- `source`: [Wave 5.1 \(c64e817\) hardware-verified outer cover display turned off cleanly via cover FB clear + DSI1 DCS 0x51/0x28/0x10.](https://github.com/semmmlee/UniXNU-xueying/blob/700eae7d52b1ae3b6db7218d6a33ea6646b87b4e/package/OpenPanel.cpp)
+- `source`: [Wave 5.1 \(c64e817\) hardware-verified outer cover display turned off cleanly via cover FB clear + DSI1 DCS 0x51/0x28/0x10.](https://github.com/semmmlee/UniXNU-xueying/blob/d81395611273a34e8266eedf3c51eb7635b76e4a/package/OpenPanel.cpp)
 
 ## Image assembly {#packaging}
 
@@ -690,8 +690,8 @@ Components: `XnuPrelink`.
 
 ### Evidence {#packaging-evidence}
 
-- `source`: [Wave-3 builder adds HID/GT9966/buttons build and PAC vtable audit against hid-device-26C5035r.json.](https://github.com/semmmlee/UniXNU-xueying/blob/700eae7d52b1ae3b6db7218d6a33ea6646b87b4e/scripts/build-gop-legacy-display-27.py)
-- `source`: [Expanded preflight checks for Wave-3 input files, scripts, archive ordering, and &lt;= 1000B cmdline.](https://github.com/semmmlee/UniXNU-xueying/blob/700eae7d52b1ae3b6db7218d6a33ea6646b87b4e/scripts/check-package.py)
+- `source`: [Wave-3 builder adds HID/GT9966/buttons build and PAC vtable audit against hid-device-26C5035r.json.](https://github.com/semmmlee/UniXNU-xueying/blob/d81395611273a34e8266eedf3c51eb7635b76e4a/scripts/build-gop-legacy-display-27.py)
+- `source`: [Expanded preflight checks for Wave-3 input files, scripts, archive ordering, and &lt;= 1000B cmdline.](https://github.com/semmmlee/UniXNU-xueying/blob/d81395611273a34e8266eedf3c51eb7635b76e4a/scripts/check-package.py)
 
 ## Diagnostics {#diagnostics}
 
@@ -734,7 +734,7 @@ Components: `XnuPrelink`.
 
 ### Evidence {#diagnostics-evidence}
 
-- `source`: [OnePlus Open hardware dossier and SM8550 diff table written.](https://github.com/semmmlee/UniXNU-xueying/blob/700eae7d52b1ae3b6db7218d6a33ea6646b87b4e/docs/HARDWARE.md)
-- `source`: [Wave 4.7 host test entry point compiles and runs cpufreq\_host.cpp with the existing Wave-4 cases.](https://github.com/semmmlee/UniXNU-xueying/blob/700eae7d52b1ae3b6db7218d6a33ea6646b87b4e/scripts/test-wave4.sh)
+- `source`: [OnePlus Open hardware dossier and SM8550 diff table written.](https://github.com/semmmlee/UniXNU-xueying/blob/d81395611273a34e8266eedf3c51eb7635b76e4a/docs/HARDWARE.md)
+- `source`: [Wave 4.7 host test entry point compiles and runs cpufreq\_host.cpp with the existing Wave-4 cases.](https://github.com/semmmlee/UniXNU-xueying/blob/d81395611273a34e8266eedf3c51eb7635b76e4a/scripts/test-wave4.sh)
 
 </div>
