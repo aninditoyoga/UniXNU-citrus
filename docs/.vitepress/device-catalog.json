@@ -425,6 +425,11 @@
     "title_zh": "iceland"
   },
   {
+    "name": "models/infiniti",
+    "title": "infiniti",
+    "title_zh": "infiniti"
+  },
+  {
     "name": "models/instantnoodle",
     "title": "instantnoodle",
     "title_zh": "instantnoodle"
