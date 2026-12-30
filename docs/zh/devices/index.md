@@ -121,6 +121,7 @@
 | [Microsoft Lumia 950](/zh/devices/models/lumia950) | lumia950 | MSM8992 | 4 |
 | [小米 Civi 5 Pro](/zh/devices/models/luming) | luming | SM8735 | 2 |
 | [魅族 20 Classic](/zh/devices/models/m2381) | m2381 | SM8550 | 2 |
+| [Meizu 21 Note \(M468Q\): macOS 27.3 through UniXNU on a Mu-Silicium UEFI; Flyme stays on slot a](/zh/devices/models/m2468) | m2468 | SM8550 | 1 |
 | [Meizu 22 \(M2582, SM8735 Tuna, Adreno 825\)](/zh/devices/models/m2582) | m2582 | SM8735 | 1 |
 | [Xiaomi 18 Pro Max, offline hardware survey](/zh/devices/models/madrid) | madrid | SM8975 | 1 |
 | [POCO X7 / Redmi Note 14 Pro 5G](/zh/devices/models/malachite) | malachite | MT6878 | 1 |
@@ -171,7 +172,7 @@
 | [OPPO Find X7 Ultra（PHY120）](/zh/devices/models/phy120) | phy120 | SM8650 | 1 |
 | [小米平板 8 Pro](/zh/devices/models/piano) | piano | SM8750 | 5 |
 | [Redmi K30 5G](/zh/devices/models/picasso) | picasso | SM7250 | 9 |
-| [小米平板 6](/zh/devices/models/pipa) | pipa | SM8250 | 7 |
+| [小米平板 6](/zh/devices/models/pipa) | pipa | SM8250 | 8 |
 | [一加 Ace 3（PJE110）](/zh/devices/models/pje110) | pje110 |  | 1 |
 | [OPPO Reno11 5G \(PJH110, MediaTek MT6896 / Dimensity 8200\) UniXNU bring-up](/zh/devices/models/pjh110) | pjh110 | MT6896 | 1 |
 | [HUAWEI MateBook E 2019 \(SDM850\)](/zh/devices/models/planck) | planck | SDM845 | 1 |
