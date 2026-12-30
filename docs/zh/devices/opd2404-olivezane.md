@@ -6,7 +6,7 @@
 
 OnePlus Pad Pro OPD2404 with Android 17 firmware 17.0.0.101\(CN01\), macOS only. The port of breezeczz \(83d6ea5, v519\) runs macOS 27.3.1 \(26C91\) from the stock userdata partition; the partition table is unchanged. Desktop, touch, magnetic keyboard, Wi-Fi, Bluetooth, sound, cameras, web video, charging and standby work on the tablet.
 
-源记录: [porting.toml](https://github.com/olivezane/UniXNU-caihong/blob/30474943f8d165bc9724f2eeafa1df4f2296fc69/porting.toml), `30474943f8d165bc9724f2eeafa1df4f2296fc69`.
+源记录: [porting.toml](https://github.com/olivezane/UniXNU-caihong/blob/c67e0d029325eb4cad8cc284b1daa31c6d88cf93/porting.toml), `c67e0d029325eb4cad8cc284b1daa31c6d88cf93`.
 
 本页按设备记录自动生成。
 
@@ -67,6 +67,7 @@ OnePlus Pad Pro OPD2404 with Android 17 firmware 17.0.0.101\(CN01\), macOS only.
 - UNIXNU\_PAD\_AWDL=1 before build\_first\_boot.sh builds the AirDrop image from the checkout sources/UniXNU-sheng-awdl \(pin unixnu-sheng-awdl, only\_with\); the default build neither needs nor checks that checkout. On 2026-12-29 the text of the new Wi-Fi link code was in the AirDrop image and not in the default one.
 - The 26C91 kernel knows F\_DUPFD\_CLOFORK \(115\), FD\_CLOFORK \(2\) and persona operation 10, the open source of this kernel does not; opd2404-darwin26-fcntl-persona.patch adds them after its machine code. opd2404-volfs-union.patch looks for a file number in the mount below a union mount, as vnode\_getfromid does. tests/test\_pad\_clofork\_persona.py runs the real code; not tried on the tablet.
 - IOHIDEvent::orientationEvent was added to the function tables of the three kernels. tests/test\_pad\_orient.py finds it by name in the kernelcaches of 26C62 and 26C91; for 26C5035r it lies as far from temperatureEvent as in those.
+- check\_first\_boot.py also refuses an image whose device tree still names a display with a camera area \(artwork-device-subtype and partially-occluded-display of /product must be 0\).
 
 ### 完成条件 {#configuration-completion}
 
@@ -82,11 +83,11 @@ OnePlus Pad Pro OPD2404 with Android 17 firmware 17.0.0.101\(CN01\), macOS only.
 
 ### 证据 {#configuration-evidence}
 
-- `device`: [Image 20261224-2315-photo-volume starts macOS 27.3 to the desktop from internal storage.](https://github.com/olivezane/UniXNU-caihong/blob/30474943f8d165bc9724f2eeafa1df4f2296fc69/HANDOFF.md)
+- `device`: [Image 20261224-2315-photo-volume starts macOS 27.3 to the desktop from internal storage.](https://github.com/olivezane/UniXNU-caihong/blob/c67e0d029325eb4cad8cc284b1daa31c6d88cf93/HANDOFF.md)
   Command: <code>bash scripts/build_first_boot.sh --kernel</code>. Revision: `4d6e4d2cdc2f8de28f39a1e01f0ea4624ab928ab`.
-- `device`: [macOS 27.3.1 \(26C91\) starts to the desktop from internal storage.](https://github.com/olivezane/UniXNU-caihong/blob/30474943f8d165bc9724f2eeafa1df4f2296fc69/HANDOFF.md)
+- `device`: [macOS 27.3.1 \(26C91\) starts to the desktop from internal storage.](https://github.com/olivezane/UniXNU-caihong/blob/c67e0d029325eb4cad8cc284b1daa31c6d88cf93/HANDOFF.md)
   Command: <code>sw_vers</code>. Revision: `bb70612f75c80d330ccdaf80345012223b33e00a`.
-- `device`: [Both answer errno 2 \(no such item\), hw.ncpu still 8. Started from memory and from internal storage.](https://github.com/olivezane/UniXNU-caihong/blob/30474943f8d165bc9724f2eeafa1df4f2296fc69/HANDOFF.md)
+- `device`: [Both answer errno 2 \(no such item\), hw.ncpu still 8. Started from memory and from internal storage.](https://github.com/olivezane/UniXNU-caihong/blob/c67e0d029325eb4cad8cc284b1daa31c6d88cf93/HANDOFF.md)
   Command: <code>sysctl hw.cpufrequency hw.busfrequency</code>. Revision: `e7a2c6c6b753afc735467199498a8cf8f548e5af`.
 
 ## 固件与启动 {#firmware}
@@ -136,11 +137,11 @@ OnePlus Pad Pro OPD2404 with Android 17 firmware 17.0.0.101\(CN01\), macOS only.
 
 ### 证据 {#firmware-evidence}
 
-- `device`: [2026-12-26: started from memory with the two test arguments, nothing written.](https://github.com/olivezane/UniXNU-caihong/blob/30474943f8d165bc9724f2eeafa1df4f2296fc69/HANDOFF.md)
+- `device`: [2026-12-26: started from memory with the two test arguments, nothing written.](https://github.com/olivezane/UniXNU-caihong/blob/c67e0d029325eb4cad8cc284b1daa31c6d88cf93/HANDOFF.md)
   Command: <code>fastboot boot test-fixed-fault.img</code>. Revision: `83fcbe68e2c5f89ba57b43f78c0523cf76e3bdbc`.
-- `device`: [The tablet answers over the network 36 s after the start from internal storage.](https://github.com/olivezane/UniXNU-caihong/blob/30474943f8d165bc9724f2eeafa1df4f2296fc69/HANDOFF.md)
+- `device`: [The tablet answers over the network 36 s after the start from internal storage.](https://github.com/olivezane/UniXNU-caihong/blob/c67e0d029325eb4cad8cc284b1daa31c6d88cf93/HANDOFF.md)
   Command: <code>fastboot boot out/first-boot/carrier/boot.img</code>. Revision: `4d6e4d2cdc2f8de28f39a1e01f0ea4624ab928ab`.
-- `device`: [One start from internal storage on 2026-12-26 with the interrupt fix in the firmware: the owner confirms the desktop and no restart, about 80 s after the start. Not a series.](https://github.com/olivezane/UniXNU-caihong/blob/30474943f8d165bc9724f2eeafa1df4f2296fc69/HANDOFF.md)
+- `device`: [One start from internal storage on 2026-12-26 with the interrupt fix in the firmware: the owner confirms the desktop and no restart, about 80 s after the start. Not a series.](https://github.com/olivezane/UniXNU-caihong/blob/c67e0d029325eb4cad8cc284b1daa31c6d88cf93/HANDOFF.md)
   Command: <code>fastboot boot out/known-good/20261226-1616-gauge-check/boot.img</code>. Revision: `2f389deaacdc0fdc1238f283166857b721e459dd`.
 
 ## CPU 与中断 {#cpu}
@@ -185,7 +186,7 @@ OnePlus Pad Pro OPD2404 with Android 17 firmware 17.0.0.101\(CN01\), macOS only.
 
 ### 证据 {#cpu-evidence}
 
-- `device`: [Six alternating measurements with and without core power-off, no errors.](https://github.com/olivezane/UniXNU-caihong/blob/30474943f8d165bc9724f2eeafa1df4f2296fc69/HANDOFF.md)
+- `device`: [Six alternating measurements with and without core power-off, no errors.](https://github.com/olivezane/UniXNU-caihong/blob/c67e0d029325eb4cad8cc284b1daa31c6d88cf93/HANDOFF.md)
   Command: <code>scripts/tablet_power.sh</code>. Revision: `70f9c181d5d245d3822745596249a4b91bccb63c`.
 
 ## 内存与 DMA {#memory}
@@ -222,7 +223,7 @@ OnePlus Pad Pro OPD2404 with Android 17 firmware 17.0.0.101\(CN01\), macOS only.
 
 ### 证据 {#memory-evidence}
 
-- `device`: [16 KiB pages \(hw.pagesize 16384\), display checks with no decompression error.](https://github.com/olivezane/UniXNU-caihong/blob/30474943f8d165bc9724f2eeafa1df4f2296fc69/HANDOFF.md)
+- `device`: [16 KiB pages \(hw.pagesize 16384\), display checks with no decompression error.](https://github.com/olivezane/UniXNU-caihong/blob/c67e0d029325eb4cad8cc284b1daa31c6d88cf93/HANDOFF.md)
   Command: <code>sysctl hw.opd2404_dpu_regs</code>. Revision: `5849ab4a67f30f9008e48f82b6421da3487cf42b`.
 
 ## 存储与根卷 {#storage}
@@ -274,17 +275,17 @@ OnePlus Pad Pro OPD2404 with Android 17 firmware 17.0.0.101\(CN01\), macOS only.
 
 ### 证据 {#storage-evidence}
 
-- `device`: [One start from memory and one from internal storage: 256 MB from before each and, in the first, three times 512 MB past the cache read back identical, cache\_lost=0, errs=0, attn=0.](https://github.com/olivezane/UniXNU-caihong/blob/30474943f8d165bc9724f2eeafa1df4f2296fc69/HANDOFF.md)
+- `device`: [One start from memory and one from internal storage: 256 MB from before each and, in the first, three times 512 MB past the cache read back identical, cache\_lost=0, errs=0, attn=0.](https://github.com/olivezane/UniXNU-caihong/blob/c67e0d029325eb4cad8cc284b1daa31c6d88cf93/HANDOFF.md)
   Command: <code>sysctl hw.opd2404_ufs_reset</code>. Revision: `ae4f57b6a8bd61cd74d8c021f32e65bfa2fa37f0`.
-- `device`: [Files written before the restart match after it; storage errors 0.](https://github.com/olivezane/UniXNU-caihong/blob/30474943f8d165bc9724f2eeafa1df4f2296fc69/HANDOFF.md)
+- `device`: [Files written before the restart match after it; storage errors 0.](https://github.com/olivezane/UniXNU-caihong/blob/c67e0d029325eb4cad8cc284b1daa31c6d88cf93/HANDOFF.md)
   Command: <code>shasum -a 256 -c before.sha</code>. Revision: `fbd0226ff0468979ed6d16dc378c9b4500aeea54`.
-- `device`: [About 245000 requests in four queues, all completed, errors 0.](https://github.com/olivezane/UniXNU-caihong/blob/30474943f8d165bc9724f2eeafa1df4f2296fc69/HANDOFF.md)
+- `device`: [About 245000 requests in four queues, all completed, errors 0.](https://github.com/olivezane/UniXNU-caihong/blob/c67e0d029325eb4cad8cc284b1daa31c6d88cf93/HANDOFF.md)
   Command: <code>sysctl hw.opd2404_ufs_stats</code>. Revision: `70f9c181d5d245d3822745596249a4b91bccb63c`.
-- `device`: [Boot volume and macOS replaced in 387 s, data kept, 0 storage errors afterwards.](https://github.com/olivezane/UniXNU-caihong/blob/30474943f8d165bc9724f2eeafa1df4f2296fc69/HANDOFF.md)
+- `device`: [Boot volume and macOS replaced in 387 s, data kept, 0 storage errors afterwards.](https://github.com/olivezane/UniXNU-caihong/blob/c67e0d029325eb4cad8cc284b1daa31c6d88cf93/HANDOFF.md)
   Command: <code>fastboot flash userdata userdata-system.img</code>. Revision: `bb70612f75c80d330ccdaf80345012223b33e00a`.
-- `device`: [Two starts, one from memory and one from internal storage: errs=0, attn=0.](https://github.com/olivezane/UniXNU-caihong/blob/30474943f8d165bc9724f2eeafa1df4f2296fc69/HANDOFF.md)
+- `device`: [Two starts, one from memory and one from internal storage: errs=0, attn=0.](https://github.com/olivezane/UniXNU-caihong/blob/c67e0d029325eb4cad8cc284b1daa31c6d88cf93/HANDOFF.md)
   Command: <code>sysctl hw.opd2404_ufs_stats</code>. Revision: `9b669f50c25a6748418ade9a4df9b750ab99a925`.
-- `device`: [One reset of the controller alone, no command under way: good at the first try in 57 ms. 256 MB written before it and three times 512 MB after it read back identical past the cache, errs=0.](https://github.com/olivezane/UniXNU-caihong/blob/30474943f8d165bc9724f2eeafa1df4f2296fc69/HANDOFF.md)
+- `device`: [One reset of the controller alone, no command under way: good at the first try in 57 ms. 256 MB written before it and three times 512 MB after it read back identical past the cache, errs=0.](https://github.com/olivezane/UniXNU-caihong/blob/c67e0d029325eb4cad8cc284b1daa31c6d88cf93/HANDOFF.md)
   Command: <code>sysctl hw.opd2404_ufs_reset_control=2</code>. Revision: `e7a2c6c6b753afc735467199498a8cf8f548e5af`.
 
 ## 显示 {#display}
@@ -334,14 +335,16 @@ OnePlus Pad Pro OPD2404 with Android 17 firmware 17.0.0.101\(CN01\), macOS only.
 
 ### 证据 {#display-evidence}
 
-- `device`: [Cause of the black second: panel lit after about 0.25 s, 2 frames in the first 8 s.](https://github.com/olivezane/UniXNU-caihong/blob/30474943f8d165bc9724f2eeafa1df4f2296fc69/HANDOFF.md)
+- `device`: [Cause of the black second: panel lit after about 0.25 s, 2 frames in the first 8 s.](https://github.com/olivezane/UniXNU-caihong/blob/c67e0d029325eb4cad8cc284b1daa31c6d88cf93/HANDOFF.md)
   Command: <code>perl /tmp/screen_on_log.pl 3000</code>. Revision: `5849ab4a67f30f9008e48f82b6421da3487cf42b`.
-- `device`: [The owner turned the screen off and on with the power key and confirmed the picture as normal.](https://github.com/olivezane/UniXNU-caihong/blob/30474943f8d165bc9724f2eeafa1df4f2296fc69/HANDOFF.md)
+- `device`: [The owner turned the screen off and on with the power key and confirmed the picture as normal.](https://github.com/olivezane/UniXNU-caihong/blob/c67e0d029325eb4cad8cc284b1daa31c6d88cf93/HANDOFF.md)
   Command: <code>fastboot boot out/first-boot/ram-boot.img</code>. Revision: `434a43fc93bf5cb5300275ece765b3d42b599cdf`.
-- `device`: [The owner sees a clean desktop and web video.](https://github.com/olivezane/UniXNU-caihong/blob/30474943f8d165bc9724f2eeafa1df4f2296fc69/HANDOFF.md)
+- `device`: [The owner sees a clean desktop and web video.](https://github.com/olivezane/UniXNU-caihong/blob/c67e0d029325eb4cad8cc284b1daa31c6d88cf93/HANDOFF.md)
   Command: <code>sysctl hw.opd2404_dpu_regs</code>. Revision: `4d6e4d2cdc2f8de28f39a1e01f0ea4624ab928ab`.
-- `device`: [The desktop is shown on macOS 26C91, confirmed by the owner.](https://github.com/olivezane/UniXNU-caihong/blob/30474943f8d165bc9724f2eeafa1df4f2296fc69/HANDOFF.md)
+- `device`: [The desktop is shown on macOS 26C91, confirmed by the owner.](https://github.com/olivezane/UniXNU-caihong/blob/c67e0d029325eb4cad8cc284b1daa31c6d88cf93/HANDOFF.md)
   Command: <code>pgrep -lx WindowServer</code>. Revision: `bb70612f75c80d330ccdaf80345012223b33e00a`.
+- `device`: [2026-12-30: 269 brightness writes, none failed, so the retry did not run. The light stayed at level 2 in two samples and was not switched off. No restart in over 20 minutes.](https://github.com/olivezane/UniXNU-caihong/blob/c67e0d029325eb4cad8cc284b1daa31c6d88cf93/HANDOFF.md)
+  Command: <code>sysctl hw.opd2404_backlight_status</code>. Revision: `30474943f8d165bc9724f2eeafa1df4f2296fc69`.
 
 ## 输入 {#input}
 
@@ -372,6 +375,9 @@ OnePlus Pad Pro OPD2404 with Android 17 firmware 17.0.0.101\(CN01\), macOS only.
 - The magnetic keyboard restarts itself after 3 s with 5 V and nothing on the wire, and counts as removed only after 300 ms without 5 V \(its firmware KA026\_A\_1.5.7 in the stock IPeManager.apk\). This driver gave 3 s of power and pauses of 0.13 s. It now uses the times of the stock oplus\_bsp\_pogo\_keyboard.ko: at least 2 s on, off after 0.5 s of silence, on again after the line was low for 0.6 s. With a silent wire tests/pad\_pogo\_power.cpp counts 18 restarts in 60 s before and none now. On the tablet, started from memory on 2026-12-27, one Bluetooth link lasted at least 5 minutes through three attachments and removals. Tried once.
 - After a short sleep the Bluetooth link of the keyboard stays up, but macOS has ended the connections of the programs and reports only that the radio was off. coverd believed it was still connected and typing did nothing until the link was made again. coverd now forgets the connection when the radio is reported off. On the tablet, started from memory on 2026-12-27, it attached again 0.69 s after a wake from 41 s of sleep with the link still up, and the owner could type. Tried once.
 - macOS turns the positions of fingers and pen with the picture by itself \(SkyLight 26C91: BKHIDDirectTouchEventProcessor, \_WSHIDUpdateCursorLocationToDeviceScaledPoint\), so the driver must not. The lean of the pen and the grip command \(0x7a, 0x7c, 0x7b of the stock nvt\_mode\_switch\) follow the angle, and a grip command that gets no answer after a firmware load is sent again once a second; tests/test\_pad\_touch\_retry.py runs the real loop. Not tried on the tablet.
+- The Caps Lock light follows the stock oplus\_bsp\_pogo\_keyboard.ko: pogo\_keyboard\_led\_process remembers the state, pogo\_keyboard\_event\_handler sends it after 15 ms, and pogo\_keyboard\_recv queues it again when the state in a heartbeat differs. This driver sent the command once and dropped it when the state of the keyboard was not known. tests/pad\_pogo\_light.cpp loses commands on purpose. Installed on 2026-12-30.
+- Over Bluetooth nothing sent the Caps Lock light: setReport of the driver answered unsupported and coverd never wrote the output report. The stock keyboard firmware KA026\_A\_1.5.7 has the lights in output report 1, and bta\_hh\_le\_write\_rpt of the stock libbluetooth\_jni.so writes that one byte without a response. The kernel now names the wanted light in a property and coverd writes it \(package/coverd/cover\_light.h\). Installed on 2026-12-30; the owner saw the light come on after a long press, 13 writes. While macOS uses Caps Lock to switch to and from ABC it keeps the light off at a short press, as the log of IOHIDKeyboardFilter shows.
+- An on-screen keyboard was added \(package/touch-keyboard\). The stock firmware has no counterpart, so it follows the palette input methods of macOS 26C91 and types with CGEventPost. It has the keys of a MacBook, and can be split into two halves at the edges of the screen. A trial without typing was shown in both layouts on the tablet on 2026-12-30 heard of the focus of a text field and counted 16 touches of a finger. The two versions installed the same day could never type: they were in the trust list of the image, and macOS denies kTCCServicePostEvent to such a program without asking. As an ordinary program in the folder of the user it is recorded as a recent request; macOS 26C91 shows a window only for programs with com.apple.developer.assistive-technology, so the owner has to add it in System Settings, under System &amp; App Protection Override. Signed without a rule that asks for a certificate of Apple it was allowed on 2026-12-30, and the owner typed with it. It is installed by scripts/install\_touch\_keyboard.sh, not by the boot image. On the lock screen it shows in a window space of its own at level 600, as the keyboard of Apple does; the owner unlocked with it the same day. For the login window login-window.sh puts a copy owned by root into /Library with a LaunchAgent of the session type LoginWindow. Before the login SkyLight accepts events only from a program with the section \_\_CGPreLoginApp,\_\_cgpreloginapp: without it the keys showed and nothing was typed, with it \(cdhash 9c06bca9\) the owner logged in after the restart of 15:07, and the log names no refusal.
 
 ### 完成条件 {#input-completion}
 
@@ -388,16 +394,18 @@ OnePlus Pad Pro OPD2404 with Android 17 firmware 17.0.0.101\(CN01\), macOS only.
 
 ### 证据 {#input-evidence}
 
-- `device`: [905 trackpad touches, 4 clicks, errors 0; the owner confirmed typing.](https://github.com/olivezane/UniXNU-caihong/blob/30474943f8d165bc9724f2eeafa1df4f2296fc69/HANDOFF.md)
+- `device`: [905 trackpad touches, 4 clicks, errors 0; the owner confirmed typing.](https://github.com/olivezane/UniXNU-caihong/blob/c67e0d029325eb4cad8cc284b1daa31c6d88cf93/HANDOFF.md)
   Command: <code>sysctl hw.opd2404_input_status</code>. Revision: `7da643ae3f1233e759a209c04398b87888d1c918`.
-- `device`: [2026-12-27, started from memory: attach=3 after three attachments, 130 key reports, bad=0; the bluetoothd log has one connection and no disconnection from 13:26:36 to 13:31:37. The attached trackpad was tried next: pad=3325, pad\_bad=0.](https://github.com/olivezane/UniXNU-caihong/blob/30474943f8d165bc9724f2eeafa1df4f2296fc69/HANDOFF.md)
+- `device`: [2026-12-27, started from memory: attach=3 after three attachments, 130 key reports, bad=0; the bluetoothd log has one connection and no disconnection from 13:26:36 to 13:31:37. The attached trackpad was tried next: pad=3325, pad\_bad=0.](https://github.com/olivezane/UniXNU-caihong/blob/c67e0d029325eb4cad8cc284b1daa31c6d88cf93/HANDOFF.md)
   Command: <code>sysctl -n hw.opd2404_input_status</code>. Revision: `b78c9145d56b30338e449cc226cff15cd7ace220`.
-- `device`: [2026-12-27, after 23 s of sleep: bluetoothd received key reports and dispatched them, ble\_rx\_pkts stayed at 295 and typing did nothing. This is the fault, before the change of coverd.](https://github.com/olivezane/UniXNU-caihong/blob/30474943f8d165bc9724f2eeafa1df4f2296fc69/HANDOFF.md)
+- `device`: [2026-12-27, after 23 s of sleep: bluetoothd received key reports and dispatched them, ble\_rx\_pkts stayed at 295 and typing did nothing. This is the fault, before the change of coverd.](https://github.com/olivezane/UniXNU-caihong/blob/c67e0d029325eb4cad8cc284b1daa31c6d88cf93/HANDOFF.md)
   Command: <code>cat /private/var/run/unixnu-coverd.status</code>. Revision: `b78c9145d56b30338e449cc226cff15cd7ace220`.
-- `device`: [2026-12-27, started from memory: 41 s of sleep, no disconnection, all three key notifications set again 0.69 s after the radio was reported on; the owner confirmed typing. Tried once. Installed afterwards; the start from internal storage connected the keyboard by itself.](https://github.com/olivezane/UniXNU-caihong/blob/30474943f8d165bc9724f2eeafa1df4f2296fc69/HANDOFF.md)
+- `device`: [2026-12-27, started from memory: 41 s of sleep, no disconnection, all three key notifications set again 0.69 s after the radio was reported on; the owner confirmed typing. Tried once. Installed afterwards; the start from internal storage connected the keyboard by itself.](https://github.com/olivezane/UniXNU-caihong/blob/c67e0d029325eb4cad8cc284b1daa31c6d88cf93/HANDOFF.md)
   Command: <code>/usr/bin/log show --predicate 'process == "bluetoothd"'</code>. Revision: `586bfc7dfffaae4aad3dc21d0c5827c917f0a122`.
-- `host`: [Silent wire for 60 s: 18 restarts of the keyboard with the old times, none with the stock times.](https://github.com/olivezane/UniXNU-caihong/blob/30474943f8d165bc9724f2eeafa1df4f2296fc69/tests/pad_pogo_power.cpp)
+- `host`: [Silent wire for 60 s: 18 restarts of the keyboard with the old times, none with the stock times.](https://github.com/olivezane/UniXNU-caihong/blob/c67e0d029325eb4cad8cc284b1daa31c6d88cf93/tests/pad_pogo_power.cpp)
   Command: <code>clang++ -std=c++20 -I package tests/pad_pogo_power.cpp</code>. Revision: `b78c9145d56b30338e449cc226cff15cd7ace220`.
+- `device`: [2026-12-30: three screen wakes, resume\_errors=0, no fault noticed by the owner, gpi\_failures=0, fw\_load\_ms=173. The firmware retry did not run.](https://github.com/olivezane/UniXNU-caihong/blob/c67e0d029325eb4cad8cc284b1daa31c6d88cf93/HANDOFF.md)
+  Command: <code>sysctl hw.opd2404_input_status</code>. Revision: `30474943f8d165bc9724f2eeafa1df4f2296fc69`.
 
 ## keystore-state {#keystore-state}
 
@@ -423,6 +431,7 @@ OnePlus Pad Pro OPD2404 with Android 17 firmware 17.0.0.101\(CN01\), macOS only.
 - The official page Security services leaves out aks-sls=3 on macOS, but the macOS configuration of UniXNU-sheng \(board.toml, 4cc1f37b of 2026-12-27\) passes it, as this port does. It stays.
 - The key of the software key store derives from /chosen/unique-chip-id. The Apple identity leaves that value unchanged, so existing keychain items stay readable.
 - The random seed in the image is the same at every start, and prngseedd needs a Secure Enclave. PadRandom.inc feeds the kernel once at startup. The touch-streams trace reported 256 bytes and result=good. Numbers drawn before that still start from the fixed seed and the clock.
+- stage\_pad\_charger.py also calls drop\_board\_camera\_cutout, so its device tree names a display without a camera area \(2026-12-30\); nothing else in this file changed.
 
 ### 完成条件 {#keystore-state-completion}
 
@@ -438,7 +447,7 @@ OnePlus Pad Pro OPD2404 with Android 17 firmware 17.0.0.101\(CN01\), macOS only.
 
 ### 证据 {#keystore-state-evidence}
 
-- `device`: [The service answers, no keychain errors after the first minute, the owner sees widgets with content.](https://github.com/olivezane/UniXNU-caihong/blob/30474943f8d165bc9724f2eeafa1df4f2296fc69/HANDOFF.md)
+- `device`: [The service answers, no keychain errors after the first minute, the owner sees widgets with content.](https://github.com/olivezane/UniXNU-caihong/blob/c67e0d029325eb4cad8cc284b1daa31c6d88cf93/HANDOFF.md)
   Command: <code>sysctl hw.opd2404_aks_status</code>. Revision: `edc484dfbf5fee7cb509e3a218898b719c80c2bd`.
 
 ## GPU {#gpu}
@@ -486,13 +495,13 @@ OnePlus Pad Pro OPD2404 with Android 17 firmware 17.0.0.101\(CN01\), macOS only.
 
 ### 证据 {#gpu-evidence}
 
-- `device`: [3023 checks, 0 wrong.](https://github.com/olivezane/UniXNU-caihong/blob/30474943f8d165bc9724f2eeafa1df4f2296fc69/HANDOFF.md)
+- `device`: [3023 checks, 0 wrong.](https://github.com/olivezane/UniXNU-caihong/blob/c67e0d029325eb4cad8cc284b1daa31c6d88cf93/HANDOFF.md)
   Command: <code>scripts/tablet_heap_check.sh 150 A=1</code>. Revision: `4d6e4d2cdc2f8de28f39a1e01f0ea4624ab928ab`.
-- `device`: [0 of 1382 pictures incomplete; before the patch 2016 of 2016.](https://github.com/olivezane/UniXNU-caihong/blob/30474943f8d165bc9724f2eeafa1df4f2296fc69/HANDOFF.md)
+- `device`: [0 of 1382 pictures incomplete; before the patch 2016 of 2016.](https://github.com/olivezane/UniXNU-caihong/blob/c67e0d029325eb4cad8cc284b1daa31c6d88cf93/HANDOFF.md)
   Command: <code>scripts/tablet_surface_check.sh</code>. Revision: `4d6e4d2cdc2f8de28f39a1e01f0ea4624ab928ab`.
-- `device`: [On macOS 26C91: 2985 pictures read after scheduled or completed, 0 incomplete; 150 submissions, 0 errors.](https://github.com/olivezane/UniXNU-caihong/blob/30474943f8d165bc9724f2eeafa1df4f2296fc69/HANDOFF.md)
+- `device`: [On macOS 26C91: 2985 pictures read after scheduled or completed, 0 incomplete; 150 submissions, 0 errors.](https://github.com/olivezane/UniXNU-caihong/blob/c67e0d029325eb4cad8cc284b1daa31c6d88cf93/HANDOFF.md)
   Command: <code>scripts/tablet_surface_check.sh; scripts/tablet_heap_check.sh 150</code>. Revision: `bb70612f75c80d330ccdaf80345012223b33e00a`.
-- `device`: [Depth of OpenGL: 0 of 60 checks wrong, 57 before. 3051 pictures read after scheduled or completed, 0 incomplete. 12 pictures of a scrolling Firefox page without a missing block.](https://github.com/olivezane/UniXNU-caihong/blob/30474943f8d165bc9724f2eeafa1df4f2296fc69/HANDOFF.md)
+- `device`: [Depth of OpenGL: 0 of 60 checks wrong, 57 before. 3051 pictures read after scheduled or completed, 0 incomplete. 12 pictures of a scrolling Firefox page without a missing block.](https://github.com/olivezane/UniXNU-caihong/blob/c67e0d029325eb4cad8cc284b1daa31c6d88cf93/HANDOFF.md)
   Command: <code>scripts/tablet_gl_depth_check.sh; scripts/tablet_surface_check.sh</code>. Revision: `7e03f5062d272447657da7c61e75268e28097b5c`.
 
 ## 网络 {#network}
@@ -550,17 +559,17 @@ OnePlus Pad Pro OPD2404 with Android 17 firmware 17.0.0.101\(CN01\), macOS only.
 
 ### 证据 {#network-evidence}
 
-- `device`: [2026-12-27, started from internal storage: driver available, then AUTO-JOIN: Joining network 15 s later, nobody touched the menu.](https://github.com/olivezane/UniXNU-caihong/blob/30474943f8d165bc9724f2eeafa1df4f2296fc69/HANDOFF.md)
+- `device`: [2026-12-27, started from internal storage: driver available, then AUTO-JOIN: Joining network 15 s later, nobody touched the menu.](https://github.com/olivezane/UniXNU-caihong/blob/c67e0d029325eb4cad8cc284b1daa31c6d88cf93/HANDOFF.md)
   Command: <code>/usr/bin/log show --predicate 'process == "airportd"'</code>. Revision: `3c328f5526870216c8a665218db23c2592581f6e`.
-- `device`: [The same image started from memory: after 2178 s of standby the firmware was lost once and recovered in 0.4 s, the tablet did not restart, and it joined the network again by itself. Tried once.](https://github.com/olivezane/UniXNU-caihong/blob/30474943f8d165bc9724f2eeafa1df4f2296fc69/HANDOFF.md)
+- `device`: [The same image started from memory: after 2178 s of standby the firmware was lost once and recovered in 0.4 s, the tablet did not restart, and it joined the network again by itself. Tried once.](https://github.com/olivezane/UniXNU-caihong/blob/c67e0d029325eb4cad8cc284b1daa31c6d88cf93/HANDOFF.md)
   Command: <code>sysctl -n hw.opd2404_wifi_log kern.bootsessionuuid</code>. Revision: `3c328f5526870216c8a665218db23c2592581f6e`.
-- `host`: [A request waits while the firmware starts again and runs after it; without the gate the test fails.](https://github.com/olivezane/UniXNU-caihong/blob/30474943f8d165bc9724f2eeafa1df4f2296fc69/patches/wifi/module/96-tests-restart.patch)
+- `host`: [A request waits while the firmware starts again and runs after it; without the gate the test fails.](https://github.com/olivezane/UniXNU-caihong/blob/c67e0d029325eb4cad8cc284b1daa31c6d88cf93/patches/wifi/module/96-tests-restart.patch)
   Command: <code>python3 scripts/pad_wifi_module.py</code>. Revision: `3c328f5526870216c8a665218db23c2592581f6e`.
-- `device`: [Wi-Fi connects by itself after the start and after a standby of 415 s.](https://github.com/olivezane/UniXNU-caihong/blob/30474943f8d165bc9724f2eeafa1df4f2296fc69/HANDOFF.md)
+- `device`: [Wi-Fi connects by itself after the start and after a standby of 415 s.](https://github.com/olivezane/UniXNU-caihong/blob/c67e0d029325eb4cad8cc284b1daa31c6d88cf93/HANDOFF.md)
   Command: <code>scripts/tablet_ssh.sh uptime</code>. Revision: `4d6e4d2cdc2f8de28f39a1e01f0ea4624ab928ab`.
-- `device`: [Joined in turn on 2026-12-25: a WPA2 Enterprise network \(PEAP\), an open network after it, a WPA3 network. Each got an address; the owner says both new ones work.](https://github.com/olivezane/UniXNU-caihong/blob/30474943f8d165bc9724f2eeafa1df4f2296fc69/HANDOFF.md)
+- `device`: [Joined in turn on 2026-12-25: a WPA2 Enterprise network \(PEAP\), an open network after it, a WPA3 network. Each got an address; the owner says both new ones work.](https://github.com/olivezane/UniXNU-caihong/blob/c67e0d029325eb4cad8cc284b1daa31c6d88cf93/HANDOFF.md)
   Command: <code>scripts/tablet/wifi_record.sh 5400</code>. Revision: `0824185dde48bdc42fefc5961fc1335d88a3b842`.
-- `device`: [The account wuming logs in with the key of this checkout; the build before refused it.](https://github.com/olivezane/UniXNU-caihong/blob/30474943f8d165bc9724f2eeafa1df4f2296fc69/HANDOFF.md)
+- `device`: [The account wuming logs in with the key of this checkout; the build before refused it.](https://github.com/olivezane/UniXNU-caihong/blob/c67e0d029325eb4cad8cc284b1daa31c6d88cf93/HANDOFF.md)
   Command: <code>scripts/tablet_ssh.sh id -un</code>. Revision: `9b669f50c25a6748418ade9a4df9b750ab99a925`.
 
 ## cellular {#cellular}
@@ -638,10 +647,12 @@ OnePlus Pad Pro OPD2404 with Android 17 firmware 17.0.0.101\(CN01\), macOS only.
 
 ### 证据 {#audio-evidence}
 
-- `device`: [1 gap in 8 s instead of 326.](https://github.com/olivezane/UniXNU-caihong/blob/30474943f8d165bc9724f2eeafa1df4f2296fc69/HANDOFF.md)
+- `device`: [1 gap in 8 s instead of 326.](https://github.com/olivezane/UniXNU-caihong/blob/c67e0d029325eb4cad8cc284b1daa31c6d88cf93/HANDOFF.md)
   Command: <code>scripts/tablet_camera_mic.sh out/logs/camera-mic</code>. Revision: `7da643ae3f1233e759a209c04398b87888d1c918`.
-- `host`: [The limiter never exceeds full scale.](https://github.com/olivezane/UniXNU-caihong/blob/30474943f8d165bc9724f2eeafa1df4f2296fc69/tests/pad_audio_loudness.c)
+- `host`: [The limiter never exceeds full scale.](https://github.com/olivezane/UniXNU-caihong/blob/c67e0d029325eb4cad8cc284b1daa31c6d88cf93/tests/pad_audio_loudness.c)
   Command: <code>clang -O2 -fsanitize=address,undefined -I drivers/PadAudioHal tests/pad_audio_loudness.c -lm</code>. Revision: `4d6e4d2cdc2f8de28f39a1e01f0ea4624ab928ab`.
+- `device`: [2026-12-30: no fault noticed by the owner, 8734 buffers sent and done, resync=0 lost=0 stale=0. The queue recovery did not run.](https://github.com/olivezane/UniXNU-caihong/blob/c67e0d029325eb4cad8cc284b1daa31c6d88cf93/HANDOFF.md)
+  Command: <code>sysctl hw.opd2404_audio_status</code>. Revision: `30474943f8d165bc9724f2eeafa1df4f2296fc69`.
 
 ## 电源 {#power}
 
@@ -677,6 +688,7 @@ OnePlus Pad Pro OPD2404 with Android 17 firmware 17.0.0.101\(CN01\), macOS only.
 - The battery voltage and current sensors gave 3850 mV and 500 mA when there was no reading, and 500 mA for a current of 0. They give no event or 0 now.
 - PadOrient.h finds the angle from the accelerometer: +X is the upper edge of the landscape picture in the logs of this tablet, +Y the left edge. The orientation sensor appears only when hw.opd2404\_rotate is set to 1 \(tests/test\_pad\_orient.py\). Not tried on the tablet.
 - The torch is switched off before the system sleeps. Not tried on the tablet.
+- The stock oplus\_chg\_v2.ko switches the tablet off when the battery is above 77.0 C at six looks in a row or above 72.0 C at eighteen, one look every 5 s \(oplus\_comm\_tbatt\_power\_off\_kthread, limits in live.dts\). This port only stopped charging at 53 C. PadBatteryHeat.h has the same rule now and calls reboot\_kernel with RB\_HALT and RB\_QUICK. Installed on 2026-12-30: the battery is read as before at 35 to 37 C and the tablet stays on. The power-off itself was checked with tests/pad\_battery\_heat.cpp only.
 
 ### 完成条件 {#power-completion}
 
@@ -684,7 +696,7 @@ OnePlus Pad Pro OPD2404 with Android 17 firmware 17.0.0.101\(CN01\), macOS only.
 
 ### 当前范围 {#power-limits}
 
-- SVOOC charging with the two SC8547A charge pumps \(67 W in stock\) is not implemented; the pumps are only set to their off state, and the values for the SC8547A \(register 7\) were not tried on the tablet.
+- SVOOC charging with the two SC8547A charge pumps \(67 W in stock\) is not implemented; the pumps are only set to their off state.
 - The GPU limit of 366 MHz from 53 degrees on the surface was not seen on the tablet.
 - PadShellTemp.cpp \(surface temperature and the stock CPU limits\) was installed on 2026-12-29 \(out/known-good/20261229-1741-stock-heat\) and started once from internal storage. All six sensors read plausibly in the second image. The restart from the first image into fastboot hung after 16:40:29; the cause is not known. Ten restarts in a row of the second image did not hang, at limits of 1363 to 1939 MHz for cpu7; the one that hung was held at 902 to 1017 MHz. Three restarts held at that level \(opd2404-stock-heat=0xb03\) did not hang either. The effect on the case after long use was not measured.
 - The last three changes \(revision 5849ab4\) passed host tests; on the tablet only the timer of power-guard was seen to be set.
@@ -697,18 +709,20 @@ OnePlus Pad Pro OPD2404 with Android 17 firmware 17.0.0.101\(CN01\), macOS only.
 
 ### 证据 {#power-evidence}
 
-- `host`: [The record counts after a start and not after the counter began again.](https://github.com/olivezane/UniXNU-caihong/blob/30474943f8d165bc9724f2eeafa1df4f2296fc69/tests/pad_clock_offset.c)
+- `host`: [The record counts after a start and not after the counter began again.](https://github.com/olivezane/UniXNU-caihong/blob/c67e0d029325eb4cad8cc284b1daa31c6d88cf93/tests/pad_clock_offset.c)
   Command: <code>cc -fsanitize=address,undefined tests/pad_clock_offset.c</code>. Revision: `c6729dc1e787495fcc0d0f9b1594da443698fba3`.
-- `device`: [2026-12-27, started from internal storage: the record of timed is used, and the first network time moves the clock by 0.24 s \(2166 s before\).](https://github.com/olivezane/UniXNU-caihong/blob/30474943f8d165bc9724f2eeafa1df4f2296fc69/HANDOFF.md)
+- `device`: [2026-12-27, started from internal storage: the record of timed is used, and the first network time moves the clock by 0.24 s \(2166 s before\).](https://github.com/olivezane/UniXNU-caihong/blob/c67e0d029325eb4cad8cc284b1daa31c6d88cf93/HANDOFF.md)
   Command: <code>/usr/bin/log show --last boot --predicate 'process == "timed"'</code>. Revision: `c6729dc1e787495fcc0d0f9b1594da443698fba3`.
-- `device`: [Asleep 2 min 15 s after the cover was closed, 415 s of standby at about 0.6 W, awake in the second the cover was opened.](https://github.com/olivezane/UniXNU-caihong/blob/30474943f8d165bc9724f2eeafa1df4f2296fc69/HANDOFF.md)
+- `device`: [Asleep 2 min 15 s after the cover was closed, 415 s of standby at about 0.6 W, awake in the second the cover was opened.](https://github.com/olivezane/UniXNU-caihong/blob/c67e0d029325eb4cad8cc284b1daa31c6d88cf93/HANDOFF.md)
   Command: <code>scripts/tablet/standby_log.sh 3600</code>. Revision: `4d6e4d2cdc2f8de28f39a1e01f0ea4624ab928ab`.
-- `host`: [All cases right with an imitated battery.](https://github.com/olivezane/UniXNU-caihong/blob/30474943f8d165bc9724f2eeafa1df4f2296fc69/tests/power_guard.sh)
+- `host`: [All cases right with an imitated battery.](https://github.com/olivezane/UniXNU-caihong/blob/c67e0d029325eb4cad8cc284b1daa31c6d88cf93/tests/power_guard.sh)
   Command: <code>bash tests/power_guard.sh</code>. Revision: `5849ab4a67f30f9008e48f82b6421da3487cf42b`.
-- `device`: [macOS 26C91 stays up with the watchdog and power drivers of this build; standby was not repeated on it.](https://github.com/olivezane/UniXNU-caihong/blob/30474943f8d165bc9724f2eeafa1df4f2296fc69/HANDOFF.md)
+- `device`: [macOS 26C91 stays up with the watchdog and power drivers of this build; standby was not repeated on it.](https://github.com/olivezane/UniXNU-caihong/blob/c67e0d029325eb4cad8cc284b1daa31c6d88cf93/HANDOFF.md)
   Command: <code>uptime</code>. Revision: `bb70612f75c80d330ccdaf80345012223b33e00a`.
-- `device`: [4:20 remaining about 70 s after unplugging, at 92 percent and about 2.1 A.](https://github.com/olivezane/UniXNU-caihong/blob/30474943f8d165bc9724f2eeafa1df4f2296fc69/HANDOFF.md)
+- `device`: [4:20 remaining about 70 s after unplugging, at 92 percent and about 2.1 A.](https://github.com/olivezane/UniXNU-caihong/blob/c67e0d029325eb4cad8cc284b1daa31c6d88cf93/HANDOFF.md)
   Command: <code>pmset -g batt</code>. Revision: `9b669f50c25a6748418ade9a4df9b750ab99a925`.
+- `device`: [2026-12-30: both charge pumps id=0x67, register 0x07 is 0x00 and 0x01, no failed write; 8.73 V and 1.87 A from the charger as before.](https://github.com/olivezane/UniXNU-caihong/blob/c67e0d029325eb4cad8cc284b1daa31c6d88cf93/HANDOFF.md)
+  Command: <code>sysctl hw.opd2404_charger_status</code>. Revision: `30474943f8d165bc9724f2eeafa1df4f2296fc69`.
 
 ## video {#video}
 
@@ -762,29 +776,29 @@ OnePlus Pad Pro OPD2404 with Android 17 firmware 17.0.0.101\(CN01\), macOS only.
 
 ### 证据 {#video-evidence}
 
-- `device`: [2026-12-27, one start from memory: 60 of 60 pictures with a wait after each frame \(17 before\), frames before a start picture answered within 2 ms \(10 s before\), sys\_err=0, no new crash report while PiliPlus played. The same after the boot area was written and the tablet started from it. The moving lock screen used 532 to 555 MB while it played, 531 MB before.](https://github.com/olivezane/UniXNU-caihong/blob/30474943f8d165bc9724f2eeafa1df4f2296fc69/HANDOFF.md)
+- `device`: [2026-12-27, one start from memory: 60 of 60 pictures with a wait after each frame \(17 before\), frames before a start picture answered within 2 ms \(10 s before\), sys\_err=0, no new crash report while PiliPlus played. The same after the boot area was written and the tablet started from it. The moving lock screen used 532 to 555 MB while it played, 531 MB before.](https://github.com/olivezane/UniXNU-caihong/blob/c67e0d029325eb4cad8cc284b1daa31c6d88cf93/HANDOFF.md)
   Command: <code>step_decode_check step.mp4 0 wait; step_decode_check step.mp4 5 wait</code>. Revision: `08dae4b237c3ef219552f4d4a567a74c89b2a882`.
-- `device`: [Ten of ten clips from 426x240 to 1920x1080 say direct; the H.264 ones at 240p, 480p and 720p have the checksums of the software decoder.](https://github.com/olivezane/UniXNU-caihong/blob/30474943f8d165bc9724f2eeafa1df4f2296fc69/HANDOFF.md)
+- `device`: [Ten of ten clips from 426x240 to 1920x1080 say direct; the H.264 ones at 240p, 480p and 720p have the checksums of the software decoder.](https://github.com/olivezane/UniXNU-caihong/blob/c67e0d029325eb4cad8cc284b1daa31c6d88cf93/HANDOFF.md)
   Command: <code>pixel_fit_check h264-*.mp4 hevc-*-10.mp4</code>. Revision: `08dae4b237c3ef219552f4d4a567a74c89b2a882`.
-- `host`: [Eight cases with the real session code and a simulated decoder pass, all fail without the patch, seven deliberate mistakes are found.](https://github.com/olivezane/UniXNU-caihong/blob/30474943f8d165bc9724f2eeafa1df4f2296fc69/tests/test_pad_video_host_step.py)
+- `host`: [Eight cases with the real session code and a simulated decoder pass, all fail without the patch, seven deliberate mistakes are found.](https://github.com/olivezane/UniXNU-caihong/blob/c67e0d029325eb4cad8cc284b1daa31c6d88cf93/tests/test_pad_video_host_step.py)
   Command: <code>python3 -m unittest test_pad_video_host_step</code>. Revision: `08dae4b237c3ef219552f4d4a567a74c89b2a882`.
-- `device`: [One start from memory: four codecs, the size change, interlaced and 4K clips right, 30 of 30 device sessions closed, bufs=0, sys\_err=0, also after damaged movies.](https://github.com/olivezane/UniXNU-caihong/blob/30474943f8d165bc9724f2eeafa1df4f2296fc69/HANDOFF.md)
+- `device`: [One start from memory: four codecs, the size change, interlaced and 4K clips right, 30 of 30 device sessions closed, bufs=0, sys\_err=0, also after damaged movies.](https://github.com/olivezane/UniXNU-caihong/blob/c67e0d029325eb4cad8cc284b1daa31c6d88cf93/HANDOFF.md)
   Command: <code>scripts/tablet_sandbox_decode.sh</code>. Revision: `ae4f57b6a8bd61cd74d8c021f32e65bfa2fa37f0`.
-- `host`: [The driver of before releases buffers that the firmware still has; the changed one never does. Eight deliberate mistakes are all found.](https://github.com/olivezane/UniXNU-caihong/blob/30474943f8d165bc9724f2eeafa1df4f2296fc69/tests/test_pad_video_close.py)
+- `host`: [The driver of before releases buffers that the firmware still has; the changed one never does. Eight deliberate mistakes are all found.](https://github.com/olivezane/UniXNU-caihong/blob/c67e0d029325eb4cad8cc284b1daa31c6d88cf93/tests/test_pad_video_close.py)
   Command: <code>python3 -m unittest test_pad_video_close</code>. Revision: `ae4f57b6a8bd61cd74d8c021f32e65bfa2fa37f0`.
-- `device`: [2026-12-27: nine of nine movies right, late=0, err=0. In the start from memory on 2026-12-26 five programs were killed while they decoded, and decoding went on.](https://github.com/olivezane/UniXNU-caihong/blob/30474943f8d165bc9724f2eeafa1df4f2296fc69/HANDOFF.md)
+- `device`: [2026-12-27: nine of nine movies right, late=0, err=0. In the start from memory on 2026-12-26 five programs were killed while they decoded, and decoding went on.](https://github.com/olivezane/UniXNU-caihong/blob/c67e0d029325eb4cad8cc284b1daa31c6d88cf93/HANDOFF.md)
   Command: <code>sandbox_decode_check</code>. Revision: `c6729dc1e787495fcc0d0f9b1594da443698fba3`.
-- `host`: [Calls end before the sessions go; without the patch AddressSanitizer reports heap-use-after-free.](https://github.com/olivezane/UniXNU-caihong/blob/30474943f8d165bc9724f2eeafa1df4f2296fc69/tests/test_pad_video_late_calls.py)
+- `host`: [Calls end before the sessions go; without the patch AddressSanitizer reports heap-use-after-free.](https://github.com/olivezane/UniXNU-caihong/blob/c67e0d029325eb4cad8cc284b1daa31c6d88cf93/tests/test_pad_video_late_calls.py)
   Command: <code>python3 tests/test_pad_video_late_calls.py</code>. Revision: `c6729dc1e787495fcc0d0f9b1594da443698fba3`.
-- `device`: [2026-12-26: 90 of 90 pictures with three sizes in one session, the bytes of FFmpeg, no driver error.](https://github.com/olivezane/UniXNU-caihong/blob/30474943f8d165bc9724f2eeafa1df4f2296fc69/HANDOFF.md)
+- `device`: [2026-12-26: 90 of 90 pictures with three sizes in one session, the bytes of FFmpeg, no driver error.](https://github.com/olivezane/UniXNU-caihong/blob/c67e0d029325eb4cad8cc284b1daa31c6d88cf93/HANDOFF.md)
   Command: <code>sandbox_decode_check vp9-switch.mp4, av1-switch.mp4</code>. Revision: `427b10ad724087873e622e58f35797be21a0ec0a`.
-- `device`: [The owner watches web video in Safari; decoder errors 0.](https://github.com/olivezane/UniXNU-caihong/blob/30474943f8d165bc9724f2eeafa1df4f2296fc69/HANDOFF.md)
+- `device`: [The owner watches web video in Safari; decoder errors 0.](https://github.com/olivezane/UniXNU-caihong/blob/c67e0d029325eb4cad8cc284b1daa31c6d88cf93/HANDOFF.md)
   Command: <code>sysctl hw.opd2404_iris33_status</code>. Revision: `edc484dfbf5fee7cb509e3a218898b719c80c2bd`.
-- `device`: [A sandboxed program decodes H.264, HEVC, VP9 and AV1 in hardware, 120 of 120 pictures each, the same checksums as an ordinary program. Firefox names the hardware decoder for all four and drops no frame.](https://github.com/olivezane/UniXNU-caihong/blob/30474943f8d165bc9724f2eeafa1df4f2296fc69/HANDOFF.md)
+- `device`: [A sandboxed program decodes H.264, HEVC, VP9 and AV1 in hardware, 120 of 120 pictures each, the same checksums as an ordinary program. Firefox names the hardware decoder for all four and drops no frame.](https://github.com/olivezane/UniXNU-caihong/blob/c67e0d029325eb4cad8cc284b1daa31c6d88cf93/HANDOFF.md)
   Command: <code>scripts/tablet_sandbox_decode.sh</code>. Revision: `0953c3097c1c9e89b4df99c9bd211be6337f0be0`.
-- `device`: [4K AV1 and H.264: 400 of 400 pictures after a jump, 270 of 270 with three stops, 369 and 208 MB afterwards, no firmware error.](https://github.com/olivezane/UniXNU-caihong/blob/30474943f8d165bc9724f2eeafa1df4f2296fc69/HANDOFF.md)
+- `device`: [4K AV1 and H.264: 400 of 400 pictures after a jump, 270 of 270 with three stops, 369 and 208 MB afterwards, no firmware error.](https://github.com/olivezane/UniXNU-caihong/blob/c67e0d029325eb4cad8cc284b1daa31c6d88cf93/HANDOFF.md)
   Command: <code>scripts/tablet_movie_jump.sh MOVIE</code>. Revision: `6c2f37f6ad29c9c836c11a3b32b9b54175b76991`.
-- `device`: [4K HEVC, 30 frames all above 2 MiB: bad 0 in every pass, err=0, large=0.](https://github.com/olivezane/UniXNU-caihong/blob/30474943f8d165bc9724f2eeafa1df4f2296fc69/HANDOFF.md)
+- `device`: [4K HEVC, 30 frames all above 2 MiB: bad 0 in every pass, err=0, large=0.](https://github.com/olivezane/UniXNU-caihong/blob/c67e0d029325eb4cad8cc284b1daa31c6d88cf93/HANDOFF.md)
   Command: <code>scripts/tablet_movie_jump.sh big-4k-hevc-1s.mp4</code>. Revision: `9b669f50c25a6748418ade9a4df9b750ab99a925`.
 
 ## camera {#camera}
@@ -822,9 +836,9 @@ OnePlus Pad Pro OPD2404 with Android 17 firmware 17.0.0.101\(CN01\), macOS only.
 
 ### 证据 {#camera-evidence}
 
-- `device`: [Pictures of both cameras without the green cast, 16 frames/s at about 6 lux.](https://github.com/olivezane/UniXNU-caihong/blob/30474943f8d165bc9724f2eeafa1df4f2296fc69/HANDOFF.md)
+- `device`: [Pictures of both cameras without the green cast, 16 frames/s at about 6 lux.](https://github.com/olivezane/UniXNU-caihong/blob/c67e0d029325eb4cad8cc284b1daa31c6d88cf93/HANDOFF.md)
   Command: <code>scripts/tablet_camera_mic.sh out/logs/camera-mic</code>. Revision: `7da643ae3f1233e759a209c04398b87888d1c918`.
-- `device`: [macOS 26C91 lists 2 cameras; no picture was taken on it yet.](https://github.com/olivezane/UniXNU-caihong/blob/30474943f8d165bc9724f2eeafa1df4f2296fc69/HANDOFF.md)
+- `device`: [macOS 26C91 lists 2 cameras; no picture was taken on it yet.](https://github.com/olivezane/UniXNU-caihong/blob/c67e0d029325eb4cad8cc284b1daa31c6d88cf93/HANDOFF.md)
   Command: <code>system_profiler SPCameraDataType</code>. Revision: `bb70612f75c80d330ccdaf80345012223b33e00a`.
 
 ## usb {#usb}
@@ -847,6 +861,11 @@ OnePlus Pad Pro OPD2404 with Android 17 firmware 17.0.0.101\(CN01\), macOS only.
 
 - The power vote of an earlier request kept its slot, so the video driver sometimes got no power; votes now free their slot.
 - The stock driver looks at the owner of a peripheral before every SPMI write \(spmi-pmic-arb.ko pmic\_arb\_offset\_v7\); PadUsbDwc3.cpp wrote the eUSB2 repeater without looking. PadSpmiOwner.h now refuses when another processor owns it.
+- Every transfer to a USB drive takes 5 s. AppleUSBXHCI of 26C91 always uses three interrupters and gets its transfers on 1 and 2, but the single host interrupt of this controller \(live.dts, dwc3@a600000, SPI 0x85\) reports interrupter 0. primaryInterrupt looks at the others only after a completed command, and the next command is the one that stops the endpoint after the timeout. Read in the code and matched by the event counts of 2026-12-30.
+- PadUsbEventLines.h gives AppleUSBXHCI the interrupt lines 1 and 2 it asks for \(start, 0xb461890\) and fires them from a timer, 125 us after an event and up to 4 ms when it is quiet. opd2404-usb-poll=0 switches it off. tests/test\_pad\_usb\_lines.py runs the real code with a model of the controller. Started from memory on 2026-12-30: the disk of the same drive came within about 2 s, both volumes were mounted, and 256 MB read twice without the cache had the same checksum; 256 MB written and read back were the same. After it was unplugged and plugged in again it mounted, but 90 s later the drive answered every read with sense 02/3A/00 \(medium not present\) and the programs using it hung in the retries; the cause is open; the owner states the drive is good, and a computer read 4.7 GB from it without an error. After the next replug 4.3 GB of uncached random reads ran at 112.7 MB/s without an error. With the drive removed the charger works \(9 V, 1.87 A\). Line 2 was not tried.
+- The stock driver sets the current limit of the 5 V output before it switches the output on \(oplus\_chg\_v2.ko, oplus\_wired\_otg\_enable\_handler\_work; property 64, 1300000 from oplus\_mms\_wired\_probe\). PadPmicGlink.cpp only switched it on. It now sends the limit first; opd2404-otg-limit=0 switches that off. On 2026-12-30 the ADSP accepted it with a USB drive \(limrc=0\). It does not cure the slow writes: the next save took 104 s, with 5.08 V, no errors and no retries.
+- The supply and host start were compared with the stock kernel, dwc3-msm.ko and oplus\_chg\_v2.ko step by step; the table is in HANDOFF.md section 6. PadUsbStockHost.h now follows it: 5 Gbit/s limit, clock gating, the registers of dwc3\_otg\_start\_host, no core reset between the roles on 1.90a, ldog3 at 880 mV. On 2026-12-30 \(from memory\) a drive mounted twice, in both directions of the plug, and the tablet charged at 9 V afterwards; host buffers 0 and 1, which had size 0 before, have a size now. A computer did not see the tablet as a device, as with the images before. The check of current and temperature in oplus\_chg\_v2.ko does nothing with qcom,otg\_boost\_src 0, as here, so it was not taken. The connector temperature protection of stock is missing here.
+- The controller has other transmit buffer sizes as a host than as a device: all 16 registers differed after the switch on 2026-12-30, with no computer connected before. An image that wrote the device sizes for the host was withdrawn; the sizes are now only read \(fifo= in hw.opd2404\_usb\_status\).
 
 ### 完成条件 {#usb-completion}
 
@@ -854,17 +873,20 @@ OnePlus Pad Pro OPD2404 with Android 17 firmware 17.0.0.101\(CN01\), macOS only.
 
 ### 当前范围 {#usb-limits}
 
+- The installed image still shows no disk for a USB drive; the entry of 2026-12-24 does not say whether a disk was seen.
 - Docks and external displays were not tried.
-- The check of the owner before the eUSB2 repeater is written \(PadSpmiOwner.h, after spmi-pmic-arb.ko pmic\_arb\_offset\_v7\) passed host tests only.
 
 ### 下一步 {#usb-next_action}
 
+- Preview hangs when it saves a 199 MB file to the USB drive. With the stock host settings \(2026-12-30\) it waited 10 and 15 s for the writes instead of about 52 s; the rest is not USB: the same save hangs on the internal storage, because PDFKit decodes and compresses every page again on one core when pages were removed \(about 32 s for 4530 pages, 0.9 s for a note\). Open: 6 s at 1 MB/s at the start of one save. Record in PadUsbEventLines.h how long each endpoint is waited for, to tell a busy drive from a controller that stopped sending. Then try line 2 \(audio, camera\).
 - Try a dock with a display.
 
 ### 证据 {#usb-evidence}
 
-- `device`: [The owner used a USB drive and charged the tablet after it.](https://github.com/olivezane/UniXNU-caihong/blob/30474943f8d165bc9724f2eeafa1df4f2296fc69/HANDOFF.md)
+- `device`: [The owner used a USB drive and charged the tablet after it.](https://github.com/olivezane/UniXNU-caihong/blob/c67e0d029325eb4cad8cc284b1daa31c6d88cf93/HANDOFF.md)
   Command: <code>sysctl hw.opd2404_usb_otg</code>. Revision: `7da643ae3f1233e759a209c04398b87888d1c918`.
+- `device`: [2026-12-30: 5 V on, repeater channel 0x251 ours and ready \(rep=0x2510080\), a USB 3 drive 3535:5678 seen at 5 Gbit/s. One request in 5 s, no disk after two minutes.](https://github.com/olivezane/UniXNU-caihong/blob/c67e0d029325eb4cad8cc284b1daa31c6d88cf93/HANDOFF.md)
+  Command: <code>sysctl hw.opd2404_usb_status; ioreg -r -c QcomDwc3Xhci -l; diskutil list external</code>. Revision: `30474943f8d165bc9724f2eeafa1df4f2296fc69`.
 
 ## 镜像组装 {#packaging}
 
@@ -898,6 +920,8 @@ OnePlus Pad Pro OPD2404 with Android 17 firmware 17.0.0.101\(CN01\), macOS only.
 - After the change of identity the old Anisette state \(/private/var/db/fpsd/adi/adi.pb\) no longer matched and had to be renamed so that macOS made a new one; the old file is kept as adi.pb.old.
 - This tablet starts macOS only with fastboot boot boot.img: the boot partitions hold the stock images, so fastboot reboot ends in the stock recovery.
 - hw.opd2404\_rotate switches the turning of the picture; startup.sh sets it at every start when /private/var/db/org.unixnu.auto-rotate exists \(tests/startup.sh\). Not tried on the tablet.
+- The text of hw.opd2404\_charger\_status outgrew its buffer of 1024 bytes when the state of the 5 V limit was added; it has 1536 now.
+- The product node of Mac17,11 gives macOS a display with a camera area at the top \(artwork-device-subtype 1986, CoreUI shape Eraserhead\_1986\). WindowServer kept 85 pixels free for it and drew a turned picture at 2878x2033 with black borders \(seen on 2026-12-30\). pad\_adt\_identity.py sets the subtype to 0, which has no shape: on the tablet the picture then filled 3000x2120 at 0, 90, 180 and 270 degrees \(2026-12-30\). startup.sh now turns the picture by default.
 
 ### 完成条件 {#packaging-completion}
 
@@ -913,15 +937,15 @@ OnePlus Pad Pro OPD2404 with Android 17 firmware 17.0.0.101\(CN01\), macOS only.
 
 ### 证据 {#packaging-evidence}
 
-- `device`: [Update installed, data kept.](https://github.com/olivezane/UniXNU-caihong/blob/30474943f8d165bc9724f2eeafa1df4f2296fc69/HANDOFF.md)
+- `device`: [Update installed, data kept.](https://github.com/olivezane/UniXNU-caihong/blob/c67e0d029325eb4cad8cc284b1daa31c6d88cf93/HANDOFF.md)
   Command: <code>fastboot flash userdata out/first-boot/userdata-boot.img</code>. Revision: `4d6e4d2cdc2f8de28f39a1e01f0ea4624ab928ab`.
-- `device`: [macOS 26C91 installed over 26C62, data kept.](https://github.com/olivezane/UniXNU-caihong/blob/30474943f8d165bc9724f2eeafa1df4f2296fc69/HANDOFF.md)
+- `device`: [macOS 26C91 installed over 26C62, data kept.](https://github.com/olivezane/UniXNU-caihong/blob/c67e0d029325eb4cad8cc284b1daa31c6d88cf93/HANDOFF.md)
   Command: <code>fastboot flash userdata userdata-system.img</code>. Revision: `bb70612f75c80d330ccdaf80345012223b33e00a`.
-- `device`: [No refused starts of mobileactivationd and cryptexd after the first one, 12 per minute before.](https://github.com/olivezane/UniXNU-caihong/blob/30474943f8d165bc9724f2eeafa1df4f2296fc69/HANDOFF.md)
+- `device`: [No refused starts of mobileactivationd and cryptexd after the first one, 12 per minute before.](https://github.com/olivezane/UniXNU-caihong/blob/c67e0d029325eb4cad8cc284b1daa31c6d88cf93/HANDOFF.md)
   Command: <code>fastboot boot ram-boot.img; log show --predicate 'eventMessage CONTAINS "status=78"'</code>. Revision: `c6e45d567a9517e0a8b04e375da297de9fc42d50`.
-- `device`: [Boot area replaced, data kept, desktop reached from internal storage.](https://github.com/olivezane/UniXNU-caihong/blob/30474943f8d165bc9724f2eeafa1df4f2296fc69/HANDOFF.md)
+- `device`: [Boot area replaced, data kept, desktop reached from internal storage.](https://github.com/olivezane/UniXNU-caihong/blob/c67e0d029325eb4cad8cc284b1daa31c6d88cf93/HANDOFF.md)
   Command: <code>fastboot flash userdata userdata-boot.img; fastboot boot boot.img</code>. Revision: `9b669f50c25a6748418ade9a4df9b750ab99a925`.
-- `host`: [2026-12-27: configuration and 167 patches resolved in a clean clone; exit 1 with one patch file removed.](https://github.com/olivezane/UniXNU-caihong/blob/30474943f8d165bc9724f2eeafa1df4f2296fc69/configs/companion-pins.toml)
+- `host`: [2026-12-27: configuration and 167 patches resolved in a clean clone; exit 1 with one patch file removed.](https://github.com/olivezane/UniXNU-caihong/blob/c67e0d029325eb4cad8cc284b1daa31c6d88cf93/configs/companion-pins.toml)
   Command: <code>scripts/package.sh --check --no-deps</code>. Revision: `37ee21e5119d9d49dd6101bbebb94d82b7736c65`.
 
 ## 诊断 {#diagnostics}
@@ -957,6 +981,8 @@ OnePlus Pad Pro OPD2404 with Android 17 firmware 17.0.0.101\(CN01\), macOS only.
 - tests/test\_pad\_wifi\_link.py runs the Wi-Fi link code of the package against a model of its registers, in which an access without power ends the test; 22 faults put in on purpose are all noticed. The model follows the stock drivers and does not replace the tablet.
 - tests/test\_pad\_display\_state.py and tests/test\_pad\_clofork\_persona.py run without the tablet; the second needs the kernel source of a finished build.
 - tests/test\_pad\_orient.py runs without the tablet; two of its checks need the extracted stock firmware and the kernelcaches.
+- Three host tests cover the USB host: test\_pad\_usb\_lines.py \(timer for the two missing interrupt lines\), test\_pad\_usb\_supply.py \(current limit before the 5 V output\) and test\_pad\_usb\_stock\_host.py \(registers of the stock firmware\). They passed on 2026-12-30.
+- In 3 of 12 starts \(2026-12-30\) reads of the power chip failed for a moment: no log of the last reset \(step 7\) and hw.opd2404\_restart\_to\_fastboot -6, so that Fastboot.app refused. Both were read once only. They are now tried again, the switch also whenever it is asked; the cause on the bus is not known. The first start with it had no failed read, so the retry itself is not proven on the tablet.
 
 ### 完成条件 {#diagnostics-completion}
 
@@ -973,11 +999,11 @@ OnePlus Pad Pro OPD2404 with Android 17 firmware 17.0.0.101\(CN01\), macOS only.
 
 ### 证据 {#diagnostics-evidence}
 
-- `device`: [2026-12-26: the forced old behaviour ended at 40755 ms with PMIC\_WATCHDOG\_S2 in the power chip log; test-fixed-fault.img was good.](https://github.com/olivezane/UniXNU-caihong/blob/30474943f8d165bc9724f2eeafa1df4f2296fc69/HANDOFF.md)
+- `device`: [2026-12-26: the forced old behaviour ended at 40755 ms with PMIC\_WATCHDOG\_S2 in the power chip log; test-fixed-fault.img was good.](https://github.com/olivezane/UniXNU-caihong/blob/c67e0d029325eb4cad8cc284b1daa31c6d88cf93/HANDOFF.md)
   Command: <code>scripts/pad_start_loop.sh test-old-fault.img 1 DIRECTORY</code>. Revision: `83fcbe68e2c5f89ba57b43f78c0523cf76e3bdbc`.
-- `device`: [Boot records read over USB in about 8 s.](https://github.com/olivezane/UniXNU-caihong/blob/30474943f8d165bc9724f2eeafa1df4f2296fc69/HANDOFF.md)
+- `device`: [Boot records read over USB in about 8 s.](https://github.com/olivezane/UniXNU-caihong/blob/c67e0d029325eb4cad8cc284b1daa31c6d88cf93/HANDOFF.md)
   Command: <code>python3 scripts/pad_reader.py trace out/logs/trace</code>. Revision: `082e65d975a6387cb7d2bff60e9dbf963b30a6da`.
-- `device`: [The log of the power chip, the same bytes as the stock Linux kernel reads; after a panic of a test image its text at the next start.](https://github.com/olivezane/UniXNU-caihong/blob/30474943f8d165bc9724f2eeafa1df4f2296fc69/HANDOFF.md)
+- `device`: [The log of the power chip, the same bytes as the stock Linux kernel reads; after a panic of a test image its text at the next start.](https://github.com/olivezane/UniXNU-caihong/blob/c67e0d029325eb4cad8cc284b1daa31c6d88cf93/HANDOFF.md)
   Command: <code>sysctl -n hw.opd2404_last_reset</code>. Revision: `98607fcea7140f504ef873ec8b3dbe73e3df3f34`.
 
 </div>
