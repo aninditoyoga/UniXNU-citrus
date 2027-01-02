@@ -6,7 +6,7 @@
 
 Xiaomi Book S 12.4 \(Snapdragon 8cx Gen 2 / SC8180XP, ARMv8.2-A, stock ARM64 UEFI\) USB-only single-OS macOS 27.3 bring-up repository.
 
-源记录: [porting.toml](https://github.com/GKMQS/UniXNU-mibooks124/blob/195af7221869aa2ae4d006e2a5e5dfe04acd3588/porting.toml), `195af7221869aa2ae4d006e2a5e5dfe04acd3588`.
+源记录: [porting.toml](https://github.com/GKMQS/UniXNU-mibooks124/blob/bb85d491ea68883137329aeff797597cd0bcd036/porting.toml), `bb85d491ea68883137329aeff797597cd0bcd036`.
 
 本页按设备记录自动生成。
 
@@ -52,6 +52,9 @@ Xiaomi Book S 12.4 \(Snapdragon 8cx Gen 2 / SC8180XP, ARMv8.2-A, stock ARM64 UEF
 
 - SC8180X lacks ARMv8.3 hardware PAC, LRCPC2, FJCVTZS, FRINTTS, and SHA512 \(per poipu device-verified record\); 4 KiB pages and offline arm64e-to-arm64 lowering / EL0 emulation are required for macOS 27.3.
 - Upstream UniXNU has no shared UniXNU-sc8180x-common repo yet; SC8180X nodes are staged in dts/mibooks124.dts.
+- Set \[payload.runtime\] gpu\_addon = false for M1/M2 early boot because SC8180X uses Adreno 680 \(NativeMetal-A680 in M4\), not Adreno 740; updated .github/workflows/package.yml accordingly.
+- Switched CI framework to poipu's device-verified SC8180X fork lhf1a/UniXNU \(dd88a442a79e53af0d7c37a8d3e757ba637365fa\) and lhf1a/NativeMetal-A680 \(6096ca901bd31a13b0809d507dd0636273c97fc8\), using 00-zzz-boot-progress-no-pmgr.patch to remove the SM8550 XNU\_SHENG\_PMGR hunk.
+- Added CONFIG\_XNU\_OWNER\_DATA\_VOLUME\_UUID placeholder in configs/mibooks124\_macos\_4k\_defconfig for runtime.bind\_seed\(\).
 
 ### 完成条件 {#configuration-completion}
 
@@ -68,7 +71,7 @@ Xiaomi Book S 12.4 \(Snapdragon 8cx Gen 2 / SC8180XP, ARMv8.2-A, stock ARM64 UEF
 
 ### 证据 {#configuration-evidence}
 
-- `source`: [Format 2 board configuration targeting macos-27.3-26C5035r with local soc\_source sc8180x and 4 KiB page size.](https://github.com/GKMQS/UniXNU-mibooks124/blob/195af7221869aa2ae4d006e2a5e5dfe04acd3588/board.toml)
+- `source`: [Format 2 board configuration targeting macos-27.3-26C5035r with local soc\_source sc8180x and 4 KiB page size.](https://github.com/GKMQS/UniXNU-mibooks124/blob/bb85d491ea68883137329aeff797597cd0bcd036/board.toml)
 
 ## 固件与启动 {#firmware}
 
@@ -473,6 +476,9 @@ Xiaomi Book S 12.4 \(Snapdragon 8cx Gen 2 / SC8180XP, ARMv8.2-A, stock ARM64 UEF
 ### 开发经验 {#packaging-findings}
 
 - macOS 27.3 kernel build and hdiutil-based Data seed/skip-setup require macOS + Xcode \(local Mac or GitHub Actions macos-26 runner\).
+- Marked scripts/package.sh and scripts/wsl-m0-check.sh executable \(+x\) for POSIX runners.
+- Stock ARM64 UEFI skips Mu-Silicium firmware/boot.img: .github/workflows/package.yml runs unixnu build kernel payload directly.
+- Added scripts/m1-backup-windows.ps1 for pre-wipe ACPI, DriverStore firmware SHA-256, PnP, and UEFI boot-entry backup.
 
 ### 完成条件 {#packaging-completion}
 
@@ -509,6 +515,7 @@ Xiaomi Book S 12.4 \(Snapdragon 8cx Gen 2 / SC8180XP, ARMv8.2-A, stock ARM64 UEF
 ### 开发经验 {#diagnostics-findings}
 
 - No UART header or iPXE dependency planned; rely on UEFI QR/FAT log exporter and GopFramebuffer verbose output.
+- board.toml keeps -v vc-text=1 verbose console enabled while disabling Adreno740 gpu\_addon for M1/M2 bring-up.
 
 ### 完成条件 {#diagnostics-completion}
 
